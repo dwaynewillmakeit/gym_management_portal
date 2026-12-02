@@ -27,15 +27,23 @@ Three kinds of entries, kept separate:
 | C14 | Exclusions: attendance tracking, check-ins, client accounts/portals/apps, public APIs, public website, multi-branch, long-running infrastructure | Scope | Product owner |
 | C15 | MVP order 00–17 as in [roadmap.md](roadmap.md) | Dependency order | Product owner |
 | C16 | Data migrations must preserve existing production data | Live data exists | Product owner |
-| C17 | Sneat Bootstrap 5 remains the primary UI foundation: preserve shell, navigation, layouts, typography, colours and component conventions; no other UI framework; no redesign of existing screens without an approved feature; standard CRUD built directly with existing patterns; design tools (e.g. Stitch) only for complex workflows, exports used as reference and adapted to Sneat; significant visual identity or template changes need explicit approval | Visual consistency, minimal churn | Product owner (2026-12-02) |
+| C17 | **Preserve the existing Sneat Bootstrap 5 admin template.** It stays the primary UI foundation: preserve shell, navigation, layouts, typography, colours and component conventions; no other CSS framework, component library or admin template; no redesign of unrelated screens; standard CRUD built directly with existing patterns; external design tools (e.g. Stitch) only for complex workflows, with exports used as reference and adapted to Sneat; significant visual identity or template changes need explicit approval | The app already has an established UI foundation; reusing existing components reduces effort; preserving conventions keeps the UI consistent; replacing the template adds needless regression risk; external design is only worth it where visual planning adds real value | Product owner (2026-12-02) |
+| C18 | Each MVP's design approach (direct implementation or external design) is a recommendation recorded in [roadmap.md](roadmap.md), not a mandatory dependency | Avoid blocking standard screens on design work | Product owner (2026-12-02) |
+| C19 | Open decisions are documented, not silently decided; they must be resolved before implementing functionality that materially depends on them | Avoid baking in wrong business rules | Product owner (2026-12-02) |
+| C20 | Monthly periods: same day n months later minus one day (Dec 2 → Jan 1); if the start day doesn't exist in the target month, end on that month's last day (Jan 31 → Feb 28/29). The end date is only pre-filled: staff can change it when taking the payment, and the membership is flagged `end_date_adjusted`. Resolves O13 | Staff choose the period at the counter; predictable default without date overflow | Product owner (2026-12-02, MVP 01) |
+| C21 | "Today" for memberships is the business date in `config('gym.timezone')` (default `America/Jamaica`, env `GYM_TIMEZONE`), via `App\Support\BusinessDate`. `config/app.php` stays UTC; timestamps are converted for display. Resolves R1 | Status flips at local midnight, not 7 pm; no app-wide timezone change to existing timestamps | Product owner (2026-12-02, MVP 01) |
+| C22 | The standalone "Record Payment" flow is replaced by Purchase/Renew Membership. Payments linked to a membership cannot be edited or deleted (even by Admin); unlinked legacy payments stay editable | One payment path; payments can't drift from their membership | Product owner (2026-12-02, MVP 01) |
+| C23 | Periods are inclusive. Daily: the calendar day of the start date (Dec 2 → Dec 2). Weekly: 7 days (Dec 2 → Dec 8). Resolves O12 | MVP 01 brief examples | Product owner (MVP 01 brief) |
+| C24 | Memberships are paid in full; the amount received must equal the agreed price. Overlapping non-cancelled memberships are prevented; a renewal starts the day after the current one ends (or today if expired), changeable by staff | MVP 01 brief: full payment, prohibited overlaps, staff-chosen renewal start | Product owner (MVP 01 brief) |
+| C25 | Legacy backfill: payments whose periods overlap another payment of the same client (including exact duplicates), or an existing membership, are **reported and left unlinked**, not migrated. They stay visible and editable as plain payments; staff fix the dates and re-run the backfill. Before release, review the dry-run list on a production copy (MVP 17); if overlaps are numerous, revisit with the real numbers | Merging or shifting overlaps would invent history | Product owner (2026-12-02, MVP 01; was R13) |
 
 ## Recommendations and assumptions
 
 | # | Recommendation / assumption | Reasoning | Status |
 |---|---|---|---|
-| R1 | Currency is JMD, stored as `decimal(10,2)`. App timezone should be `America/Jamaica` (currently `UTC` in `config/app.php`, so "today" rolls over at 7 pm local) | Single Jamaican gym; date-based membership status depends on the local date | Recommendation: decide in MVP 01 before date logic is written |
-| R2 | Model memberships as `membership_plans` + `memberships`, linking new payments to a membership while keeping existing `payment_records` (nullable link, backfill from periods) | Fits current schema without data loss | Recommendation for MVP 01 |
-| R3 | Membership status is derived from dates (active / expiring / expired) rather than maintained by a cron job | No dependence on cron for correctness | Recommendation |
+| R1 | Currency is JMD, stored as `decimal(10,2)`, calculated in integer cents (`App\Support\Money`). Timezone: see C21 | Single Jamaican gym; no float arithmetic on money | Implemented (MVP 01); timezone resolved by C21 |
+| R2 | Model memberships as `membership_plans` + `memberships`, linking new payments to a membership while keeping existing `payment_records` (nullable link, backfill from periods) | Fits current schema without data loss | Implemented (MVP 01) |
+| R3 | Membership status is derived from dates (active / expiring / expired) rather than maintained by a cron job | No dependence on cron for correctness | Implemented (MVP 01): `warn_from_date` column + scopes |
 | R4 | PDF receipts via `barryvdh/laravel-dompdf` (pure PHP) | Works on shared hosting | Recommendation: confirm when adding the dependency |
 | R5 | Email sent synchronously, or via the `database` queue drained by a scheduled `queue:work --stop-when-empty` | No persistent workers | Recommendation for MVP 01/14 |
 | R6 | Trainers are `User` records with a Trainer role plus a trainer profile, not a separate auth guard | Reuses existing auth and permissions | Recommendation for MVP 04 |
@@ -43,13 +51,17 @@ Three kinds of entries, kept separate:
 | R8 | Audit history via a lightweight package (e.g. `spatie/laravel-activitylog`) or an own `audit_logs` table | Existing audit columns only show last change | Recommendation for MVP 16 |
 | R9 | Keep the old measurement columns/tables for one release after migrating to the unified assessment table | Safe rollback | Recommendation for MVP 02 |
 | R10 | Existing docs `01`–`03` are historical; `AGENTS.md` and `docs/roadmap.md` / `progress.md` / `decisions.md` are current | 01 still describes Laravel 9 / Livewire 2 | Assumption |
+| R11 | Prices can be overridden per sale only with `override membership prices` and a reason; the plan's standard price and the agreed price are both snapshotted. Agreed price must be > 0 (no free memberships). Overpayment is rejected like underpayment | Discounts happen at the counter, but must be accountable; no change-giving or credit tracking yet | Assumption (MVP 01), addresses O16; easy to change in `PurchaseMembership` |
+| R12 | Backdating (start before today) needs `backdate memberships`; future start dates are allowed; the payment date can't be in the future | Backdating can hide late payments; booking ahead is normal | Assumption (MVP 01) |
+| R14 | New membership permissions are granted to the Admin role only; other roles get them through the Roles screen | Don't widen access silently | Assumption (MVP 01) |
+| R15 | Cancellation applies only to upcoming or active memberships, needs a reason, keeps the payment and makes no refund. Expiry warning threshold defaults: day 0, week 2, month 7 days (per plan, editable); legacy memberships use `gym.legacy_expiry_warning_days` (7) | Refunds are deferred (O11); thresholds proportional to plan length | Assumption (MVP 01) |
 
 ## Open decisions
 
 | # | Question | Needed by |
 |---|---|---|
 | O1 | Depth of accounting: simple income/expense records, or double-entry bookkeeping? | MVP 03 |
-| O2 | Personal training billing: included in membership, separate packages, per session? | MVP 01 (plan types) / MVP 04 |
+| O2 | Personal training billing: included in membership, separate packages, per session? | MVP 04 |
 | O3 | Trainer compensation arrangements (salary, per session, commission) and whether the app tracks them | MVP 03 / 04 |
 | O4 | Can trainers see clients not assigned to them? | MVP 04 |
 | O5 | Can a client have more than one trainer at a time? | MVP 04 |
@@ -58,9 +70,9 @@ Three kinds of entries, kept separate:
 | O8 | Product sales and inventory: needed, and if so in which MVP? | MVP 03 |
 | O9 | Measurement units: kg or lb, cm or inches; one unit or per-client choice? | MVP 02 |
 | O10 | Client progress report delivery: on-screen only, PDF, email? | MVP 12 / 14 |
-| O11 | Refund and cancellation policies for memberships | MVP 01 / 03 |
-| O12 | Daily membership validity: calendar day of purchase, or 24 hours? | MVP 01 |
-| O13 | Monthly membership dates: same day next month, 30 days, or calendar month? Handling of 29th–31st | MVP 01 |
+| O11 | Refund policy for memberships (cancellation without refund is implemented, R15) | MVP 03 |
 | O14 | SMS and WhatsApp provider selection (and budget) | MVP 14 |
-| O15 | Can a new membership overlap an active one (early renewal), and what happens to the remaining days? | MVP 01 |
-| O16 | Membership plan prices: fixed per plan, or overridable per sale (discounts)? | MVP 01 |
+
+Resolved in MVP 01: O12 → C23, O13 → C20, O15 → C24 (no overlaps; early renewal starts after the
+current period), O16 → R11 (assumption). O2 did not affect MVP 01: plans are generic, no personal
+training billing.

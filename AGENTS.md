@@ -34,18 +34,30 @@ the supported dev environment.
   `->extends('layouts.app')`. The dashboard is a Blade view (`welcome.blade.php`) embedding
   `@livewire('dashboard')`.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
-  Existing areas: `Auth`, `Client`, `Payment`, `ProgressReport`, `Role`, `User`, plus `Dashboard`.
+  Existing areas: `Auth`, `Client`, `Membership`, `Payment`, `ProgressReport`, `Role`, `User`, plus
+  `Dashboard`.
 - **Form objects** in `app/Livewire/Forms/` hold fields, `rules()` and a `FIELDS` constant used for
   `forceFill($form->only(Form::FIELDS))`. Models do not use `$fillable` broadly.
 - **Child records** (payments, progress reports) are edited in Bootstrap modals inside nested
   components on the client profile and always loaded through the parent relation
   (`$this->client->paymentRecords()->findOrFail($id)`).
-- **Models** (`app/Models`): `User`, `Client`, `PaymentRecord`, `ProgressReport`. The
-  `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` / `deleted_by`.
-  `PaymentRecord` and `ProgressReport` soft-delete.
-- **Menu** comes from `resources/menu/verticalMenu.json` via `MenuServiceProvider`. It is not yet
-  permission-aware.
-- No service/action layer, no scheduler tasks, no queued jobs, no mail sending yet.
+- **Models** (`app/Models`): `User`, `Client`, `MembershipPlan`, `Membership`, `PaymentRecord`,
+  `ProgressReport`. The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
+  `deleted_by`. `PaymentRecord` and `ProgressReport` soft-delete. Memberships are never deleted
+  (cancelled instead); plans are deactivated, never deleted.
+- **Actions** (`app/Actions/<Area>/`): multi-step or financial writes that must be atomic, e.g.
+  `Memberships\PurchaseMembership` (transaction, client row lock, idempotency key) and
+  `CancelMembership`. Components validate input shape, authorize, then call the action.
+- **Support** (`app/Support`): shared rules. `BusinessDate` (today in `config('gym.timezone')`),
+  `Money` (integer cents; `format()` takes a decimal amount, `formatCents()` takes cents),
+  `Memberships\MembershipPeriod` (the only place membership end dates are calculated),
+  `MembershipStatusResolver` (derived status; keep in step with the `Membership` / `Client` scopes).
+- **Dates**: use the `App\Casts\DateOnly` cast for pure date columns (stores `Y-m-d`, so SQLite
+  string comparisons work). Show timestamps with `->copy()->setTimezone(config('gym.timezone'))`.
+- **Menu** comes from `resources/menu/verticalMenu.json` via `MenuServiceProvider`. Items may carry
+  a `permission` key; the menu Blade skips items the user can't access and hides empty groups.
+- **Gym settings** live in `config/gym.php` (timezone, currency, payment methods, legacy warning days).
+- No scheduler tasks, no queued jobs, no mail sending yet.
 
 ## Authorization requirements (mandatory)
 
@@ -77,7 +89,9 @@ Also:
 - No broad refactors, no speculative abstractions. A service/action class is fine when logic is
   shared by more than one component or is non-trivial (e.g. membership date calculation).
 - Hard-coded lists (parishes, body parts) currently live in components; keep new lists in one place.
-- Money: `decimal(10,2)` columns, Jamaican dollars (JMD). Dates: `date` columns, app timezone.
+- Money: `decimal(10,2)` columns, Jamaican dollars (JMD), arithmetic in integer cents via
+  `App\Support\Money` (never floats). Dates: `date` columns with the `DateOnly` cast; "today" is
+  `BusinessDate::today()`, not `now()` (app timezone is UTC).
 - Never put credentials in code, docs, tests or commits. Read secrets only through `config()`.
 
 ## Data and migration requirements
@@ -92,29 +106,49 @@ Also:
 
 ## UI/UX and template preservation
 
-The Sneat Bootstrap 5 admin template is the application's primary UI foundation and stays that way.
+**Sneat Bootstrap 5 is the application's established UI foundation and must not be replaced.**
+It remains the primary UI foundation for every MVP. The conventions actually in use are documented
+in [docs/ui-guidelines.md](docs/ui-guidelines.md); read it before building any screen.
 
-- Preserve the existing shell, navigation, layouts, typography, colour scheme and component
-  conventions (`layouts/app` → `contentNavbarLayout` → `commonMaster`, vertical menu, navbar, footer).
-- Before building a new screen, inspect the existing Blade views and Livewire components and reuse
-  their patterns and Sneat components (cards, tables, `modal fade`, `btn`, form controls, badges,
-  Boxicons `bx bx-*`, ApexCharts).
-- Do not introduce another UI framework (Tailwind, another component kit, Vite) or replace the template.
-- Do not redesign existing screens unless an approved feature requires it.
-- Build standard CRUD screens directly with the established patterns; no design mock-ups needed.
-- External design tools (e.g. Stitch) only for complex workflows where visual planning adds real
-  value (e.g. routine builder, group workout logging, scheduling). Their exports are references for
-  layout, information hierarchy and interaction, **not production code**: adapt the approved design
-  to Sneat Bootstrap 5 markup.
-- Keep new features visually consistent with existing ones.
-- Any significant change to the visual identity or template requires explicit approval from the
-  product owner.
+Mandatory:
+- Preserve the existing shell, sidebar, header, navigation and layout conventions
+  (`layouts/commonMaster` with `layouts/app` for Livewire pages; `verticalMenu`, `navbar`, `footer`).
+- Preserve the colour scheme, typography (Public Sans), spacing, visual identity and the existing
+  responsive behaviour.
+- Inspect existing Blade views, Livewire components and interaction patterns before implementing a
+  new screen, and reuse layouts, partials and Bootstrap/Sneat components: form controls, tables,
+  cards, badges, alerts, modals, pagination and validation styles, Boxicons, ApexCharts.
+- Extend navigation only as needed for approved features.
+- Introduce custom components only when existing ones cannot support the workflow.
+- Keep new and existing features visually consistent.
+- Do not introduce another CSS framework, component library or admin template (no Tailwind, no
+  Vite switch), a new colour scheme or visual identity.
+- Do not redesign unrelated screens, and do not upgrade or replace the installed template without
+  explicit authorization.
+- Handle loading, empty, validation, error and retry states where applicable.
 
-## UI conventions
+External design tools (Stitch or similar) are optional:
+- Standard CRUD screens, configuration screens, tables and conventional forms are implemented
+  directly from existing patterns, with no external design.
+- Complex workflows may get a separate design phase: workout routine builder, training plan
+  builder, training calendar, individual and group workout logging, complex progress
+  visualisation, advanced operational dashboards.
+- Design exports are references for information hierarchy, layout and interaction only, **not
+  production code**. Adapt approved designs to Sneat Bootstrap 5; never import generated
+  HTML/CSS/JS wholesale where it conflicts with existing conventions. Do not redesign the app shell.
+- Written requirements and confirmed business rules take precedence over placeholder content in
+  design exports.
 
-- Flash messages: `session()->flash('success', ...)` then redirect, rendered by the layout.
+Any significant change to the application's visual identity requires explicit approval from the
+product owner.
+
+## UI conventions (summary)
+
+- Flash messages: `session()->flash('success', ...)` then redirect, rendered by `layouts/app`.
+- Validation errors: `@error('form.x') <span class="text-danger">{{ $message }}</span> @enderror`.
 - Pagination: `WithPagination` with `$paginationTheme = 'bootstrap'` and a named page parameter.
-- `wire:model` is deferred by default in Livewire 3; use `.live` only when needed.
+- `wire:model` is deferred by default in Livewire 3; use `.live` / `.blur` only when needed.
+- Modals: Bootstrap markup with `wire:ignore.self`, opened by `data-bs-toggle` + `wire:click`.
 - New menu entries go in `resources/menu/verticalMenu.json`.
 
 ## Hosting restrictions
@@ -146,27 +180,66 @@ Tests must never touch a real database; `phpunit.xml` forces `DB_CONNECTION=sqli
 
 ## Implementation workflow
 
-Work is organised into ordered MVPs ([docs/roadmap.md](docs/roadmap.md)), each split into small
-increments that are independently testable.
+Work is organised into ordered MVPs ([docs/roadmap.md](docs/roadmap.md)). Every MVP delivers a
+complete, useful user outcome through small, independently testable increments. Resolve open
+decisions ([docs/decisions.md](docs/decisions.md)) before implementing functionality that
+materially depends on them.
 
-For each MVP:
-1. Read `docs/progress.md`, `docs/decisions.md` and the feature spec in `docs/features/`.
-2. Write or expand the feature spec (template in [docs/features/README.md](docs/features/README.md)).
-   Do not finalise schemas or rules that depend on an open decision; flag them instead.
-3. Implement one increment at a time: migration → model/policy/permissions → Form object and
-   component → route and menu → tests.
-4. Feature tests for each increment: allowed, forbidden (403 for page and action), validation, and
-   record scoping where relevant.
-5. Run `php artisan test`. A feature is only "Complete" when its verification passes.
-6. Update `docs/progress.md` (and decisions/spec if something changed).
+**Step 1 — Define.** In `docs/features/<name>.md` (template in
+[docs/features/README.md](docs/features/README.md)): user outcome, confirmed requirements, business
+rules, dependencies, acceptance criteria, deferred functionality, and whether external design is
+needed. Do not finalise schemas or rules that depend on an open decision.
+
+**Step 2 — Design when necessary.** Standard screens: inspect existing screens, pick the reference
+screen and reusable components from `docs/ui-guidelines.md`, follow template conventions, go
+straight to implementation. Complex workflows: establish behaviour and data requirements, prepare a
+focused design brief, review the design, resolve missing states and inconsistent interactions,
+then adapt the approved design to the template.
+
+**Step 3 — Implement.** For each authorized increment:
+1. Read the relevant project documentation.
+2. Inspect the affected code and tests.
+3. Briefly state the implementation approach.
+4. Implement the smallest useful change (typically migration → model/policy/permissions → Form
+   object and component → route and menu → tests).
+5. Verify the affected functionality.
+6. Fix failures introduced by the change.
+7. Update the relevant documentation.
+8. Continue to the next authorized increment. Do not stop after planning when implementation is
+   requested.
+
+**Step 4 — Verify.** Functional acceptance criteria, server-side validation, authorization and
+data ownership (403 for page and action, record scoping), data integrity, edge cases, regression
+(`php artisan test`), UI consistency, responsive behaviour where applicable. Distinguish automated
+checks from manual ones and never claim an unperformed check passed. A feature is only "Complete"
+when its verification passes.
+
+**Step 5 — Document and hand over.** Update `docs/roadmap.md`, `docs/progress.md`, the feature
+spec, `docs/decisions.md` (significant decisions) and this file (durable engineering
+instructions). Record the exact next implementation action so a fresh chat can continue without
+prior conversation history.
+
+## Engineering rules
+
+- Follow existing repository conventions; avoid broad refactors and unnecessary abstractions or
+  dependencies.
+- Reuse shared components and calculations. Keep clear boundaries between presentation
+  (Livewire/Blade), business logic (Form objects, small service/action classes when shared or
+  non-trivial) and persistence (models, migrations).
+- Maintain server-side authorization. Preserve historical financial and client records (soft
+  deletes, no destructive rewrites).
+- Test meaningful behaviour and edge cases.
+- Update existing documentation instead of appending conflicting summaries.
 
 ## Documentation requirements
 
 - `docs/progress.md`: current focus, verification results, next action. Update after every increment.
 - `docs/decisions.md`: confirmed decisions, recommendations, assumptions, open questions. Keep
   them clearly separated.
-- `docs/roadmap.md`: MVP order, outcomes, dependencies, status.
-- `docs/features/<nn>-<name>.md`: one spec per MVP.
+- `docs/roadmap.md`: MVP order, outcomes, dependencies, design approach, status.
+- `docs/features/<name>.md`: one spec per MVP (e.g. `membership-management.md`).
+- `docs/ui-guidelines.md`: actual UI conventions and reference screens. Update when a new shared
+  UI pattern is introduced.
 - `docs/deployment.md`: update when deploy steps, cron or server requirements change.
 - `docs/01..03-*.md` are the pre-MVP specification, review and roadmap. They describe the app as of
   Laravel 9 / Livewire 2 and are historical reference, not the current state.
@@ -178,6 +251,7 @@ Keep documents concise and current. Never record credentials or `.env` values.
 - Preserve existing functionality and the unreleased Phase 0–2 work on
   `feature/gym-app-improvements`. All MVP work stays on that branch (no per-MVP branches).
 - Preserve unrelated working-tree changes. Look before overwriting or deleting anything.
+- Do not begin an MVP's implementation until the user explicitly authorizes it.
 - Stay within the current MVP increment. Record other issues in `docs/progress.md` under
   Outstanding instead of fixing them on the side.
 - Do not silently choose a business rule listed as open in `docs/decisions.md`; ask, or implement
@@ -186,4 +260,5 @@ Keep documents concise and current. Never record credentials or `.env` values.
 - **Never commit, push, merge, deploy or publish without explicit authorization from the user.**
 - There is one combined production release after the planned MVPs; do not deploy individual MVPs.
 - Out of scope: attendance / check-ins, client accounts or portals, client mobile apps, public
-  APIs, public website, multi-branch support, framework replacement, long-running processes.
+  APIs, public website, multi-branch support, framework replacement, admin template replacement,
+  application-wide visual redesign, long-running processes.

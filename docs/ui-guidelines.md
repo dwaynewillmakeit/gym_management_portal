@@ -1,0 +1,215 @@
+# UI Guidelines
+
+How the existing UI is actually built, as inspected on 2026-12-02. Use it as the reference for new
+screens. It documents current conventions; it is **not** a new design system. Inconsistencies are
+listed under [Observations](#observations) and are not to be "fixed" unless an approved feature
+requires it.
+
+## Template
+
+- **Sneat Bootstrap 5 HTML Laravel Admin Template (Free)**, vertical-menu variant
+  (`data-template="vertical-menu-laravel-template-free"`). The exact Sneat release is not recorded;
+  `package.json` names the template package `sneat-bootstrap-html-laravel-admin-template-free` 1.0.0.
+- Bootstrap ~5.1.3, jQuery ~3.5.1, Popper, perfect-scrollbar, ApexCharts (`apexcharts-clevision`),
+  Boxicons ~2.0.9, Highlight.js and Masonry (installed, unused by app screens).
+- Theme: `light-style`, `theme-default`. Font **Public Sans** (Google Fonts). Colours from Sneat
+  defaults (`resources/assets/js/config.js`, `vendor/scss/_bootstrap-extended/_variables.scss`):
+  primary `#696cff`, secondary `#8592a3`, success `#71dd37`, info `#03c3ec`, warning `#ffab00`,
+  danger `#ff3e1d`, dark `#233446`. Do not change them.
+- Sneat source is in `resources/assets/` (SCSS, JS, vendor libs); do not edit it for app features.
+
+## Application shell
+
+| Piece | File |
+|---|---|
+| HTML document, styles, scripts, `@livewireStyles` / `@livewireScripts` | `resources/views/layouts/commonMaster.blade.php` |
+| Shell for Livewire pages (menu + navbar + content + footer + `success` flash) | `resources/views/layouts/app.blade.php` |
+| Same shell without the flash alert (used by the dashboard view) | `resources/views/layouts/contentNavbarLayout.blade.php` |
+| Login and other bare pages | `resources/views/layouts/blankLayout.blade.php` |
+| Sidebar | `layouts/sections/menu/verticalMenu.blade.php` (+ `submenu.blade.php`), data in `resources/menu/verticalMenu.json` |
+| Header (menu toggle, user dropdown, logout) | `layouts/sections/navbar/navbar.blade.php` |
+| Footer | `layouts/sections/footer/footer.blade.php` |
+| CSS / JS includes | `layouts/sections/styles.blade.php`, `scripts.blade.php`, `scriptsIncludes.blade.php` |
+
+Content sits in `div.container-xxl.flex-grow-1.container-p-y`. Layouts expose
+`@section('vendor-style')`, `page-style`, `vendor-script`, `page-script` for per-page assets.
+
+## Page composition
+
+- New pages: full-page Livewire component, `render()` returns
+  `view('livewire.<area>.<name>')->extends('layouts.app')`; route in `routes/web.php` with
+  `auth` + `can:` middleware.
+- The view has a single root `<div>`. Content is grouped in Sneat **cards**: `div.card` with
+  `h5.card-header` (list pages) or `div.card-body` with `h5.card-title`.
+- Detail pages use a grid: `row` → `col-md-4` summary card + `col` detail card, then nested child
+  components (`@livewire('client.payment', ['client' => $client])`), each in its own card.
+- Primary page action sits top-right of the card: `div.text-end` with `btn btn-secondary`
+  ("Record Payment", "Add User").
+
+## Forms
+
+- Livewire Form object bound with `wire:model="form.<field>"`. Full-page forms use
+  `wire:model.blur` (live validation on blur); modal forms use deferred `wire:model`.
+- Markup: `div.mb-3` → `label.form-label` + `input.form-control` / `select.form-select` /
+  `div.form-check` (+ `form-check-inline`) for radios and checkboxes. Grid with `row` / `col`
+  (`col-md-6` in modals).
+- Submit with `<form wire:submit="save">` or a `btn btn-primary` calling the action.
+- On success: `session()->flash('success', '...')` and `redirect()->route(...)`. The flash renders as
+  a dismissible `alert alert-success` at the top of `layouts/app`.
+
+## Validation and error states
+
+- Server-side validation in the Form object's `rules()` / `messages()`.
+- Errors shown under the field: `@error('form.x') <span class="text-danger">{{ $message }}</span> @enderror`
+  (most screens). Use this form for new screens.
+- Authorization failures return Laravel's 403 page. Inside a page, missing view permission shows an
+  inline muted heading, e.g. `h5.text-center.text-secondary` "You don't have permission to ...".
+- Login errors use `alert alert-danger`.
+
+## Tables and pagination
+
+- `div.table-responsive.text-nowrap` → `table.table` (list pages add `table-hover table-sm`),
+  `tbody.table-border-bottom-0` on some.
+- Row actions: icon buttons `btn btn-icon btn-primary` + `span.tf-icons.bx.bx-*`, or small text
+  buttons `btn btn-sm btn-warning` (edit) / `btn-primary` / `btn-danger` (delete), each wrapped in
+  `@can`.
+- Search: `div.input-group` with `input.form-control` bound `wire:model.live.debounce.500ms`.
+- Pagination: `WithPagination`, `$paginationTheme = 'bootstrap'`, named page parameter
+  (`paginate(10, ['*'], 'paymentRecordPage')`), `{{ $items->links() }}` below the table.
+
+## Empty states
+
+- Child tables use `@forelse` with a full-width row: `td.text-center.h3` "No record found".
+- List pages (clients, users) have no empty state yet. For new tables use the `@forelse` row.
+
+## Modals and confirmation
+
+- Bootstrap modal markup in the same view: `div.modal.fade` with `wire:ignore.self`,
+  `modal-dialog modal-dialog-centered`, `modal-header` / `modal-body` / `modal-footer`.
+- Opened by a button with `data-bs-toggle="modal" data-bs-target="#id"` **and**
+  `wire:click="openXModal(id)"`, which authorizes and loads the record into the Form object.
+- Footer: `btn btn-outline-secondary` Close/Cancel (`data-bs-dismiss`) + `btn btn-primary` Save.
+- Saving redirects to the page (closes the modal and shows the flash).
+- Delete confirmation: separate modal with a short question and `btn btn-danger` Delete
+  (reference: `livewire/progress-report/show.blade.php`).
+
+## Status indicators
+
+- Account status: coloured text `span.text-success` "Active" / `span.text-danger` "Disabled".
+- Labels: Sneat `badge bg-label-secondary` (Admin role note on Roles page).
+- Status values use Sneat `badge bg-label-*`. Membership convention (MVP 01, defined once in
+  `App\Enums\MembershipStatus` / `ClientMembershipStatus::badgeClass()`): Active `success`,
+  Expiring soon `warning`, Upcoming `info`, Expired `danger`, Cancelled / No membership `secondary`.
+  Reuse the enum method rather than repeating class names in views.
+- Dates are shown as `M d, Y` (e.g. Dec 02, 2026) and amounts with `Money::format()` (`$7,500.00`)
+  on membership screens; use the same on new screens.
+
+## Alerts and notifications
+
+- Flash `success` alert in `layouts/app` only. No toasts are wired up (Sneat `ui-toasts.js` is
+  compiled but unused). No error/info flash types yet; if needed, add them beside the success alert
+  in the same style.
+
+## Loading states
+
+- Submit buttons that create records use `wire:loading.attr="disabled"` plus a
+  `spinner-border spinner-border-sm` shown with `wire:loading` (reference: purchase and cancel
+  buttons in `membership/purchase.blade.php`, `membership/show.blade.php`). Use the same for slow
+  actions (PDF, email, reports).
+
+## Dashboard
+
+- Greeting card with `h5.card-title.text-primary`, statistic tiles as nested `div.col.card` with
+  `h2` value and caption, permission-gated with `@can`, followed by the embedded `payment.all` table.
+- No charts are rendered yet. `welcome.blade.php` loads ApexCharts and Sneat's demo
+  `dashboards-analytics.js` (its chart code is guarded by element checks).
+
+## Charts
+
+ApexCharts is the installed chart library (`assets/vendor/libs/apex-charts`). Load it through
+`@section('vendor-style')` / `@section('vendor-script')`, take colours from `config.colors`, and
+initialise in a page script. Re-initialise after Livewire updates (or wrap the chart element in
+`wire:ignore` and push data via a dispatched browser event).
+
+## Icons
+
+Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons `tf-icons bx bx-*`).
+
+## JavaScript and Livewire
+
+- Load order: `helpers.js`, `config.js` in `<head>`; jQuery, Popper, Bootstrap, perfect-scrollbar,
+  `menu.js`, page vendor scripts, `main.js` (menu init), page scripts at the end of `<body>`, then
+  `@livewireScripts`.
+- Livewire 3 manages Alpine; no Alpine code in views yet. No `wire:navigate` (full page loads keep
+  Sneat's menu JS working).
+- Bootstrap components are driven by `data-bs-*` attributes; DOM that Bootstrap controls (modals)
+  needs `wire:ignore.self`. Use `wire:key` in loops.
+- Avoid jQuery plugins that rewrite DOM Livewire owns, or isolate them with `wire:ignore`.
+
+## Responsive behaviour
+
+- Sneat `layout-menu-fixed`: sidebar is fixed on ≥1200px (`xl`); below that it collapses and opens
+  from the navbar toggle (`bx-menu`) with an overlay and swipe target.
+- Tables scroll horizontally in `table-responsive`. Use breakpoint columns (`col-md-*`) for form
+  grids so fields stack on phones.
+
+## Assets
+
+- Source in `resources/assets`, compiled by Laravel Mix (`webpack.mix.js`) into `public/assets/{js,css,vendor}`
+  (git-ignored) and loaded with `asset(mix('...'))`. Static images in `public/assets/img` (tracked).
+- Build locally: `npm run dev` / `npm run prod`; upload build output to the server (no Node there).
+- Per-page JS/CSS: put source in `resources/assets/js` (picked up by the `js/**/*.js` glob) and
+  include it via `@section('page-script')`.
+
+## Navigation rules
+
+- Add entries to `resources/menu/verticalMenu.json` only for approved features: top-level item or a
+  `submenu` group, Boxicons `icon`, `url`, and a `slug` matching the route-name prefix so the active
+  state works.
+- Every menu target must also be protected by `can:` middleware. Add a `"permission": "<name>"` key
+  to the menu item so it is hidden from users without it (a group with no visible child is hidden).
+  Items without the key are always shown; the older entries get keys in MVP 15.
+
+## New reusable components
+
+- Prefer copying the existing pattern from a reference screen. Extract a Blade component
+  (`resources/views/components/`, none exist yet) only when the same markup is needed on three or
+  more screens, using Sneat classes inside it. No new CSS framework or component library.
+
+## Reference screens
+
+| Pattern | Reference |
+|---|---|
+| List + search + pagination + add/edit modal | `Livewire/User/All.php`, `views/livewire/user/all.blade.php` |
+| Simple list + modals + permission checkboxes | `Livewire/Role/All.php`, `views/livewire/role/all.blade.php` |
+| Full-page create/edit form | `Livewire/Client/Create.php`, `views/livewire/client/create.blade.php` |
+| Detail page with nested child tables | `Livewire/Client/Show.php`, `views/livewire/client/show.blade.php` |
+| Child table + add/edit modal + record scoping | `Livewire/Client/Payment.php`, `views/livewire/client/payment.blade.php` |
+| Delete confirmation modal | `views/livewire/progress-report/show.blade.php` |
+| Statistic tiles | `views/livewire/dashboard.blade.php`, `views/livewire/membership/overview.blade.php` |
+| Filterable list with URL-bound filters | `Livewire/Membership/All.php` (`#[Url]` properties, clear filters, empty state) |
+| Transaction form with live summary card | `Livewire/Membership/Purchase.php`, `views/livewire/membership/purchase.blade.php` |
+| Detail page with cancel modal (reason required) | `Livewire/Membership/Show.php`, `views/livewire/membership/show.blade.php` |
+
+## Observations
+
+Existing inconsistencies, recorded only (not fixed in MVP 00):
+
+1. Two nearly identical shells: `layouts/app` (with flash) and `contentNavbarLayout` (dashboard, no flash).
+2. `<title>` is hard-coded "Gym Management"; `@section('title')` is never yielded.
+3. Navbar user dropdown shows a hard-coded "Admin" role for every user.
+4. Logo referenced as `logo.jpg`, file is `logo.JPG` (breaks on case-sensitive Linux hosting).
+5. Client form errors use `span.error`; other screens use `span.text-danger`. No `is-invalid` styling.
+6. Client form uses breakpoint-less `col`, so fields stay side by side on phones.
+7. Status shown as coloured text on Users, badge on Roles; no badge convention for statuses yet.
+8. Empty states only on child tables; permission messages vary in heading size.
+9. Dates formatted in Blade with `date()/strtotime()` on some screens, raw on the client profile.
+   Amounts shown as `$` + raw number without thousands separators.
+10. Menu `slug`s do not match route names (Dashboard and Change Password share
+    `dashboard-analytics`), so active highlighting is approximate. Menu label typo
+    "Change You Password".
+11. `client/all.blade.php` opens `@can` inside one `div` and closes it in another (works, fragile).
+12. Duplicate `for="name"` labels in the payment modal.
+13. Viewport meta disables zoom (`user-scalable=no`).
+14. Dashboard loads ApexCharts and the Sneat demo analytics script without rendering a chart.
+15. Sass build prints 6 deprecation warnings from Sneat SCSS (build still succeeds).

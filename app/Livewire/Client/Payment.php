@@ -50,22 +50,22 @@ class Payment extends Component
     ]);
   }
 
+  /**
+   * Edit an existing legacy payment. New payments are recorded through
+   * Purchase / Renew Membership (decision C21), so there is no "add" path here.
+   */
   public function openAddEditPaymentModal($paymentRecordId = null): void
   {
     $this->resetValidation();
 
-    if ($paymentRecordId) {
-      $paymentRecord = $this->findPayment($paymentRecordId);
-      $this->authorize('update', $paymentRecord);
-
-      $this->paymentRecordId = $paymentRecord->id;
-      $this->form->setPaymentRecord($paymentRecord);
-    } else {
-      $this->authorize('create', PaymentRecord::class);
-
-      $this->paymentRecordId = null;
-      $this->form->reset();
+    if (! $paymentRecordId) {
+      abort(403, 'Record payments through Purchase or Renew Membership.');
     }
+
+    $paymentRecord = $this->findEditablePayment($paymentRecordId);
+
+    $this->paymentRecordId = $paymentRecord->id;
+    $this->form->setPaymentRecord($paymentRecord);
   }
 
   public function closeAddEditPaymentModal(): void
@@ -75,13 +75,11 @@ class Payment extends Component
 
   public function savePaymentRecord()
   {
-    if ($this->paymentRecordId) {
-      $paymentRecord = $this->findPayment($this->paymentRecordId);
-      $this->authorize('update', $paymentRecord);
-    } else {
-      $paymentRecord = new PaymentRecord();
-      $this->authorize('create', PaymentRecord::class);
+    if (! $this->paymentRecordId) {
+      abort(403, 'Record payments through Purchase or Renew Membership.');
     }
+
+    $paymentRecord = $this->findEditablePayment($this->paymentRecordId);
 
     $this->form->validate();
 
@@ -94,8 +92,21 @@ class Payment extends Component
     return redirect()->route('clients.show', ['client' => $this->client->id]);
   }
 
-  private function findPayment($id): PaymentRecord
+  /**
+   * Loads one of this client's payments for editing. Payments that fund a
+   * membership can't be edited here, by anyone (admins included): changing
+   * them would break the membership's full-payment record. A correction or
+   * refund workflow is planned for MVP 03.
+   */
+  private function findEditablePayment($id): PaymentRecord
   {
-    return $this->client->paymentRecords()->findOrFail($id);
+    $paymentRecord = $this->client->paymentRecords()->findOrFail($id);
+    $this->authorize('update', $paymentRecord);
+
+    if ($paymentRecord->isLinkedToMembership()) {
+      abort(403, 'This payment belongs to a membership and cannot be changed.');
+    }
+
+    return $paymentRecord;
   }
 }

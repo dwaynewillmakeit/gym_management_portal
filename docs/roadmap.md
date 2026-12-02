@@ -35,8 +35,9 @@ on Hostinger shared hosting.
 ## Explicit exclusions
 
 General attendance tracking; gym entry check-ins; client accounts, portals or mobile apps; public
-APIs; public website; multi-branch management; framework replacement; infrastructure needing
-long-running processes (queue daemons, WebSockets, server-side Node).
+APIs; public website; multi-branch management; framework replacement; administrative template
+replacement; application-wide visual redesign; infrastructure needing long-running processes
+(queue daemons, WebSockets, server-side Node).
 
 ## Completed legacy phases (unreleased, on `feature/gym-app-improvements`)
 
@@ -49,29 +50,36 @@ long-running processes (queue daemons, WebSockets, server-side Node).
 ## Ordered MVPs
 
 Every MVP covers, where relevant: permissions + policies + `can:` routes, per-action
-authorization, audit columns, data-preserving migrations, validation, and feature tests
-(allowed / forbidden / validation / scoping). "Depends on" lists hard prerequisites only.
+authorization, audit columns, data-preserving migrations, validation, feature tests
+(allowed / forbidden / validation / scoping), and UI built on the existing Sneat Bootstrap 5
+template ([ui-guidelines.md](ui-guidelines.md)). "Depends on" lists hard prerequisites only.
+Open decisions an MVP depends on ([decisions.md](decisions.md)) must be resolved before that
+functionality is implemented.
 
-| MVP | Name | User outcome | Depends on | Status |
-|---|---|---|---|---|
-| 00 | Project foundation | Agents and developers share accurate docs, a verified test baseline and an ordered plan | Phases 0–2 | Complete |
-| 01 | Membership management | Staff define daily/weekly/monthly plans, sell a membership paid in full upfront with a chosen start date, see each client's current membership status and expiry, and issue a PDF receipt (optionally emailed) | 00 | **Next** |
-| 02 | Client management and assessments | Staff keep cleaner client records (status, nullable email, notes) and record body assessments in one numeric history, with existing measurements migrated | 00 (01 recommended first) | Planned |
-| 03 | Financial management | Staff record income (membership payments plus other income) and expenses by category, and see basic income/expense summaries | 01 | Planned |
-| 04 | Trainer management | Admins onboard personal trainers (staff user + trainer profile) and assign individual clients to them; trainers see their assigned clients | 02 | Planned |
-| 05 | Training groups | Staff create training groups, add clients and assign a trainer | 04 | Planned |
-| 06 | Exercise catalogue | Staff maintain a catalogue of exercises (category, equipment, measurement type) | 00 | Planned |
-| 07 | Workout routine builder | Trainers build reusable routines from catalogue exercises with target sets/reps/weight/duration/distance | 06 | Planned |
-| 08 | Training plans | Trainers assign routines to a client or group as a dated training plan | 05, 07 | Planned |
-| 09 | Training scheduling | Trainers schedule individual and group sessions against plans | 08 | Planned |
-| 10 | Individual workout logging | Trainers record what a client actually did per exercise (sets, reps, weight, duration, distance) | 09 | Planned |
-| 11 | Group workout logging | Trainers record a group session efficiently, per participating client | 10 | Planned |
-| 12 | Fitness progress reporting | Staff view individual and group progress (assessments and workout performance over time) | 02, 10, 11 | Planned |
-| 13 | Gym performance reporting | Managers see financial reports and operational KPIs (active/expiring/lapsed members, revenue, expenses, trainer activity) | 01, 03 (04–11 for training KPIs) | Planned |
-| 14 | Client communication | Staff send receipts, expiry reminders and messages by email, with SMS/WhatsApp providers pluggable; scheduled sends run from cron | 01 (provider decision for SMS/WhatsApp) | Planned |
-| 15 | Operational dashboard | Each role sees a dashboard and menu filtered to its permissions | 01, 03, 13 | Planned |
-| 16 | Administration and audit | Admins browse an audit history of who changed what, and manage settings | 01–15 (can start earlier) | Planned |
-| 17 | Release readiness | Data migration rehearsal on a production copy, staging deploy, Hostinger PHP 8.2+, cron, backups, full regression, combined production release | All | Planned |
+**Design approach** is a recommendation, not a mandatory dependency. "Direct" means built from
+existing screens and patterns; "External design" means a short design phase (e.g. Stitch) whose
+output is adapted to Sneat, never imported as code.
+
+| MVP | Name | User outcome | Depends on | Design approach | Status |
+|---|---|---|---|---|---|
+| 00 | Project foundation | Agents and developers share accurate docs, a verified baseline (tests, assets, UI conventions) and an ordered plan | Phases 0–2 | No external design | Complete |
+| 01 | Membership management | Staff define daily/weekly/monthly plans, sell and renew memberships paid in full with a chosen start date, cancel with a reason, see each client's derived membership status and expiry, and monitor basic membership figures; old payments backfilled as legacy memberships. PDF receipts and email moved to MVP 14 ([spec](features/membership-management.md)) | 00 | Direct implementation | Complete (2026-12-02) |
+| 02 | Client management and assessments | Staff keep cleaner client records (status, nullable email, notes) and record body assessments in one numeric history, with existing measurements migrated | 00 (01 recommended first) | Direct; design if needed | **Next** |
+| 03 | Financial management | Staff record income (membership payments plus other income) and expenses by category, and see basic income/expense summaries | 01 | Direct; design if needed | Planned |
+| 04 | Trainer management | Admins onboard personal trainers (staff user + trainer profile) and assign individual clients to them; trainers see their assigned clients | 02 | Direct implementation | Planned |
+| 05 | Training groups | Staff create training groups, add clients and assign a trainer | 04 | Direct implementation | Planned |
+| 06 | Exercise catalogue | Staff maintain a catalogue of exercises (category, equipment, measurement type) | 00 | Direct implementation | Planned |
+| 07 | Workout routine builder | Trainers build reusable routines from catalogue exercises with target sets/reps/weight/duration/distance | 06 | External design recommended | Planned |
+| 08 | Training plans | Trainers assign routines to a client or group as a dated training plan | 05, 07 | External design recommended | Planned |
+| 09 | Training scheduling | Trainers schedule individual and group sessions against plans | 08 | External design recommended | Planned |
+| 10 | Individual workout logging | Trainers record what a client actually did per exercise (sets, reps, weight, duration, distance) | 09 | External design recommended | Planned |
+| 11 | Group workout logging | Trainers record a group session efficiently, per participating client | 10 | External design strongly recommended | Planned |
+| 12 | Fitness progress reporting | Staff view individual and group progress (assessments and workout performance over time) | 02, 10, 11 | External design recommended | Planned |
+| 13 | Gym performance reporting | Managers see financial reports and operational KPIs (active/expiring/lapsed members, revenue, expenses, trainer activity) | 01, 03 (04–11 for training KPIs) | Design if needed | Planned |
+| 14 | Client communication | Staff generate PDF membership receipts (deferred from MVP 01) and send receipts, expiry reminders and messages by email, with SMS/WhatsApp providers pluggable; scheduled sends run from cron | 01 (provider decision for SMS/WhatsApp) | Direct; design if needed | Planned |
+| 15 | Operational dashboard | Each role sees a dashboard and menu filtered to its permissions | 01, 03, 13 | External design recommended | Planned |
+| 16 | Administration and audit | Admins browse an audit history of who changed what, and manage settings | 01–15 (can start earlier) | Direct implementation | Planned |
+| 17 | Release readiness | Data migration rehearsal on a production copy, staging deploy, Hostinger PHP 8.2+, cron, backups, full regression, combined production release | All | No external design | Planned |
 
 ```mermaid
 flowchart LR

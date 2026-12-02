@@ -4,13 +4,15 @@
 
     @if($canView)
       <div class="text-end pe-5 mb-3">
-        @can('create', App\Models\PaymentRecord::class)
-          <button type="button" class="btn btn-secondary" data-bs-toggle="modal"
-                  data-bs-target="#addEditPaymentModal" wire:click="openAddEditPaymentModal">
-            Record Payment
-          </button>
-        @endcan
-
+        @if($client->memberships()->exists())
+          @can('renew memberships')
+            <a href="{{ route('memberships.renew', ['client' => $client->id]) }}" class="btn btn-secondary">Renew Membership</a>
+          @endcan
+        @else
+          @can('purchase memberships')
+            <a href="{{ route('memberships.purchase', ['client' => $client->id]) }}" class="btn btn-secondary">Purchase Membership</a>
+          @endcan
+        @endif
       </div>
 
       <div class="table-responsive text-nowrap mb-5">
@@ -21,24 +23,42 @@
             <th>Period Start</th>
             <th>Period End</th>
             <th>Amount</th>
+            <th>Method</th>
+            <th>Membership</th>
             <th></th>
           </tr>
           </thead>
           <tbody>
           @forelse($paymentRecords as $paymentRecord)
-            <tr>
+            <tr wire:key="payment-{{ $paymentRecord->id }}">
               <td>{{date('M d, Y',strtotime($paymentRecord->date_paid))}}</td>
               <td>{{date('M d, Y',strtotime($paymentRecord->period_start))}}</td>
               <td>{{date('M d, Y',strtotime($paymentRecord->period_end))}}</td>
               <td>${{$paymentRecord->amount}}</td>
+              <td>{{ $paymentRecord->methodLabel() ?? '—' }}</td>
               <td>
-                @can('update', $paymentRecord)
-                  <button type="button" class="btn btn-primary" data-bs-toggle="modal"
-                          data-bs-target="#addEditPaymentModal"
-                          wire:click="openAddEditPaymentModal({{$paymentRecord->id}})">
-                    Edit
-                  </button>
-                @endcan
+                @if($paymentRecord->membership_id)
+                  @can('view memberships')
+                    <a href="{{ route('memberships.show', ['membership' => $paymentRecord->membership_id]) }}">#{{ $paymentRecord->membership_id }}</a>
+                  @else
+                    #{{ $paymentRecord->membership_id }}
+                  @endcan
+                @else
+                  <span class="text-muted">—</span>
+                @endif
+              </td>
+              <td>
+                @if($paymentRecord->isLinkedToMembership())
+                  <span class="badge bg-label-secondary" title="Payments for a membership can't be edited">Locked</span>
+                @else
+                  @can('update', $paymentRecord)
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                            data-bs-target="#addEditPaymentModal"
+                            wire:click="openAddEditPaymentModal({{$paymentRecord->id}})">
+                      Edit
+                    </button>
+                  @endcan
+                @endif
               </td>
             </tr>
           @empty

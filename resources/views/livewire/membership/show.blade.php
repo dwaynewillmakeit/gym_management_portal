@@ -1,0 +1,157 @@
+@php use App\Support\Money; @endphp
+<div>
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h4 class="py-2 mb-0">Membership #{{ $membership->id }}</h4>
+    <div>
+      <a href="{{ route('memberships.all') }}" class="btn btn-sm btn-outline-secondary">All memberships</a>
+      @if($canRenew)
+        <a href="{{ route('memberships.renew', ['client' => $membership->client_id]) }}" class="btn btn-sm btn-primary">Renew</a>
+      @endif
+      @if($canCancel)
+        <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#cancelMembershipModal">Cancel membership</button>
+      @endif
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-4">
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title mb-3">{{ $membership->client->name }}</h5>
+          <small class="text-muted d-block mb-1">Telephone</small>
+          <h6>{{ $membership->client->telephone }}</h6>
+          <small class="text-muted d-block mb-1">Email</small>
+          <h6>{{ $membership->client->email ?: '—' }}</h6>
+          <a href="{{ route('clients.show', ['client' => $membership->client_id]) }}" class="btn btn-sm btn-outline-primary mt-2">Client profile</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-8">
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <h5 class="card-title mb-0">{{ $membership->plan_name }}</h5>
+            <div>
+              <span class="badge {{ $status->badgeClass() }}">{{ $status->label() }}</span>
+              @if($membership->isExpiringSoon())
+                <span class="badge bg-label-warning">Expiring soon</span>
+              @endif
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-6 mb-3">
+              <small class="text-muted d-block">Period</small>
+              <h6 class="mb-0">{{ $membership->start_date->format('M d, Y') }} to {{ $membership->end_date->format('M d, Y') }}</h6>
+              @if($membership->end_date_adjusted)<small class="text-warning">End date adjusted by staff</small>@endif
+            </div>
+            <div class="col-sm-6 mb-3">
+              <small class="text-muted d-block">Duration (at purchase)</small>
+              <h6 class="mb-0">{{ \App\Models\MembershipPlan::describeDuration($membership->duration_unit, $membership->duration_value) }}</h6>
+            </div>
+            <div class="col-sm-6 mb-3">
+              <small class="text-muted d-block">Agreed price</small>
+              <h6 class="mb-0">{{ Money::format($membership->agreed_price) }}</h6>
+              @if($membership->standard_price !== null && $membership->standard_price !== $membership->agreed_price)
+                <small class="text-muted">Plan price was {{ Money::format($membership->standard_price) }}. Reason: {{ $membership->price_override_reason }}</small>
+              @endif
+            </div>
+            <div class="col-sm-6 mb-3">
+              <small class="text-muted d-block">Type</small>
+              <h6 class="mb-0">{{ ucfirst($membership->source) }}</h6>
+              @if($membership->isLegacy())<small class="text-muted">Created from an older payment record; the original plan is unknown.</small>@endif
+            </div>
+            <div class="col-sm-6 mb-3">
+              <small class="text-muted d-block">Recorded by</small>
+              <h6 class="mb-0">{{ $membership->creator?->name ?? '—' }}</h6>
+              <small class="text-muted">{{ $membership->created_at?->copy()->setTimezone(config('gym.timezone'))->format('M d, Y g:i A') }}</small>
+            </div>
+            @if($membership->isCancelled())
+              <div class="col-sm-6 mb-3">
+                <small class="text-muted d-block">Cancelled</small>
+                <h6 class="mb-0">{{ $membership->cancelled_at->copy()->setTimezone(config('gym.timezone'))->format('M d, Y g:i A') }} by {{ $membership->canceller?->name ?? '—' }}</h6>
+                <small class="text-muted">Reason: {{ $membership->cancellation_reason }}</small>
+              </div>
+            @endif
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <h5 class="card-header">Payment</h5>
+        <div class="card-body">
+          @if(! $canViewPayment)
+            <p class="text-muted mb-0">You don't have permission to view payment records.</p>
+          @elseif($membership->payment)
+            <div class="row">
+              <div class="col-sm-4 mb-2"><small class="text-muted d-block">Date paid</small>{{ \Carbon\Carbon::parse($membership->payment->date_paid)->format('M d, Y') }}</div>
+              <div class="col-sm-4 mb-2"><small class="text-muted d-block">Amount</small>{{ Money::format($membership->payment->amount) }}</div>
+              <div class="col-sm-4 mb-2"><small class="text-muted d-block">Method</small>{{ $membership->payment->methodLabel() ?? '—' }}</div>
+              <div class="col-sm-4 mb-2"><small class="text-muted d-block">Reference</small>{{ $membership->payment->reference ?: '—' }}</div>
+              <div class="col-sm-4 mb-2"><small class="text-muted d-block">Recorded by</small>{{ $membership->payment->creator?->name ?? '—' }}</div>
+              <div class="col-sm-4 mb-2"><small class="text-muted d-block">Payment #</small>{{ $membership->payment->id }}@if($membership->payment->trashed()) <span class="badge bg-label-secondary">Deleted</span>@endif</div>
+              @if($membership->payment->notes)
+                <div class="col-12"><small class="text-muted d-block">Notes</small>{{ $membership->payment->notes }}</div>
+              @endif
+            </div>
+          @else
+            <p class="text-muted mb-0">No payment is linked to this membership.</p>
+          @endif
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <h5 class="card-header">Client membership history</h5>
+        <div class="table-responsive text-nowrap">
+          <table class="table table-sm">
+            <thead><tr><th>Plan</th><th>Period</th><th>Price</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach($history as $item)
+              <tr wire:key="history-{{ $item->id }}" @class(['table-active' => $item->id === $membership->id])>
+                <td><a href="{{ route('memberships.show', ['membership' => $item->id]) }}">{{ $item->plan_name }}</a></td>
+                <td>{{ $item->start_date->format('M d, Y') }} to {{ $item->end_date->format('M d, Y') }}</td>
+                <td>{{ Money::format($item->agreed_price) }}</td>
+                <td><span class="badge {{ $item->status()->badgeClass() }}">{{ $item->status()->label() }}</span></td>
+              </tr>
+            @endforeach
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if($canCancel)
+    <div class="modal fade" id="cancelMembershipModal" tabindex="-1" style="display: none;" aria-modal="true" role="dialog" wire:ignore.self>
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Cancel membership</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form wire:submit="cancel">
+            <div class="modal-body">
+              <p class="mb-1"><strong>{{ $membership->client->name }}</strong>, {{ $membership->plan_name }}</p>
+              <p class="mb-1">{{ $membership->start_date->format('M d, Y') }} to {{ $membership->end_date->format('M d, Y') }}
+                <span class="badge {{ $status->badgeClass() }}">{{ $status->label() }}</span></p>
+              <div class="alert alert-warning my-3">
+                The membership stops counting as active immediately. Its payment record is kept and
+                <strong>no refund is made</strong>. This cannot be undone.
+              </div>
+              <label for="cancellation-reason" class="form-label">Reason</label>
+              <textarea id="cancellation-reason" class="form-control" rows="2" wire:model="cancellationReason" maxlength="500"></textarea>
+              @error('cancellationReason') <span class="text-danger">{{ $message }}</span> @enderror
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep membership</button>
+              <button type="submit" class="btn btn-danger" wire:loading.attr="disabled" wire:target="cancel">
+                <span wire:loading wire:target="cancel" class="spinner-border spinner-border-sm me-1"></span>
+                Cancel membership
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  @endif
+</div>

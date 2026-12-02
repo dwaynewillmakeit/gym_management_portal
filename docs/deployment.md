@@ -92,7 +92,25 @@ Use the same steps on a subdomain such as `staging.<your-domain>` (hPanel → Do
    ./deploy.sh
    ```
    The script puts the site into maintenance mode, fast-forwards to `origin/main`, runs `composer install --no-dev`, runs migrations, re-syncs permissions (`PermissionSeeder`, safe to repeat), rebuilds caches and brings the site back up. If any step fails, the site **stays in maintenance mode** and the script prints how to bring it back (`php artisan up`).
-5. Smoke-test: log in, open Dashboard, Clients, a client profile, Users, Roles.
+5. Smoke-test: log in, open Dashboard, Clients, a client profile, Users, Roles, Memberships
+   (Overview, All Memberships, Membership Plans).
+
+### One-time step in the combined release: legacy membership backfill
+
+After the migrations have run (MVP 01 adds `membership_plans`, `memberships` and new
+`payment_records` columns), link existing payments to legacy memberships:
+
+```bash
+php artisan memberships:backfill-legacy            # dry run: prints the report, changes nothing
+php artisan memberships:backfill-legacy --execute  # creates the legacy memberships
+```
+
+Review the dry-run report first (invalid and overlapping payments are listed and left untouched).
+The command is safe to re-run and fails loudly if payment row counts or totals change. Rehearse it
+on the staging copy of production data before running it on production.
+
+Optional `.env` setting: `GYM_TIMEZONE` (default `America/Jamaica`) controls the business date used
+for membership status. Grant the new membership permissions to non-Admin roles in Roles.
 
 The first time, make the script executable: `chmod +x deploy.sh`.
 

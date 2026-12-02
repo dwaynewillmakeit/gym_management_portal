@@ -146,6 +146,7 @@
 
     </div>
 
+    @livewire('client.memberships',['client'=>$client])
     @livewire('progress-report.show',['client'=>$client])
     @livewire('client.payment',['client'=>$client])
   @else

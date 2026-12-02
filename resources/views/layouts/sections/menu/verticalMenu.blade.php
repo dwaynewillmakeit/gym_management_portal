@@ -18,6 +18,13 @@
 
   <ul class="menu-inner py-1">
     @foreach ($menuData[0]->menu as $menu)
+    {{-- Optional "permission" keys hide links the user can't open; a group with no visible links is hidden. --}}
+    @if (isset($menu->permission) && ! auth()->user()?->can($menu->permission))
+      @continue
+    @endif
+    @if (isset($menu->submenu) && collect($menu->submenu)->every(fn ($item) => isset($item->permission) && ! auth()->user()?->can($item->permission)))
+      @continue
+    @endif
 
     {{-- adding active and open class if child is active --}}
 

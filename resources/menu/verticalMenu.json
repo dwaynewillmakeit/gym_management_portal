@@ -24,6 +24,31 @@
       ]
     },
     {
+      "name": "Memberships",
+      "icon": "menu-icon tf-icons bx bx-id-card",
+      "slug": "memberships",
+      "submenu": [
+        {
+          "url": "/memberships/overview",
+          "name": "Overview",
+          "slug": "memberships.overview",
+          "permission": "view memberships"
+        },
+        {
+          "url": "/memberships",
+          "name": "All Memberships",
+          "slug": "memberships.all",
+          "permission": "view memberships"
+        },
+        {
+          "url": "/memberships/plans",
+          "name": "Membership Plans",
+          "slug": "memberships.plans",
+          "permission": "view membership plans"
+        }
+      ]
+    },
+    {
       "name": "User Management",
       "icon": "menu-icon tf-icons bx bxs-user",
       "slug": "user-management",

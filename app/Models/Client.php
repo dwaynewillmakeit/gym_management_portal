@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\ClientMembershipStatus;
 use App\Models\Concerns\HasAuditColumns;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -19,5 +22,38 @@ class Client extends Model
     public function paymentRecords(): HasMany
     {
         return $this->hasMany(PaymentRecord::class, 'client_id', 'id');
+    }
+
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class);
+    }
+
+    /**
+     * Filter clients by overall membership status. Mirrors the precedence in
+     * MembershipStatusResolver::forClient() (tested together).
+     */
+    public function scopeWithMembershipStatus(Builder $q, ClientMembershipStatus|string $status, ?CarbonImmutable $day = null): Builder
+    {
+        $status = $status instanceof ClientMembershipStatus ? $status : ClientMembershipStatus::from($status);
+
+        $active = fn ($m) => $m->activeOn($day);
+        $expiring = fn ($m) => $m->expiringSoonOn($day);
+        $upcoming = fn ($m) => $m->upcomingOn($day);
+        $expired = fn ($m) => $m->expiredOn($day);
+
+        return match ($status) {
+            ClientMembershipStatus::ExpiringSoon => $q->whereHas('memberships', $expiring)
+                ->whereDoesntHave('memberships', $upcoming),
+            ClientMembershipStatus::Active => $q->whereHas('memberships', $active)
+                ->where(fn ($q) => $q->whereDoesntHave('memberships', $expiring)
+                    ->orWhereHas('memberships', $upcoming)),
+            ClientMembershipStatus::Upcoming => $q->whereDoesntHave('memberships', $active)
+                ->whereHas('memberships', $upcoming),
+            ClientMembershipStatus::Expired => $q->whereDoesntHave('memberships', $active)
+                ->whereDoesntHave('memberships', $upcoming)
+                ->whereHas('memberships', $expired),
+            ClientMembershipStatus::None => $q->whereDoesntHave('memberships', fn ($m) => $m->notCancelled()),
+        };
     }
 }

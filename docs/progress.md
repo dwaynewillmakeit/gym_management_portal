@@ -1,100 +1,84 @@
-# Progress
+# Implementation Progress
 
 _Last updated: 2026-12-02_
 
 ## Current focus
 
-| | |
-|---|---|
-| MVP | 01 — Membership management (next) |
-| Feature | Membership plans, memberships, upfront payments, receipts |
-| Current increment | Not started: write `docs/features/01-membership-management.md` |
-| Status | MVP 00 complete; MVP 01 not started |
+- **MVP:** 02 — Client management and assessments (next; **not started, awaiting authorization**)
+- **Last completed:** MVP 01 — Membership management ([spec](features/membership-management.md))
+- **Legacy overlaps:** confirmed: reported and left unlinked (C25 in [decisions.md](decisions.md)).
 
 ## Completed
 
-- Phase 0 (safety net), Phase 1 (authorization and security), Phase 2 (Laravel 12 / Livewire 3.8
-  upgrade and cleanup). Unreleased, on `feature/gym-app-improvements`. See [roadmap.md](roadmap.md).
-- **MVP 00 — Project foundation** (2026-12-02): repository inspected; baseline tests run;
-  `AGENTS.md`, `docs/roadmap.md`, `docs/progress.md`, `docs/decisions.md` and
-  `docs/features/` (template) created. No application code changed.
+- **Phases 0–2** (unreleased, on `feature/gym-app-improvements`): safety net, authorization and
+  security, Laravel 12 / Livewire 3.8 upgrade. See [roadmap.md](roadmap.md).
+- **MVP 00 — Project foundation** (2026-12-02): `AGENTS.md`, roadmap, decisions, UI guidelines,
+  feature template, verified baseline (70 tests, asset build).
+- **MVP 01 — Membership management** (2026-12-02). All ten increments; details, files and tests in
+  the [spec](features/membership-management.md):
+  1. Plans (CRUD, activate/deactivate, no deletion).
+  2. Domain: memberships with price/plan snapshots, derived status, period calculator,
+     business date, `DateOnly` cast, integer-cents `Money`, legacy backfill command.
+  3. Purchase (atomic membership + full payment, idempotency key, overlap check under row lock).
+  4. Renewal (new record, default start the day after the current one ends).
+  5. Cancellation with reason; linked payments locked; old "Record Payment" replaced (C22).
+  6. Membership listing (search, plan/status/date filters, sort, pagination) and details page.
+  7. Client profile membership section; client list status/plan/expiry columns, filter, quick actions.
+  8. Overview (client status counts, sales this month, permission-gated income, expiring list, by plan).
+  9. Permission-aware Memberships menu group.
+  10. Verification and documentation.
 
-### Implementation baseline (as inspected)
-
-| Area | Current state |
-|---|---|
-| Routes (`routes/web.php`, `auth.php`) | `/` dashboard, `/clients`, `/clients/create`, `/clients/{client}`, `/clients/{client}/edit`, `/users`, `/roles`, `/change-password`, `login`/`logout`. All staff routes use `auth` + `can:` (except dashboard and change-password, which need only `auth`). `routes/api.php` empty |
-| Models | `User` (HasRoles, `is_active`), `Client` (hasMany progress reports, payment records), `PaymentRecord` (soft deletes), `ProgressReport` (soft deletes); all use `HasAuditColumns` |
-| Tables | `users`, `clients` (measurements `bmi/bone/muscle/fat/water` as strings, `email` required unique, `target_areas` string), `progress_reports` (`weight/waist/thigh/leg/arm/bust` as strings), `payment_records` (`date_paid`, `period_start`, `period_end`, `amount decimal(10,2)`), spatie permission tables, `password_resets`, `failed_jobs`, `personal_access_tokens` |
-| Livewire | `Dashboard`, `Client\{All,Create,Show,Payment}`, `ProgressReport\Show`, `Payment\All` (embedded in dashboard), `User\All`, `Role\All`, `Auth\ChangePassword`; Forms: `ClientForm`, `PaymentForm`, `ProgressReportForm`, `UserForm` |
-| Policies | `ClientPolicy`, `PaymentRecordPolicy`, `ProgressReportPolicy`, `UserPolicy`, `RolePolicy`; `Gate::before` for `Admin` |
-| Permissions (16) | view/add/edit clients; view/add/edit/delete progress reports; view/add/edit/delete payment records; view/add/edit user accounts; assign roles; manage roles |
-| Layouts | `layouts/app` → `contentNavbarLayout` → `commonMaster`; sections for menu, navbar, footer, scripts; JSON menu `resources/menu/verticalMenu.json` |
-| Scheduler / queue / mail | Scheduler empty, no jobs, no mail sending |
-| Assets | Laravel Mix; `public/assets/{js,css,vendor}` built locally and git-ignored |
-| Deployment | `deploy.sh` (maintenance mode, ff-only pull of `origin/main`, composer, migrate, `PermissionSeeder`, caches); guide in `deployment.md` |
-| Tests | 12 test files: Auth, 8 Authorization files, Seeder, Smoke, 1 Unit example |
-
-## Verification
+## Verification (MVP 01)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php -v` | PHP 8.2.12 (CLI, Windows) | Local machine only |
-| `php artisan --version` | Laravel Framework 12.75.0 | |
-| `vendor/bin/phpunit --version` | PHPUnit 11.5.58 | |
-| `composer.lock` | livewire/livewire 3.8.12, spatie/laravel-permission 6.25.0 | |
-| `php artisan test` | **70 passed, 0 failed, 0 skipped** (171 assertions, ~5 s) | In-memory SQLite; MySQL-specific behaviour not exercised |
-| Working tree | Clean before MVP 00 | |
-| `npm run prod` | Not run | Asset build not part of this milestone; Node 22.14.0 is installed |
-| Browser / manual check | Not run | No functional change in this milestone |
-| `deploy.sh` | Not run | Requires the Hostinger server |
+| `php artisan test` | **155 passed, 0 failed** (673 assertions, ~9 s) | In-memory SQLite. Up from 70 at baseline; new tests in `tests/Feature/Memberships/`, `tests/Unit/MembershipPeriodTest.php`, `tests/Unit/MoneyTest.php`; `PaymentAuthorizationTest` and `SmokeTest` updated |
+| Legacy backfill | Dry run changes nothing; execute creates legacy memberships with payment totals unchanged; re-run creates none; overlaps reported (automated). Manual re-run on scratch DB: 9/9 linked, 0 eligible, totals equal | Not run on production data (rehearse on a production copy in MVP 17) |
+| Manual UI check (built-in browser, local server on a scratch SQLite DB with sample data, desktop and 375 px mobile) | Plans, overview, listing, purchase (underpayment and overlap rejected, valid sale saved), details, cancellation, renewal pre-fill, client list, client profile. No horizontal page overflow on mobile | Two defects found and fixed: amounts shown as cents on SQLite (`Money::format`), timestamps shown in UTC. Tablet width and non-Chromium browsers not checked |
+| Concurrency on MySQL (row locks, unique-index races) | **Not verified** | Logic covered on SQLite only; verify on MySQL staging in MVP 17 |
+| `npm run prod` | Not re-run for MVP 01 | No files under `resources/assets` changed; only Blade views and menu JSON |
+| Template preserved | Only existing Sneat classes/components used; no CSS/JS assets added | Code review + browser check |
 
 ## Outstanding
 
-Existing issues found during inspection (not fixed in MVP 00; schedule into the relevant MVP):
+Carried over from MVP 00 (not fixed; schedule into the named MVP):
 
-1. **Logo filename case**: views reference `assets/img/avatars/logo.jpg` but the tracked file is
-   `logo.JPG`. Works on Windows; will 404 on Hostinger's case-sensitive Linux filesystem.
-   Small fix, suggest MVP 15 or earlier with user approval.
-2. `config/app.php` timezone is `UTC`; membership dates need the Jamaican local date (decisions R1).
-   Resolve in MVP 01.
-3. Menu (`verticalMenu.json`) is not permission-aware: staff see links that return 403. MVP 15.
-   Menu label typo "Change You Password".
-4. Dashboard (`/`) has no permission of its own; any active staff user sees client counts.
-   Payment figures are already gated. MVP 15.
-5. Measurements stored as strings on `clients` and `progress_reports`; `clients.email` required and
-   unique; no client status or soft deletes. MVP 02.
-6. Payment records have no method, reference or membership link. MVP 01.
-7. `docs/01-technical-specification.md` and `02-review-findings.md` describe the Laravel 9 /
-   Livewire 2 app; `deployment.md` says the scheduler cron is "Phase 3". Historical; update
-   deployment notes when the scheduler is introduced.
-8. `docker-compose.yml` / `docker/` (Sail, PHP 8.1) are stale and cannot run Laravel 12.
-9. `phpunit.xml` references the PHPUnit 10.5 schema while PHPUnit 11 is installed (no failures).
-10. `deploy.sh` deploys `origin/main`; the release branch must be merged to `main` at MVP 17.
-11. Untracked empty directory `app/Livewire/Expense/` exists locally (not in git).
-12. Operational items from the old roadmap still open: staging subdomain, moving the app out of
-    `public_html`, scheduler cron, application backups. MVP 17.
+1. **Logo filename case**: views use `logo.jpg`, tracked file is `logo.JPG`; 404 on Linux hosting.
+   Small fix, needs approval (by MVP 17).
+2. Older menu items have no `permission` key; slugs don't match route names; label typo
+   "Change You Password". MVP 15.
+3. Dashboard (`/`) has no permission of its own; its `Payment\All` widget lists all payments,
+   unchanged by MVP 01. MVP 15.
+4. UI inconsistencies on older screens (hard-coded `<title>`, "Admin" in navbar, two shells, mixed
+   validation markup). Address only when the screen is touched.
+5. Measurements stored as strings; `clients.email` required and unique; no client status. MVP 02.
+6. `docs/01..03` are historical; `deployment.md` calls the scheduler cron "Phase 3".
+7. `docker-compose.yml` / `docker/` stale. `phpunit.xml` references the PHPUnit 10.5 schema.
+8. `deploy.sh` deploys `origin/main`; merge the release branch at MVP 17.
+9. Untracked empty `app/Livewire/Expense/` exists locally.
+10. Operational: staging subdomain, app outside `public_html`, scheduler cron, backups. MVP 17.
+
+From MVP 01:
+
+11. On a production copy (MVP 17), review the backfill dry-run list of overlapping/invalid
+    payments with staff; correct them and re-run. If there are very many, revisit C25.
+12. Verify purchase concurrency and the backfill on MySQL staging with a production copy (MVP 17).
+13. Assign membership permissions to non-Admin roles after release (R14).
 
 ## Blockers
 
-None for MVP 01 specification. MVP 01 implementation needs answers (or approved defaults) for
-decisions O12, O13, O15, O16 and the timezone (R1); O2 and O11 affect plan types and refunds.
-See [decisions.md](decisions.md).
+- None for MVP 02 specification. MVP 02 depends on O9 (measurement units).
 
 ## Next action
 
-Start **MVP 01 — Membership management**:
-1. Create `docs/features/01-membership-management.md` from the template in
-   [features/README.md](features/README.md): plans (daily/weekly/monthly), memberships with
-   staff-chosen start date, full upfront payment, derived status, PDF receipt with optional email,
-   and how existing `payment_records` are linked/backfilled without data loss.
-2. Ask the product owner to settle O12, O13, O15, O16 and the timezone, or approve documented defaults.
-3. Implement increment 1: `membership_plans` migration, model, policy, permissions in
-   `PermissionSeeder`, Livewire CRUD page with `can:` route and menu entry, feature tests.
+1. When the user authorizes MVP 02: create `docs/features/client-management-assessments.md` from
+   the template (client status, nullable email, notes, one numeric assessment history replacing
+   string measurements and progress reports, data-preserving migration keeping old columns for a
+   release, R9), and ask the product owner to settle O9 (kg/lb, cm/in).
 
 ## Repository state
 
-- Branch: `feature/gym-app-improvements`. MVP 00 docs committed as `c8d652f`. Not pushed.
-- Uncommitted: UI/UX and template preservation rules added to `AGENTS.md`, `decisions.md` (C17)
-  and the feature template.
-- No application code, config, migrations or tests changed.
+- Branch `feature/gym-app-improvements`. MVP 00 doc completion and MVP 01 are committed on top of
+  `274ef11`. Not pushed.
+- Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
+  compiled assets in `public/assets` (git-ignored).

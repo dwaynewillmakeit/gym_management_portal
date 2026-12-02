@@ -34,6 +34,11 @@ class SmokeTest extends TestCase
             '/users',
             '/roles',
             '/change-password',
+            '/memberships',
+            '/memberships/overview',
+            '/memberships/plans',
+            '/memberships/purchase',
+            "/memberships/purchase?client={$client->id}",
         ];
     }
 

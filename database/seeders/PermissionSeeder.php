@@ -34,6 +34,17 @@ class PermissionSeeder extends Seeder
         'assign roles',
 
         'manage roles',
+
+        // Memberships (MVP 01). Only the Admin role gets these automatically;
+        // grant them to other roles from the Roles page.
+        'view membership plans',
+        'manage membership plans',
+        'view memberships',
+        'purchase memberships',
+        'renew memberships',
+        'cancel memberships',
+        'override membership prices',
+        'backdate memberships',
     ];
 
     public function run()

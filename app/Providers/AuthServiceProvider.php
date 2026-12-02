@@ -3,10 +3,14 @@
 namespace App\Providers;
 
 use App\Models\Client;
+use App\Models\Membership;
+use App\Models\MembershipPlan;
 use App\Models\PaymentRecord;
 use App\Models\ProgressReport;
 use App\Models\User;
 use App\Policies\ClientPolicy;
+use App\Policies\MembershipPlanPolicy;
+use App\Policies\MembershipPolicy;
 use App\Policies\PaymentRecordPolicy;
 use App\Policies\ProgressReportPolicy;
 use App\Policies\RolePolicy;
@@ -28,6 +32,8 @@ class AuthServiceProvider extends ServiceProvider
         PaymentRecord::class => PaymentRecordPolicy::class,
         User::class => UserPolicy::class,
         Role::class => RolePolicy::class,
+        MembershipPlan::class => MembershipPlanPolicy::class,
+        Membership::class => MembershipPolicy::class,
     ];
 
     /**

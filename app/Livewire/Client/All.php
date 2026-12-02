@@ -2,8 +2,13 @@
 
 namespace App\Livewire\Client;
 
+use App\Enums\ClientMembershipStatus;
 use App\Models\Client;
+use App\Models\Membership;
+use App\Support\BusinessDate;
+use App\Support\Memberships\MembershipStatusResolver;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -12,6 +17,11 @@ class All extends Component
   use WithPagination, AuthorizesRequests;
 
   public string $clientName = '';
+
+  /** A ClientMembershipStatus value or ''. */
+  #[Url(as: 'membership', except: '')]
+  public string $membershipStatus = '';
+
   protected string $paginationTheme = 'bootstrap';
 
   public function mount(): void
@@ -24,10 +34,39 @@ class All extends Component
     $this->resetPage();
   }
 
+  public function updatingMembershipStatus(): void
+  {
+    $this->resetPage();
+  }
+
   public function render()
   {
-    $clients = Client::where('name', 'like', '%' . $this->clientName . '%')->orderBy('name')->paginate(10);
+    $canSeeMemberships = auth()->user()->can('viewAny', Membership::class);
+    $status = $canSeeMemberships ? ClientMembershipStatus::tryFrom($this->membershipStatus) : null;
+    $today = BusinessDate::today();
 
-    return view('livewire.client.all', ['clients' => $clients])->extends("layouts.app");
+    $clients = Client::where('name', 'like', '%' . $this->clientName . '%')
+      ->when($status, fn ($q) => $q->withMembershipStatus($status, $today))
+      // Only non-cancelled memberships are needed to resolve status (one query for the page).
+      ->when($canSeeMemberships, fn ($q) => $q->with(['memberships' => fn ($m) => $m->notCancelled()]))
+      ->orderBy('name')
+      ->paginate(10);
+
+    $membershipInfo = [];
+    if ($canSeeMemberships) {
+      foreach ($clients as $client) {
+        $membershipInfo[$client->id] = [
+          'status' => MembershipStatusResolver::forClient($client->memberships, $today),
+          'current' => MembershipStatusResolver::currentFor($client->memberships, $today),
+        ];
+      }
+    }
+
+    return view('livewire.client.all', [
+      'clients' => $clients,
+      'canSeeMemberships' => $canSeeMemberships,
+      'membershipInfo' => $membershipInfo,
+      'statuses' => ClientMembershipStatus::cases(),
+    ])->extends("layouts.app");
   }
 }

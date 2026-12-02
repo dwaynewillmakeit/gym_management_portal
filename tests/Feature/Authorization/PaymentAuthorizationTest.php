@@ -29,23 +29,30 @@ class PaymentAuthorizationTest extends TestCase
         $this->assertSame(0, PaymentRecord::count());
     }
 
-    public function test_user_with_add_permission_records_a_payment(): void
+    /**
+     * MVP 01 (decision C21): payments are recorded through membership purchase
+     * or renewal. The client profile no longer creates standalone payments,
+     * even for users with "add payment records" or admins.
+     */
+    public function test_standalone_payments_can_no_longer_be_created(): void
     {
-        $user = $this->userWithPermissions('view payment records', 'add payment records');
         $client = Client::factory()->create();
 
-        Livewire::actingAs($user)->test(Payment::class, ['client' => $client])
-            ->call('openAddEditPaymentModal')
-            ->set('form.date_paid', '2026-02-01')
-            ->set('form.period_start', '2026-02-01')
-            ->set('form.period_end', '2026-02-28')
-            ->set('form.amount', '5000')
-            ->call('savePaymentRecord')
-            ->assertHasNoErrors();
+        foreach ([$this->userWithPermissions('view payment records', 'add payment records'), $this->adminUser()] as $user) {
+            Livewire::actingAs($user)->test(Payment::class, ['client' => $client])
+                ->call('openAddEditPaymentModal')
+                ->assertForbidden();
 
-        $payment = PaymentRecord::firstOrFail();
-        $this->assertSame($client->id, (int) $payment->client_id);
-        $this->assertSame($user->id, (int) $payment->created_by);
+            Livewire::actingAs($user)->test(Payment::class, ['client' => $client])
+                ->set('form.date_paid', '2026-02-01')
+                ->set('form.period_start', '2026-02-01')
+                ->set('form.period_end', '2026-02-28')
+                ->set('form.amount', '5000')
+                ->call('savePaymentRecord')
+                ->assertForbidden();
+        }
+
+        $this->assertSame(0, PaymentRecord::count());
     }
 
     public function test_cannot_open_or_move_another_clients_payment(): void
@@ -71,20 +78,20 @@ class PaymentAuthorizationTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_period_end_before_start_and_non_positive_amounts_are_rejected(): void
+    public function test_period_end_before_start_and_non_positive_amounts_are_rejected_when_editing(): void
     {
-        $user = $this->userWithPermissions('view payment records', 'add payment records');
-        $client = Client::factory()->create();
+        $user = $this->userWithPermissions('view payment records', 'edit payment records');
+        $payment = PaymentRecord::factory()->create(['amount' => '5000.00']);
 
-        Livewire::actingAs($user)->test(Payment::class, ['client' => $client])
-            ->set('form.date_paid', '2026-02-01')
+        Livewire::actingAs($user)->test(Payment::class, ['client' => $payment->client])
+            ->call('openAddEditPaymentModal', $payment->id)
             ->set('form.period_start', '2026-02-28')
             ->set('form.period_end', '2026-02-01')
             ->set('form.amount', '0')
             ->call('savePaymentRecord')
             ->assertHasErrors(['form.period_end', 'form.amount']);
 
-        $this->assertSame(0, PaymentRecord::count());
+        $this->assertEquals(5000, $payment->fresh()->amount);
     }
 
     public function test_editing_keeps_the_original_creator(): void

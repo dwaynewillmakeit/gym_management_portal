@@ -24,7 +24,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/', All::class)->middleware('can:view clients')->name('clients.all');
   });
 
-  Route::get('users', \App\Livewire\User\All::class)->middleware('can:view user accounts')->name('users.all');
+  Route::prefix('memberships')->group(function () {
+    Route::get('/plans', \App\Livewire\Membership\Plans::class)->middleware('can:view membership plans')->name('memberships.plans');
+    Route::get('/overview', \App\Livewire\Membership\Overview::class)->middleware('can:view memberships')->name('memberships.overview');
+    Route::get('/purchase', \App\Livewire\Membership\Purchase::class)->middleware('can:purchase memberships')->name('memberships.purchase');
+    Route::get('/{membership}', \App\Livewire\Membership\Show::class)->whereNumber('membership')->middleware('can:view memberships')->name('memberships.show');
+    Route::get('/', \App\Livewire\Membership\All::class)->middleware('can:view memberships')->name('memberships.all');
+  });
+
+  Route::get('clients/{client}/renew-membership', \App\Livewire\Membership\Renew::class)
+    ->middleware('can:renew memberships')->name('memberships.renew');
+
+  Route::get('users',\App\Livewire\User\All::class)->middleware('can:view user accounts')->name('users.all');
   Route::get('roles', \App\Livewire\Role\All::class)->middleware('can:manage roles')->name('roles.all');
 
   Route::get('change-password', ChangePassword::class)->name('change-password');
