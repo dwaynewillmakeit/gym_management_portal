@@ -2,8 +2,18 @@
 
 namespace App\Providers;
 
+use App\Models\Client;
+use App\Models\PaymentRecord;
+use App\Models\ProgressReport;
+use App\Models\User;
+use App\Policies\ClientPolicy;
+use App\Policies\PaymentRecordPolicy;
+use App\Policies\ProgressReportPolicy;
+use App\Policies\RolePolicy;
+use App\Policies\UserPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
+use Spatie\Permission\Models\Role;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -13,7 +23,11 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
-        // 'App\Models\Model' => 'App\Policies\ModelPolicy',
+        Client::class => ClientPolicy::class,
+        ProgressReport::class => ProgressReportPolicy::class,
+        PaymentRecord::class => PaymentRecordPolicy::class,
+        User::class => UserPolicy::class,
+        Role::class => RolePolicy::class,
     ];
 
     /**
@@ -25,6 +39,11 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+        // Administrators can do everything. Integrity rules that must hold
+        // even for admins (record belongs to the client, the Admin role can't
+        // be renamed, you can't disable yourself) live in the components.
+        Gate::before(function (User $user) {
+            return $user->isAdmin() ? true : null;
+        });
     }
 }

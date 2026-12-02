@@ -48,13 +48,15 @@
                     <span class="text-danger">Disabled</span>
                   @endif</td>
                 <td>
-                  @can('edit user accounts')
+                  @can('update', $user)
                     <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal"
-                            data-bs-target="#addEditUserModal" wire:click="openAddEditUserModal({{$user}},true)">
+                            data-bs-target="#addEditUserModal" wire:click="openAddEditUserModal({{ $user->id }})">
                       Edit
                     </button>
+                  @endcan
+                  @can('assignRoles', $user)
                     <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
-                            data-bs-target="#assignRolesModal" wire:click="openRolesModal({{$user}})">
+                            data-bs-target="#assignRolesModal" wire:click="openRolesModal({{ $user->id }})">
                       Assign Roles
                     </button>
                   @endcan
@@ -129,6 +131,7 @@
                       <option value="active">Active</option>
                       <option value="disable">Disable</option>
                     </select>
+                    @error('isAccountActive') <span class="text-danger">{{ $message }}</span> @enderror
                   </div>
 
                 @endif
@@ -179,16 +182,17 @@
                 <div class="form-check mt-3">
                   <input class="form-check-input" type="checkbox"
                          value="{{$role->name}}"
-                         id="permission-checkbox"
-                         wire:model="assignedRoles"
+                         id="role-{{ $role->id }}"
+                         wire:model.defer="assignedRoles"
                   >
 
-                  <label class="form-check-label" for="permission-checkbox">
+                  <label class="form-check-label" for="role-{{ $role->id }}">
                     {{$role->name}}
                   </label>
                 </div>
 
               @endforeach
+              @error('assignedRoles') <span class="text-danger d-block mt-3">{{ $message }}</span> @enderror
 
             </div>
             <div class="modal-footer">
@@ -203,7 +207,7 @@
     </div>
     {{--  End Assign Roles Modal--}}
   @else
-    <h4 class="text-center text-secondary">You done have permission to view user accounts</h4>
+    <h4 class="text-center text-secondary">You don't have permission to view user accounts</h4>
 
   @endcan
 </div>

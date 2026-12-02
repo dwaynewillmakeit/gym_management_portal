@@ -46,9 +46,11 @@
                 <a href="{{route('clients.show',['client'=>$client->id])}}" class="btn btn-icon btn-primary ">
                   <span class="tf-icons bx bx-clipboard"></span>
                 </a>
-                <a href="{{route('clients.edit',['client'=>$client->id])}}" class="btn btn-icon btn-warning">
-                  <span class="tf-icons bx bx-edit"></span>
-                </a>
+                @can('update', $client)
+                  <a href="{{route('clients.edit',['client'=>$client->id])}}" class="btn btn-icon btn-warning">
+                    <span class="tf-icons bx bx-edit"></span>
+                  </a>
+                @endcan
               </td>
             </tr>
           @endforeach
@@ -58,7 +60,7 @@
     </div>
     {{ $clients->links() }}
     @else
-      <h4 class="text-center text-secondary">You done have permission to view Clients' records</h4>
+      <h4 class="text-center text-secondary">You don't have permission to view Clients' records</h4>
     @endcan
   </div>
 

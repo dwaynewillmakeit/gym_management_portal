@@ -26,12 +26,16 @@
             <!-- /Logo -->
             <h4 class="mb-2 text-center">Login</h4>
 
+            @if ($errors->any())
+              <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
+            @endif
+
             <form id="formAuthentication" class="mb-3" method="POST" action="{{ route('login') }}">
               @csrf
               <div class="mb-3">
                 <label class="form-label" for="email">Email</label>
                 <input type="text" class="form-control" id="email" name="email" placeholder="Enter your email"
-                       autofocus>
+                       value="{{ old('email') }}" autofocus>
               </div>
               <div class="mb-3 form-password-toggle">
 

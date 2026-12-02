@@ -18,13 +18,22 @@ class PermissionSeeder extends Seeder
         'add clients',
         'edit clients',
 
-        'view user accounts',
-        'add user accounts',
-        'edit user accounts',
+        'view progress reports',
+        'add progress reports',
+        'edit progress reports',
+        'delete progress reports',
 
         'view payment records',
         'add payment records',
         'edit payment records',
+        'delete payment records',
+
+        'view user accounts',
+        'add user accounts',
+        'edit user accounts',
+        'assign roles',
+
+        'manage roles',
     ];
 
     public function run()

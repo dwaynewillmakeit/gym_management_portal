@@ -2,12 +2,52 @@
 
 namespace Tests;
 
+use App\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
     use CreatesApplication;
+
+    /**
+     * A staff user holding exactly the given permissions (and no role).
+     */
+    protected function userWithPermissions(string ...$permissions): User
+    {
+        $this->seed(PermissionSeeder::class);
+
+        $user = User::factory()->create();
+        $user->givePermissionTo($permissions);
+
+        return $user;
+    }
+
+    /**
+     * Livewire test calls rethrow "record not found" instead of turning it
+     * into a 404 response (real requests do get a 404).
+     */
+    protected function assertRecordNotFound(callable $callback): void
+    {
+        try {
+            $callback();
+        } catch (ModelNotFoundException $e) {
+            $this->addToAssertionCount(1);
+
+            return;
+        }
+
+        $this->fail('Expected a ModelNotFoundException (404).');
+    }
+
+    protected function adminUser(): User
+    {
+        $this->seed(PermissionSeeder::class);
+
+        return tap(User::factory()->create())->assignRole('Admin');
+    }
 
     /**
      * Safety net: tests use RefreshDatabase, which drops every table.

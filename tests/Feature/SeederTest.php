@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\PermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
@@ -23,7 +24,7 @@ class SeederTest extends TestCase
 
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(9, Permission::count());
+        $this->assertSame(count(PermissionSeeder::PERMISSIONS), Permission::count());
         $this->assertTrue(Role::findByName('Admin')->hasPermissionTo('view clients'));
 
         $admin = User::where('email', 'admin@example.test')->firstOrFail();
@@ -48,7 +49,7 @@ class SeederTest extends TestCase
         config(['seeding.admin.password' => 'second-password-456']);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(9, Permission::count());
+        $this->assertSame(count(PermissionSeeder::PERMISSIONS), Permission::count());
         $this->assertSame(1, Role::count());
         $this->assertTrue(Hash::check('first-password-123', User::first()->password));
     }
@@ -60,6 +61,6 @@ class SeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(0, User::count());
-        $this->assertSame(9, Permission::count());
+        $this->assertSame(count(PermissionSeeder::PERMISSIONS), Permission::count());
     }
 }

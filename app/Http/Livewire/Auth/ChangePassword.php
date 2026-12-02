@@ -2,22 +2,15 @@
 
 namespace App\Http\Livewire\Auth;
 
-use App\Models\User;
-use Illuminate\Contracts\Auth\Authenticatable;
-use Livewire\Component;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
+use Livewire\Component;
 
 class ChangePassword extends Component
 {
-  public string $password;
-  public string $password_confirmation;
-  public User $user;
-
-  public function mount()
-  {
-    $this->user = auth()->user();
-
-  }
+  public string $current_password = '';
+  public string $password = '';
+  public string $password_confirmation = '';
 
   public function render()
   {
@@ -27,17 +20,22 @@ class ChangePassword extends Component
   public function save()
   {
     $this->validate([
-      'password' => ['required', Rules\Password::defaults(), 'confirmed'],
+      'current_password' => ['required', 'current_password:web'],
+      'password' => ['required', Rules\Password::defaults(), 'confirmed', 'different:current_password'],
       'password_confirmation' => ['required'],
+    ], [
+      'current_password.current_password' => 'Your current password is incorrect.',
+      'password.different' => 'The new password must be different from your current password.',
     ]);
 
-    $this->user->password = $this->user->hashPassword($this->password);
+    $user = auth()->user();
+    $user->password = Hash::make($this->password);
+    $user->save();
 
-    $this->user->save();
+    $this->reset(['current_password', 'password', 'password_confirmation']);
 
-    session()->flash('success','Password changed');
+    session()->flash('success', 'Password changed');
 
     return redirect()->route('change-password');
   }
-
 }

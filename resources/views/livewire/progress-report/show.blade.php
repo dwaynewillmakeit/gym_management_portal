@@ -2,68 +2,74 @@
   <div class="card">
     <h5 class="card-header">Progress Report</h5>
 
-    <div class="text-end pe-5 mb-3">
-      <button type="button" class="btn btn-secondary" data-bs-toggle="modal"
-              data-bs-target="#addEditProgressReportModal"
-              wire:click="openAddEditProgressReportModal">
-        Add Progress
-      </button>
+    @if($canView)
+      @can('create', App\Models\ProgressReport::class)
+        <div class="text-end pe-5 mb-3">
+          <button type="button" class="btn btn-secondary" data-bs-toggle="modal"
+                  data-bs-target="#addEditProgressReportModal"
+                  wire:click="openAddEditProgressReportModal">
+            Add Progress
+          </button>
+        </div>
+      @endcan
 
-    </div>
-
-    <div class="table-responsive text-nowrap mb-5">
-      <table class="table">
-        <thead>
-        <tr class="text-nowrap">
-          <th>Date</th>
-          <th>Weight</th>
-          <th>Waist</th>
-          <th>Thigh</th>
-          <th>Leg</th>
-          <th>Arm</th>
-          <th>Bust</th>
-          <th></th>
-        </tr>
-        </thead>
-        <tbody>
-
-        @forelse($progressReports as $progressReport)
-
-          <tr>
-            <td>{{$progressReport->date_for_humans}}</td>
-            <td>{{$progressReport->weight}}</td>
-            <td>{{$progressReport->waist}}</td>
-            <td>{{$progressReport->thigh}}</td>
-            <td>{{$progressReport->leg}}</td>
-            <td>{{$progressReport->arm}}</td>
-            <td>{{$progressReport->bust}}</td>
-            <td>
-              <button type="button" class="btn btn-primary"
-                      data-bs-toggle="modal" data-bs-target="#addEditProgressReportModal"
-                      wire:click="openAddEditProgressReportModal({{$progressReport->id}})">
-                Edit
-              </button>
-
-              <button type="button" class="btn btn-danger" data-bs-toggle="modal"
-                      data-bs-target="#deleteProgressReportModal"
-                      wire:key="delete-progress-report-{{$progressReport->id}}"
-                      wire:click="openDeleteProgressReportModal({{ $progressReport->id }})">
-                Delete
-              </button>
-
-            </td>
+      <div class="table-responsive text-nowrap mb-5">
+        <table class="table">
+          <thead>
+          <tr class="text-nowrap">
+            <th>Date</th>
+            <th>Weight</th>
+            <th>Waist</th>
+            <th>Thigh</th>
+            <th>Leg</th>
+            <th>Arm</th>
+            <th>Bust</th>
+            <th></th>
           </tr>
-        @empty
-          <tr >
-            <td colspan="8" class="text-center h3">No record found</td>
+          </thead>
+          <tbody>
 
-          </tr>
-        @endforelse
+          @forelse($progressReports as $progressReport)
+            <tr>
+              <td>{{$progressReport->date_for_humans}}</td>
+              <td>{{$progressReport->weight}}</td>
+              <td>{{$progressReport->waist}}</td>
+              <td>{{$progressReport->thigh}}</td>
+              <td>{{$progressReport->leg}}</td>
+              <td>{{$progressReport->arm}}</td>
+              <td>{{$progressReport->bust}}</td>
+              <td>
+                @can('update', $progressReport)
+                  <button type="button" class="btn btn-primary"
+                          data-bs-toggle="modal" data-bs-target="#addEditProgressReportModal"
+                          wire:click="openAddEditProgressReportModal({{$progressReport->id}})">
+                    Edit
+                  </button>
+                @endcan
 
-        </tbody>
-      </table>
-      <p>{{ $progressReports->links() }}</p>
-    </div>
+                @can('delete', $progressReport)
+                  <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                          data-bs-target="#deleteProgressReportModal"
+                          wire:key="delete-progress-report-{{$progressReport->id}}"
+                          wire:click="openDeleteProgressReportModal({{ $progressReport->id }})">
+                    Delete
+                  </button>
+                @endcan
+              </td>
+            </tr>
+          @empty
+            <tr>
+              <td colspan="8" class="text-center h3">No record found</td>
+            </tr>
+          @endforelse
+
+          </tbody>
+        </table>
+        <p>{{ $progressReports->links() }}</p>
+      </div>
+    @else
+      <h5 class="text-center text-secondary m-5">You don't have permission to view progress reports</h5>
+    @endif
   </div>
 
   {{--  Delete Modal--}}
@@ -72,7 +78,7 @@
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="">Delete Progress Report</h5>
+          <h5 class="modal-title">Delete Progress Report</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
                   wire:click="closeDeleteProgressReportModal"></button>
         </div>
@@ -96,75 +102,37 @@
        role="dialog" wire:ignore.self>
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="exampleModalLabel1">Modal title</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <form wire:submit.prevent="save">
-
-            <div class="row  ">
+        <form wire:submit.prevent="save">
+          <div class="modal-header">
+            <h5 class="modal-title">{{ $progressReport->exists ? 'Edit Progress Report' : 'Add Progress Report' }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
               <div class="col-md-6">
                 <div class="mb-3">
-                  <label for="name" class="form-label">Date</label>
-                  <input type="date" class="form-control" wire:model="progressReport.date"
-                         >
-                  @error('progressReport.date') <span class="error">{{ $message }}</span> @enderror
+                  <label for="progress-date" class="form-label">Date</label>
+                  <input type="date" id="progress-date" class="form-control" wire:model="progressReport.date">
+                  @error('progressReport.date') <span class="text-danger">{{ $message }}</span> @enderror
                 </div>
               </div>
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label for="name" class="form-label">Weight</label>
-                  <input type="number" class="form-control" wire:model="progressReport.weight"
-                         placeholder="Weight">
-                  @error('progressReport.weight') <span class="error">{{ $message }}</span> @enderror
+              @foreach(['weight' => 'Weight', 'waist' => 'Waist', 'thigh' => 'Thigh', 'leg' => 'Leg', 'arm' => 'Arm', 'bust' => 'Bust'] as $field => $label)
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="progress-{{ $field }}" class="form-label">{{ $label }}</label>
+                    <input type="number" step="any" id="progress-{{ $field }}" class="form-control"
+                           wire:model="progressReport.{{ $field }}" placeholder="{{ $label }}">
+                    @error('progressReport.'.$field) <span class="text-danger">{{ $message }}</span> @enderror
+                  </div>
                 </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label for="name" class="form-label">Waist</label>
-                  <input type="number" class="form-control" wire:model="progressReport.waist"
-                         placeholder="Waist">
-                  @error('progressReport.waist') <span class="error">{{ $message }}</span> @enderror
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label for="name" class="form-label">Thigh</label>
-                  <input type="number" class="form-control" wire:model="progressReport.thigh"
-                         placeholder="Thigh">
-                  @error('progressReport.thigh') <span class="error">{{ $message }}</span> @enderror
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label for="name" class="form-label">Leg</label>
-                  <input type="number" class="form-control" wire:model="progressReport.leg" placeholder="Leg">
-                  @error('progressReport.leg') <span class="error">{{ $message }}</span> @enderror
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label for="name" class="form-label">Arm</label>
-                  <input type="number" class="form-control" wire:model="progressReport.arm" placeholder="Arm">
-                  @error('progressReport.arm') <span class="error">{{ $message }}</span> @enderror
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label for="name" class="form-label">Bust</label>
-                  <input type="number" class="form-control" wire:model="progressReport.bust" placeholder="Bust">
-                  @error('progressReport.bust') <span class="error">{{ $message }}</span> @enderror
-                </div>
-              </div>
+              @endforeach
             </div>
-
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-          <button class="btn btn-primary" wire:click="save">Save changes</button>
-        </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

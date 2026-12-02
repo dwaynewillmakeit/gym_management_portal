@@ -33,10 +33,18 @@
                 {{Date('M d, Y',strtotime($role->updated_at))}}
               </td>
               <td>
-                <button class="btn btn-primary btn-sm" data-bs-toggle='modal'
-                        data-bs-target="#assignPermissionModal"
-                        wire:click="openAssignPermissionModal({{$role}})">Permissions
-                </button>
+                @if($role->name === $adminRole)
+                  <span class="badge bg-label-secondary">Always has every permission</span>
+                @else
+                  <button class="btn btn-warning btn-sm" data-bs-toggle='modal'
+                          data-bs-target="#addEditUserModal"
+                          wire:click="openAddEditRoleModal({{ $role->id }})">Rename
+                  </button>
+                  <button class="btn btn-primary btn-sm" data-bs-toggle='modal'
+                          data-bs-target="#assignPermissionModal"
+                          wire:click="openAssignPermissionModal({{ $role->id }})">Permissions
+                  </button>
+                @endif
               </td>
 
             </tr>
@@ -55,7 +63,7 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Add Role</h5>
+          <h5 class="modal-title">{{ $role->exists ? 'Rename Role' : 'Add Role' }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"
                   aria-label="Close"></button>
         </div>
@@ -64,7 +72,8 @@
 
             <div>
               <label for="add-role-name" class="form-label">Name</label>
-              <input type="text" class="form-control" id="add-role-name" placeholder="Role Name" wire:model="role.name">
+              <input type="text" class="form-control" id="add-role-name" placeholder="Role Name" wire:model.defer="role.name">
+              @error('role.name') <span class="text-danger">{{ $message }}</span> @enderror
             </div>
 
           </div>
@@ -89,7 +98,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal"
                   aria-label="Close"></button>
         </div>
-        <form wire:submit.prevent="assignPermissions({{$role}})">
+        <form wire:submit.prevent="assignPermissions">
           <div class="modal-body">
 
             <div class="row">
@@ -109,11 +118,11 @@
               <div class="form-check mt-3">
                 <input class="form-check-input" type="checkbox"
                        value="{{$permission->name}}"
-                       id="permission-checkbox"
-                       wire:model="selectedPermissions"
+                       id="permission-{{ $permission->id }}"
+                       wire:model.defer="selectedPermissions"
                 >
 
-                <label class="form-check-label" for="permission-checkbox">
+                <label class="form-check-label" for="permission-{{ $permission->id }}">
                   {{$permission->name}}
                 </label>
               </div>

@@ -1,0 +1,118 @@
+<?php
+
+namespace Tests\Feature\Authorization;
+
+use App\Http\Livewire\Client\Payment;
+use App\Models\Client;
+use App\Models\PaymentRecord;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class PaymentAuthorizationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_cannot_record_a_payment_without_add_permission(): void
+    {
+        $user = $this->userWithPermissions('view payment records');
+        $client = Client::factory()->create();
+
+        Livewire::actingAs($user)->test(Payment::class, ['client' => $client])
+            ->set('paymentRecord.date_paid', '2026-02-01')
+            ->set('paymentRecord.period_start', '2026-02-01')
+            ->set('paymentRecord.period_end', '2026-02-28')
+            ->set('paymentRecord.amount', '5000')
+            ->call('savePaymentRecord')
+            ->assertForbidden();
+
+        $this->assertSame(0, PaymentRecord::count());
+    }
+
+    public function test_user_with_add_permission_records_a_payment(): void
+    {
+        $user = $this->userWithPermissions('view payment records', 'add payment records');
+        $client = Client::factory()->create();
+
+        Livewire::actingAs($user)->test(Payment::class, ['client' => $client])
+            ->call('openAddEditPaymentModal')
+            ->set('paymentRecord.date_paid', '2026-02-01')
+            ->set('paymentRecord.period_start', '2026-02-01')
+            ->set('paymentRecord.period_end', '2026-02-28')
+            ->set('paymentRecord.amount', '5000')
+            ->call('savePaymentRecord')
+            ->assertHasNoErrors();
+
+        $payment = PaymentRecord::firstOrFail();
+        $this->assertSame($client->id, (int) $payment->client_id);
+        $this->assertSame($user->id, (int) $payment->created_by);
+    }
+
+    public function test_cannot_open_or_move_another_clients_payment(): void
+    {
+        $user = $this->userWithPermissions('view payment records', 'edit payment records');
+        $thisClient = Client::factory()->create();
+        $otherPayment = PaymentRecord::factory()->create();
+
+        $this->assertRecordNotFound(fn () => Livewire::actingAs($user)
+            ->test(Payment::class, ['client' => $thisClient])
+            ->call('openAddEditPaymentModal', $otherPayment->id));
+
+        $this->assertNotSame($thisClient->id, (int) $otherPayment->fresh()->client_id);
+    }
+
+    public function test_cannot_edit_without_edit_permission(): void
+    {
+        $user = $this->userWithPermissions('view payment records', 'add payment records');
+        $payment = PaymentRecord::factory()->create();
+
+        Livewire::actingAs($user)->test(Payment::class, ['client' => $payment->client])
+            ->call('openAddEditPaymentModal', $payment->id)
+            ->assertForbidden();
+    }
+
+    public function test_period_end_before_start_and_non_positive_amounts_are_rejected(): void
+    {
+        $user = $this->userWithPermissions('view payment records', 'add payment records');
+        $client = Client::factory()->create();
+
+        Livewire::actingAs($user)->test(Payment::class, ['client' => $client])
+            ->set('paymentRecord.date_paid', '2026-02-01')
+            ->set('paymentRecord.period_start', '2026-02-28')
+            ->set('paymentRecord.period_end', '2026-02-01')
+            ->set('paymentRecord.amount', '0')
+            ->call('savePaymentRecord')
+            ->assertHasErrors(['paymentRecord.period_end', 'paymentRecord.amount']);
+
+        $this->assertSame(0, PaymentRecord::count());
+    }
+
+    public function test_editing_keeps_the_original_creator(): void
+    {
+        $payment = PaymentRecord::factory()->create();
+        $creatorId = (int) $payment->created_by;
+        $editor = $this->userWithPermissions('view payment records', 'edit payment records');
+
+        Livewire::actingAs($editor)->test(Payment::class, ['client' => $payment->client])
+            ->call('openAddEditPaymentModal', $payment->id)
+            ->set('paymentRecord.amount', '6500')
+            ->call('savePaymentRecord')
+            ->assertHasNoErrors();
+
+        $payment->refresh();
+        $this->assertEquals(6500, $payment->amount);
+        $this->assertSame($creatorId, (int) $payment->created_by);
+        $this->assertSame($editor->id, (int) $payment->updated_by);
+    }
+
+    public function test_dashboard_does_not_leak_payment_totals(): void
+    {
+        PaymentRecord::factory()->create(['amount' => 12345.67, 'date_paid' => now()->format('Y-m-d')]);
+
+        $clerk = $this->userWithPermissions('view clients');
+        $this->actingAs($clerk)->get('/')->assertOk()->assertDontSee('12345');
+
+        $cashier = $this->userWithPermissions('view payment records');
+        $this->actingAs($cashier)->get('/')->assertOk()->assertSee('12345.67');
+    }
+}

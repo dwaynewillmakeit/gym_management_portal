@@ -1,5 +1,5 @@
 <div class="row">
-  @can('add clients')
+  {{-- Access is checked in Client\Create (add clients / edit clients). --}}
     <div class="col-lg-12 mb-4 order-0">
       <div class="card">
         <div class="d-flex align-items-end row">
@@ -258,9 +258,5 @@
         </div>
       </div>
     </div>
-  @else
-    <h4 class="text-center text-secondary">You done have permission to Add Clients </h4>
-
-  @endcan
 </div>
 

@@ -3,42 +3,27 @@
 namespace App\Http\Livewire\Client;
 
 use App\Models\Client;
-use Illuminate\Http\Request;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Livewire\Component;
 
+/**
+ * Used for both "Add Client" (/clients/create) and "Edit Client" (/clients/{id}/edit).
+ */
 class Create extends Component
 {
+  use AuthorizesRequests;
+
   protected $listeners = ['resetComponent'];
 
-  public Client $client ;
+  public Client $client;
 
-  public string $clientName = '';
-  public string $email = '';
   public string $startDate = '';
-  public string $telephone = '';
-  public string $dob = '';
-  public string $emergencyContactNumber = '';
-  public string $emergencyContactName = '';
-  public string $street = '';
-  public string $town = '';
-  public string $selectedParish = 'Clarendon';
-  public string $isOnDietPlan = 'no';
-  public string $dietPlanDescription = '';
-  public string $bodyType = "endomorph";
-  public string $bmi = '';
-  public string $bone = '';
-  public string $muscle = '';
-  public string $fat = '';
-  public string $water = '';
-  public string $workoutPlan = '';
-  public string $personalTraining = '';
 
   public array $targetAreas = [];
 
   public array $majorBodyParts = [];
 
   public array $parishes = [];
-
 
   protected array $rules = [
     'client.name' => 'required|min:6',
@@ -52,7 +37,7 @@ class Create extends Component
     'client.town' => 'required',
     'client.parish' => 'required',
     'client.is_on_diet_plan' => 'required',
-    'client.diet_plan_description'=>'required_if:client.is_on_diet_plan,1',
+    'client.diet_plan_description' => 'required_if:client.is_on_diet_plan,1',
     'client.body_type' => 'required',
     'client.bmi' => 'required',
     'client.bone' => 'required',
@@ -64,27 +49,30 @@ class Create extends Component
     'targetAreas' => 'required',
   ];
 
-
-   protected array $messages = [
-     'client.diet_plan_description.required_if' => 'The diet plan description field must be completed if the client is on a diet plan',
-     'targetAreas.required' => "Please select at least one target area"
-   ];
+  protected array $messages = [
+    'client.diet_plan_description.required_if' => 'The diet plan description field must be completed if the client is on a diet plan',
+    'targetAreas.required' => "Please select at least one target area"
+  ];
 
   public function mount(Client $client): void
   {
+    $this->authorizeSave($client);
 
     $this->client = $client;
 
-    $this->clientName = '';
-
-    if($this->client->body_type == null){
+    if ($this->client->body_type == null) {
       $this->client->body_type = 'endomorph';
     }
 
     $this->startDate = date('Y-m-d');
 
-    $this->targetAreas = array_map('trim',explode(",",$client->target_areas));
+    if (! $this->client->exists && ! $this->client->start_date) {
+      $this->client->start_date = $this->startDate;
+    }
 
+    $this->targetAreas = $client->target_areas
+      ? array_map('trim', explode(",", $client->target_areas))
+      : [];
 
     $this->parishes = [
       'Clarendon',
@@ -105,8 +93,6 @@ class Create extends Component
 
     sort($this->parishes);
 
-    $this->selectedParish = $this->parishes[0];
-
     $this->majorBodyParts = [
       'Arms',
       "Back",
@@ -116,7 +102,6 @@ class Create extends Component
       "Legs",
       "Shoulders"
     ];
-
   }
 
   public function render()
@@ -126,48 +111,36 @@ class Create extends Component
 
   public function updated($propertyName)
   {
-
     $this->validateOnly($propertyName);
-
   }
 
   public function save()
   {
+    $this->authorizeSave($this->client);
 
     $this->rules['client.email'] .= ',' . $this->client->id;
 
     $this->validate();
 
-    $this->client->target_areas = implode(",",$this->targetAreas);
+    $this->client->target_areas = implode(",", $this->targetAreas);
 
-    $this->client->created_by = auth()->user()->id;
+    // Optional in the form but NOT NULL in the database.
+    $this->client->personal_training = $this->client->personal_training ?? '';
 
+    // created_by / updated_by are filled in by HasAuditColumns.
     $this->client->save();
 
-    session()->flash("success","Client information stored successfully");
+    session()->flash("success", "Client information stored successfully");
 
-    return redirect()->route('clients.show',['client'=>$this->client->id]);
-
-
+    return redirect()->route('clients.show', ['client' => $this->client->id]);
   }
 
-  public function buildTargetAreaString(): string
+  private function authorizeSave(Client $client): void
   {
-
-    $targetAreas = '';
-
-    foreach ($this->targetAreas as $key => $targetArea) {
-      $targetAreas .= $targetArea;
-
-      if ($key != array_key_last($this->targetAreas)) {
-
-        $targetAreas .= ", ";
-      }
+    if ($client->exists) {
+      $this->authorize('update', $client);
+    } else {
+      $this->authorize('create', Client::class);
     }
-
-    return $targetAreas;
   }
-
-
-
 }

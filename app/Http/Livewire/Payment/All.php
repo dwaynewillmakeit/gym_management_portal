@@ -9,13 +9,17 @@ use Livewire\WithPagination;
 class All extends Component
 {
   use WithPagination;
+
   protected string $paginationTheme = 'bootstrap';
 
   public function render()
   {
-    $paymentRecords = PaymentRecord::
-    orderBy('date_paid', 'desc')
-      ->paginate(10, ['*'], 'paymentRecordPage');
+    $paymentRecords = auth()->user()->can('viewAny', PaymentRecord::class)
+      ? PaymentRecord::with('client')
+        ->orderBy('date_paid', 'desc')
+        ->paginate(10, ['*'], 'paymentRecordPage')
+      : null;
+
     return view('livewire.payment.all', ['paymentRecords' => $paymentRecords]);
   }
 }

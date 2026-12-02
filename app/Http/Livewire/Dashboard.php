@@ -9,34 +9,39 @@ use Livewire\Component;
 
 class Dashboard extends Component
 {
-
   public int $totalClients = 0;
-  public int $totalClientsThisMonth = 5;
+  public int $totalClientsThisMonth = 0;
 
-  public int $numberOfPaymentsThisMonth = 6;
-
-  public float $totalPaymentAmountThisMonth = 20000.00;
-
-  public function mount()
+  public function mount(): void
   {
-    $currentMonth = Carbon::now()->month;
-    $currentYear = Carbon::now()->year;
+    $now = Carbon::now();
 
     $this->totalClients = Client::count();
 
-    $this->totalClientsThisMonth = Client::whereMonth('start_date', $currentMonth)
-      ->whereYear('start_date', $currentYear)->count();
-
-    $this->totalPaymentAmountThisMonth = PaymentRecord::whereMonth('date_paid', $currentMonth)
-      ->whereYear('date_paid', $currentYear)->sum('amount');
-
-    $this->numberOfPaymentsThisMonth = PaymentRecord::whereMonth('date_paid', $currentMonth)
-      ->whereYear('date_paid', $currentYear)->count();
-
+    $this->totalClientsThisMonth = Client::whereMonth('start_date', $now->month)
+      ->whereYear('start_date', $now->year)->count();
   }
 
   public function render()
   {
-    return view('livewire.dashboard');
+    // Payment figures are passed as view data, not public properties, so they
+    // are never serialized into the page for users who may not see them.
+    $numberOfPaymentsThisMonth = 0;
+    $totalPaymentAmountThisMonth = 0.0;
+
+    if (auth()->user()->can('viewAny', PaymentRecord::class)) {
+      $now = Carbon::now();
+
+      $thisMonth = PaymentRecord::whereMonth('date_paid', $now->month)
+        ->whereYear('date_paid', $now->year);
+
+      $numberOfPaymentsThisMonth = (clone $thisMonth)->count();
+      $totalPaymentAmountThisMonth = (float) (clone $thisMonth)->sum('amount');
+    }
+
+    return view('livewire.dashboard', [
+      'numberOfPaymentsThisMonth' => $numberOfPaymentsThisMonth,
+      'totalPaymentAmountThisMonth' => $totalPaymentAmountThisMonth,
+    ]);
   }
 }
