@@ -55,6 +55,10 @@ Three kinds of entries, kept separate:
 | C43 | Routine targets are entered per set (one row per set with its own reps / weight / duration / distance) | Allows pyramids and drop sets | Product owner (2026-12-02, MVP 07) |
 | C44 | A routine is a simple ordered list of exercises (no sections or supersets) | Keep the builder simple | Product owner (2026-12-02, MVP 07) |
 | C45 | The routine builder is built directly from existing Sneat patterns, without an external design phase (roadmap recommendation overridden, see C18) | Faster; a design pass can follow if needed | Product owner (2026-12-02, MVP 07) |
+| C46 | A training group gets one shared plan that the whole group follows (no per-member versions). Resolves O6 | Simple; per-member adjustments can come with group logging | Product owner (2026-12-02, MVP 08) |
+| C47 | Adding a routine to a plan copies its exercises and set targets (snapshot); later routine edits don't change the plan and plan edits don't change the routine | Plans already given out stay stable | Product owner (2026-12-02, MVP 08) |
+| C48 | A plan has a start date, an optional end date and an ordered list of workouts (e.g. Day A, Day B); which days they happen is MVP 09 | Matches common programming without overlapping scheduling | Product owner (2026-12-02, MVP 08) |
+| C49 | Training plans are built directly from existing Sneat patterns, without an external design phase (see C18) | Same approach as routines | Product owner (2026-12-02, MVP 08) |
 | C29 | One `body_assessments` history holds the 11 current measurements (weight, BMI, body fat %, muscle, bone, water %, waist, thigh, leg, arm, bust), all optional; the client's initial measurements and progress reports are migrated into it | Single numeric history (review D2, D3) | Product owner (2026-12-02, MVP 02) |
 
 ## Recommendations and assumptions
@@ -96,12 +100,14 @@ Three kinds of entries, kept separate:
 | R33 | Routine permissions: `manage routines` (create and edit own routines), `manage all routines` (see and edit everyone's). Trainer role starts with `manage routines` (only when the role is first created, as R26). A routine's owner is the user who created it and can't be changed yet | Implements C42 with two permissions | Assumption (MVP 07) |
 | R34 | Routine units and ranges: weight in lb (C26), duration typed as seconds, `m:ss` or `h:mm:ss` and stored in seconds (`App\Support\Duration`), distance in whole metres, rest in seconds. Reps 1–1000, weight 0–2000 lb, duration 1 s–6 h, distance 1–100,000 m, rest 0–3600 s; all targets optional | Metres and seconds cover track, rowing and timed work; reusable for workout logging | Assumption (MVP 07) |
 | R35 | Routine rules: names unique per owner; 1–20 sets per exercise, at most 50 exercises; the same exercise may appear twice; only active catalogue exercises can be added, existing rows keep a later-deactivated exercise; targets for measures the exercise doesn't track are cleared; inactive routines are read only; removed exercises soft-delete and the rest are renumbered; set rows are replaced on save; routines are deactivated, never deleted | Simple, history-preserving | Assumption (MVP 07); rules in `RoutineExerciseForm`, `SaveRoutineExercise`, `RoutineOrder` |
+| R36 | Plan permissions: `view training plans`, `manage training plans` (create, edit, delete, workouts). A plan is only visible to users who can see its client (`ClientPolicy::view`) or group (`TrainingGroupPolicy::view`), so trainers reach plans of their assigned clients, members of groups they lead, and those groups. Trainer role starts with both (only when the role is first created). Routines offered for copying are the user's own active ones (all with `manage all routines`) | Reuses the existing client / group visibility rules | Assumption (MVP 08) |
+| R37 | Plan status comes from the dates and `BusinessDate::today()`: Upcoming before the start, Current until the end date (or with none), Finished after it. Plans for the same client or group may overlap. Start not before 2000-01-01 and may be in the future; end not before start. Plans are ended by setting an end date | Simple; no extra status column to keep in sync | Assumption (MVP 08) |
+| R38 | Plan rules: new plans need an Active client or an active group; up to 14 workouts per plan, routine limits (R35) per workout; workouts and exercises always loaded through the plan; removed workouts / exercises soft-delete and the rest are renumbered; deleting a plan (for mistakes) soft-deletes it; client profiles list current and upcoming plans of the groups the client is currently in | Keeps history; delete only for mistakes | Assumption (MVP 08); rules in `Plans`, `PlanWorkouts`, `PlanExercises` |
 
 ## Open decisions
 
 | # | Question | Needed by |
 |---|---|---|
-| O6 | Group training: one shared prescription, or individualised per member? | MVP 08 |
 | O7 | Trainer availability and scheduling rules (working hours, conflicts, capacity) | MVP 09 |
 | O10 | Client progress report delivery: on-screen only, PDF, email? | MVP 12 / 14 |
 | O11 | Refund policy for memberships (cancellation without refund is implemented, R15). Not built in MVP 03; membership payments stay immutable | Before MVP 13 (affects revenue figures) |
@@ -114,4 +120,5 @@ awaiting product owner confirmation: O1 → R21 (single-entry), O8 → R22 (no i
 (R23, pay as an expense). Resolved in MVP 04: O2 → C30 (billing deferred), O3 → C31, O4 → C32,
 O5 → C33. MVP 05 group rules decided by the product owner as C34–C37; O6 (shared or individual
 group prescriptions) stays open for MVP 08. MVP 06 catalogue rules decided by the product owner as
-C38–C41; MVP 07 routine rules as C42–C45.
+C38–C41; MVP 07 routine rules as C42–C45. Resolved in MVP 08: O6 → C46 (one shared group plan);
+plan rules C47–C49.

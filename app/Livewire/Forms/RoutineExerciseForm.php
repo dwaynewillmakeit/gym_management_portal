@@ -26,7 +26,8 @@ class RoutineExerciseForm extends Form
   public string $notes = '';
   public array $sets = [self::BLANK_SET];
 
-  public function setRoutineExercise(RoutineExercise $row): void
+  /** @param RoutineExercise|\App\Models\TrainingPlanExercise $row (same columns and sets) */
+  public function setRoutineExercise($row): void
   {
     $this->reset();
     $this->exercise_id = (string) $row->exercise_id;

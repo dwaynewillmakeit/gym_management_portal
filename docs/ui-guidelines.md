@@ -209,6 +209,9 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Several small lookup lists on one page (one card each, shared rename modal, usage counts) | `Livewire/Exercise/Lists.php`, `views/livewire/exercise/lists.blade.php` |
 | Ordered child list with move up/down, and a `modal-lg` form with repeatable rows (add row copies the last, remove row, per-row errors, columns depend on a live select) | `Livewire/Routine/Show.php`, `views/livewire/routine/show.blade.php` |
 | One modal partial reused for add (list page) and edit (detail page) | `views/livewire/routine/partials/details-modal.blade.php` |
+| Exercise + per-set targets editor shared by routines and plans (component supplies `$form`, `$selected`, `$choiceGroups`, `addSet`, `removeSet`) | `views/livewire/partials/exercise-sets-modal.blade.php` |
+| One nested card component used on two parent pages (client profile and group page) | `Livewire/TrainingPlan/Plans.php`, `views/livewire/training-plan/plans.blade.php` |
+| Detail page with a stack of child cards, each with its own ordered rows | `Livewire/TrainingPlan/Show.php`, `views/livewire/training-plan/show.blade.php` |
 
 ## Observations
 

@@ -56,6 +56,25 @@ class Exercise extends Model
         return $q->where('is_active', true);
     }
 
+    /**
+     * Exercises that can be chosen in a routine or plan workout: active ones,
+     * plus $keepId (an exercise the row already uses, even if deactivated).
+     * Grouped by category name for <optgroup>s.
+     */
+    public static function choices(?int $keepId = null): \Illuminate\Support\Collection
+    {
+        return static::query()
+            ->with('category:id,name')
+            ->where(fn ($q) => $q->where('is_active', true)->when($keepId, fn ($q) => $q->orWhere('id', $keepId)))
+            ->orderBy('name')
+            ->get(['id', 'name', 'category_id', 'is_active', 'tracks_reps', 'tracks_weight', 'tracks_duration', 'tracks_distance']);
+    }
+
+    public static function groupByCategory(\Illuminate\Support\Collection $exercises): \Illuminate\Support\Collection
+    {
+        return $exercises->sortBy(fn ($e) => $e->category?->name)->groupBy(fn ($e) => $e->category?->name ?? 'Other');
+    }
+
     /** Labels of what is recorded, e.g. ['Reps', 'Weight']. */
     public function measureLabels(): array
     {

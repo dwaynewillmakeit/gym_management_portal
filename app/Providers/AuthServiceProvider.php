@@ -16,6 +16,8 @@ use App\Models\Exercise;
 use App\Policies\ExercisePolicy;
 use App\Models\Routine;
 use App\Policies\RoutinePolicy;
+use App\Models\TrainingPlan;
+use App\Policies\TrainingPlanPolicy;
 use App\Policies\TrainingGroupPolicy;
 use App\Policies\ClientTrainerAssignmentPolicy;
 use App\Policies\TrainerProfilePolicy;
@@ -61,6 +63,7 @@ class AuthServiceProvider extends ServiceProvider
         TrainingGroup::class => TrainingGroupPolicy::class,
         Exercise::class => ExercisePolicy::class,
         Routine::class => RoutinePolicy::class,
+        TrainingPlan::class => TrainingPlanPolicy::class,
     ];
 
     /**

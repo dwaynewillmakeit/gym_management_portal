@@ -34,7 +34,7 @@ the supported dev environment.
   `->extends('layouts.app')`. The dashboard is a Blade view (`welcome.blade.php`) embedding
   `@livewire('dashboard')`.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
-  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Role`, `Routine`, `Trainer`, `TrainingGroup`, `User`,
+  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Role`, `Routine`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `User`,
   plus `Dashboard`.
 - **Form objects** in `app/Livewire/Forms/` hold fields, `rules()` and a `FIELDS` constant used for
   `forceFill($form->only(Form::FIELDS))`. Models do not use `$fillable` broadly.
@@ -53,7 +53,11 @@ the supported dev environment.
   `ExerciseListItem` (categories, muscle groups, equipment keyed by `App\Enums\ExerciseListType`;
   deactivated, never deleted), `Routine` (owned by one user, private unless `manage all routines`;
   deactivated, never deleted) with `RoutineExercise` (ordered by `position`, soft-deleted) and
-  `RoutineExerciseSet` (per-set targets, replaced on save), plus the legacy
+  `RoutineExerciseSet` (per-set targets, replaced on save), `TrainingPlan` (one client or one group,
+  dated, status derived from the dates; soft-deleted) with `TrainingPlanWorkout`,
+  `TrainingPlanExercise` and `TrainingPlanExerciseSet` (copies of routine rows, C47; summary via
+  `Concerns\HasSetTargets`, shared with `RoutineExercise`). Plan access follows the client / group
+  policies (`TrainingPlanPolicy`), plus the legacy
   read-only `ProgressReport` (backfill source; the old client measurement columns are likewise no
   longer written). The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
   `deleted_by`. Payments, assessments and notes soft-delete. Memberships are never deleted

@@ -42,8 +42,7 @@ for each set, ready to be assigned as training plans in MVP 08.
   reactivated. At most 50 exercises per routine. Removing an exercise soft-deletes it and
   renumbers the rest. Set rows are replaced
   when the exercise's sets are saved. Names unique per owner.
-- MVP 08 must decide whether plans copy a routine's contents or reference it (editing a routine
-  would otherwise change existing plans).
+- Training plans copy a routine's contents when a workout is added (MVP 08, C47).
 
 ## UI approach
 - Direct implementation (C45). Reference screens: Training Groups list (list + add modal opening a
@@ -96,4 +95,4 @@ for each set, ready to be assigned as training plans in MVP 08.
   private to them too (others with `manage all routines` still see them).
 - Trainer roles created before MVP 07 don't get `manage routines` automatically; grant it on the
   Roles page (dev databases only).
-- MVP 08 must decide whether plans copy or reference a routine.
+- MVP 08 decided that plans copy a routine (C47), so routine edits never change existing plans.

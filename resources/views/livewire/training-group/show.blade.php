@@ -267,6 +267,10 @@
           @endif
         </div>
       </div>
+
+      @can('viewForGroup', [App\Models\TrainingPlan::class, $group])
+        @livewire('training-plan.plans', ['group' => $group], key('group-plans-'.$group->id))
+      @endcan
     </div>
   </div>
 </div>

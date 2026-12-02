@@ -151,6 +151,9 @@
 
     @livewire('client.memberships',['client'=>$client])
     @livewire('client.trainers',['client'=>$client])
+    @can('viewForClient', [App\Models\TrainingPlan::class, $client])
+      @livewire('training-plan.plans', ['client' => $client], key('client-plans-'.$client->id))
+    @endcan
     @livewire('client.assessments',['client'=>$client])
     @livewire('client.notes',['client'=>$client])
     @livewire('client.payment',['client'=>$client])

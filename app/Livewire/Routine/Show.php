@@ -49,17 +49,12 @@ class Show extends Component
       ? $rows->firstWhere('id', $this->routineExerciseId)?->exercise_id
       : null;
 
-    $choices = Exercise::query()
-      ->with('category:id,name')
-      ->where(fn ($q) => $q->where('is_active', true)->when($keepId, fn ($q) => $q->orWhere('id', $keepId)))
-      ->orderBy('name')
-      ->get(['id', 'name', 'category_id', 'is_active', 'tracks_reps', 'tracks_weight', 'tracks_duration', 'tracks_distance']);
-
+    $choices = Exercise::choices($keepId);
     $selected = $choices->firstWhere('id', (int) $this->form->exercise_id);
 
     return view('livewire.routine.show', [
       'rows' => $rows,
-      'choiceGroups' => $choices->sortBy(fn ($e) => $e->category?->name)->groupBy(fn ($e) => $e->category?->name ?? 'Other'),
+      'choiceGroups' => Exercise::groupByCategory($choices),
       'selected' => $selected,
       'canEdit' => $this->routine->is_active,
       'canViewExercises' => auth()->user()->can('view exercises'),

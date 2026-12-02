@@ -66,6 +66,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/', \App\Livewire\Routine\All::class)->middleware('can:viewAny,App\Models\Routine')->name('routines.all');
   });
 
+  // Plans are reached from the client profile or group page; visibility follows the client / group (TrainingPlanPolicy, R36).
+  Route::get('/training-plans/{plan}', \App\Livewire\TrainingPlan\Show::class)->whereNumber('plan')->middleware('can:view,plan')->name('training-plans.show');
+
   Route::get('users',\App\Livewire\User\All::class)->middleware('can:view user accounts')->name('users.all');
   Route::get('roles', \App\Livewire\Role\All::class)->middleware('can:manage roles')->name('roles.all');
 
