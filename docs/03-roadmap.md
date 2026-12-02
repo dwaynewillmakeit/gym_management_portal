@@ -298,7 +298,6 @@ Feature ideas that fit this codebase and Hostinger shared hosting (cron-driven, 
 | Check-in / attendance log | Simple `attendances` table. Tablet at the front desk, or QR code per client |
 | Receipts (PDF) for payments | `barryvdh/laravel-dompdf` works on shared hosting |
 | Trainers and class schedules | Trainer users, classes, bookings |
-| Client portal (view own progress/payments) | Needs a separate `client` guard. Do it after the security work |
 | Audit log viewer | `spatie/laravel-activitylog` |
 
 ---
