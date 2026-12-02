@@ -35,6 +35,13 @@ Route::middleware('auth')->group(function () {
   Route::get('clients/{client}/renew-membership', \App\Livewire\Membership\Renew::class)
     ->middleware('can:renew memberships')->name('memberships.renew');
 
+  Route::prefix('finance')->group(function () {
+    Route::get('/', \App\Livewire\Finance\Summary::class)->middleware('can:view finance summary')->name('finance.summary');
+    Route::get('/income', \App\Livewire\Finance\Income::class)->middleware('can:view income')->name('finance.income');
+    Route::get('/expenses', \App\Livewire\Finance\Expenses::class)->middleware('can:view expenses')->name('finance.expenses');
+    Route::get('/categories', \App\Livewire\Finance\Categories::class)->middleware('can:manage finance categories')->name('finance.categories');
+  });
+
   Route::get('users',\App\Livewire\User\All::class)->middleware('can:view user accounts')->name('users.all');
   Route::get('roles', \App\Livewire\Role\All::class)->middleware('can:manage roles')->name('roles.all');
 

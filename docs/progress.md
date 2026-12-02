@@ -4,9 +4,9 @@ _Last updated: 2026-12-02_
 
 ## Current focus
 
-- **MVP:** 03 — Financial management (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 02 — Client management and assessments
-  ([spec](features/client-management-assessments.md))
+- **MVP:** 04 — Trainer management (next; **not started, awaiting authorization**)
+- **Last completed:** MVP 03 — Financial management ([spec](features/financial-management.md)),
+  not yet committed
 
 ## Completed
 
@@ -17,7 +17,7 @@ _Last updated: 2026-12-02_
 - **MVP 01 — Membership management** (2026-12-02, commit `79b291e`): plans, purchase with full
   payment, renewal, cancellation, derived status, listing/details/overview, client integration,
   permission-aware menu, legacy payment backfill. See the [spec](features/membership-management.md).
-- **MVP 02 — Client management and assessments** (2026-12-02). Details, files and tests in the
+- **MVP 02 — Client management and assessments** (2026-12-02, commit `119de4c`). Details, files and tests in the
   [spec](features/client-management-assessments.md):
   1. Client record: email optional (unique when given); staff-set Active/Inactive status with
      who/when/reason; inactive hidden from client list (filter) and membership search; memberships
@@ -29,17 +29,30 @@ _Last updated: 2026-12-02_
      unconvertible values preserved and flagged).
   4. Client notes log with author/manager rules (C28, R19).
   5. Verification and docs.
+- **MVP 03 — Financial management** (2026-12-02, uncommitted). Built on documented defaults
+  because O1/O8/O3 were unresolved: single-entry (R21), no inventory (R22), pay as an expense
+  (R23), permissions (R24), entry/category rules (R25). Details in the
+  [spec](features/financial-management.md):
+  1. Finance categories (income/expense) with starter list seeded by the migration; add, rename,
+     deactivate; Categories page.
+  2. Other income and expenses (`finance_transactions`): list with date/category/method/text
+     filters and filtered total, add/edit modal, soft delete; one shared component for both types.
+  3. Financial summary: income (membership payments + other income), expenses, net, breakdowns
+     with share, last 6 months; period presets and custom range.
+  4. Routes, permission-aware "Finance" menu, tests, docs.
 
-## Verification (MVP 02)
+## Verification (MVP 03)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php artisan test` | **200 passed, 0 failed** (882 assertions) | In-memory SQLite. 155 at MVP 01; old progress report tests replaced by assessment tests |
-| Assessment backfill | Automated: dry run unchanged, execute copies values, keeps unconvertible text, skips soft-deleted reports, idempotent, deleted migrated rows not recreated. Scratch DB: 15 created, 3 values flagged, re-run 0, source checksum equal | Not run on production data (MVP 17 rehearsal) |
-| Manual UI check (built-in browser, scratch DB, desktop + 375 px) | Add Client form, profile assessments/notes/status, client list filter, inactive guard | One defect found and fixed (membership buttons in the Payments section for inactive clients). Tablet and non-Chromium browsers not checked |
-| MySQL | Not verified (`->change()` migration, row locks) | Verify on staging in MVP 17 |
+| `php artisan test` | **233 passed, 0 failed** (1046 assertions) | In-memory SQLite. 200 at MVP 02 |
+| Manual UI check (built-in browser, scratch DB, desktop + 375 px) | Expense add with validation, edit pre-fill, income add, summary reconciles with dashboard membership payments, invalid range, empty period, categories, mobile | Delete dialog not clicked through in browser (tested automatically). Tablet / non-Chromium not checked |
+| MySQL | Not verified | Migrations and `SUM()` on staging in MVP 17 |
 | `npm run prod` | Not re-run | No files under `resources/assets` changed |
 | Template preserved | Existing Sneat components only | Code review + browser check |
+
+MVP 02 verification (200 tests, backfill on scratch DB, manual UI) is recorded in its
+[spec](features/client-management-assessments.md).
 
 ## Outstanding
 
@@ -54,31 +67,36 @@ _Last updated: 2026-12-02_
 5. `docs/01..03` are historical; `deployment.md` calls the scheduler cron "Phase 3".
 6. `docker-compose.yml` / `docker/` stale. `phpunit.xml` references the PHPUnit 10.5 schema.
 7. `deploy.sh` deploys `origin/main`; merge the release branch at MVP 17.
-8. Untracked empty `app/Livewire/Expense/` exists locally.
+8. Untracked empty `app/Livewire/Expense/` exists locally (superseded by `app/Livewire/Finance/`;
+   safe to delete with the user's OK).
 9. Operational: staging subdomain, app outside `public_html`, scheduler cron, backups. MVP 17.
 10. MVP 17 rehearsal on a production copy: review both backfill dry-run reports (payments C25,
     measurements R20) with staff; verify purchase concurrency and the `clients` column change on
     MySQL.
-11. After release: assign membership and client-notes permissions to non-Admin roles (R14, R19).
+11. After release: assign membership, client-notes and finance permissions to non-Admin roles
+    (R14, R19, R24).
 12. A release after go-live: drop the legacy measurement columns on `clients` and the
     `progress_reports` table (R9), after confirming the backfill.
 13. Deferred client clean-up: body type value `ecotomorph` typo, `target_areas` CSV, first/last name.
+14. Product owner to confirm MVP 03 assumptions R21 (single-entry), R22 (no inventory), R23 (pay as
+    expense), R24, R25 and the starter category list; O11 (refunds) still open, needed before MVP 13.
 
 ## Blockers
 
-- MVP 03 depends on open decisions O1 (simple income/expense vs double-entry), O8 (product sales
-  and inventory) and O3 (trainer pay tracking). See [decisions.md](decisions.md).
+- MVP 04 depends on open decisions O2 (personal training billing), O3 (trainer compensation
+  tracking), O4 (trainers seeing unassigned clients) and O5 (more than one trainer per client).
+  See [decisions.md](decisions.md).
 
 ## Next action
 
-1. When the user authorizes MVP 03: create `docs/features/financial-management.md` from the
-   template (income = membership payments + other income, expenses by category, summaries;
-   reuse `payment_records` and `Money`), and ask the product owner to settle O1, O8 and O3 before
-   designing tables.
+1. Get authorization to commit MVP 03 (all files listed in the spec's Files section).
+2. When the user authorizes MVP 04: create `docs/features/trainer-management.md` from the
+   template (trainer = `User` with a Trainer role + trainer profile, R6; client assignment) and ask
+   the product owner to settle O2, O3, O4 and O5 before designing tables.
 
 ## Repository state
 
-- Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`.
-  Not pushed.
+- Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`;
+  MVP 03 in the working tree, uncommitted. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).

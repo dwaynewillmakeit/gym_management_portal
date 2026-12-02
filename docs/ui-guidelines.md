@@ -102,6 +102,8 @@ Content sits in `div.container-xxl.flex-grow-1.container-p-y`. Layouts expose
   Expiring soon `warning`, Upcoming `info`, Expired `danger`, Cancelled / No membership `secondary`.
   Reuse the enum method rather than repeating class names in views. Client status
   (`App\Enums\ClientStatus`): Active `primary`, Inactive `dark`; only Inactive is badged in lists.
+  Finance type (`App\Enums\FinanceType`): Income `success`, Expense `danger`; income totals in
+  `text-success`, expense totals in `text-danger`, a negative net in `text-danger` with a `−` sign.
 - Measurements are shown with `Metrics::format()` (`180.5 lb`, `24%`, `32 in`); empty values as `—`.
 - Dates are shown as `M d, Y` (e.g. Dec 02, 2026) and amounts with `Money::format()` (`$7,500.00`)
   on membership screens; use the same on new screens.
@@ -187,7 +189,7 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Full-page create/edit form | `Livewire/Client/Create.php`, `views/livewire/client/create.blade.php` |
 | Detail page with nested child tables | `Livewire/Client/Show.php`, `views/livewire/client/show.blade.php` |
 | Child table + add/edit modal + record scoping | `Livewire/Client/Payment.php`, `views/livewire/client/payment.blade.php` |
-| Delete confirmation modal | `views/livewire/progress-report/show.blade.php` |
+| Delete confirmation modal | `views/livewire/client/assessments.blade.php` |
 | Statistic tiles | `views/livewire/dashboard.blade.php`, `views/livewire/membership/overview.blade.php` |
 | Filterable list with URL-bound filters | `Livewire/Membership/All.php` (`#[Url]` properties, clear filters, empty state) |
 | Transaction form with live summary card | `Livewire/Membership/Purchase.php`, `views/livewire/membership/purchase.blade.php` |
@@ -195,6 +197,9 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Child table + add/edit/delete modals on the profile (current) | `Livewire/Client/Assessments.php`, `views/livewire/client/assessments.blade.php` |
 | Dated log with inline edit (author/manager rules) | `Livewire/Client/Notes.php`, `views/livewire/client/notes.blade.php` |
 | Record status with reason modal + reactivate | `Livewire/Client/Show.php` (`deactivate` / `reactivate`) |
+| One list screen shared by two record types (abstract base + thin subclasses), date-range filters, filtered total | `Livewire/Finance/Transactions.php` (`Income`, `Expenses`), `views/livewire/finance/transactions.blade.php` |
+| Period summary: stat cards, breakdown tables with share %, monthly table | `Livewire/Finance/Summary.php`, `views/livewire/finance/summary.blade.php` |
+| Lookup list grouped by type + activate/deactivate | `Livewire/Finance/Categories.php`, `views/livewire/finance/categories.blade.php` |
 
 ## Observations
 

@@ -31,4 +31,14 @@ class MoneyTest extends TestCase
         $this->assertFalse(Money::isValid('-1'));
         $this->assertFalse(Money::isValid('1.234'));
     }
+
+    public function test_sum_to_cents_accepts_driver_values(): void
+    {
+        $this->assertSame(0, Money::sumToCents(null));
+        $this->assertSame(1050050, Money::sumToCents('10500.50'));
+        $this->assertSame(1050000, Money::sumToCents(10500));
+        $this->assertSame(1050050, Money::sumToCents(10500.5));
+        $this->assertSame(30, Money::sumToCents(0.1 + 0.2));
+        $this->assertSame(123456789, Money::sumToCents('1234567.89'));
+    }
 }

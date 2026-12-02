@@ -96,7 +96,7 @@ class Payment extends Component
    * Loads one of this client's payments for editing. Payments that fund a
    * membership can't be edited here, by anyone (admins included): changing
    * them would break the membership's full-payment record. A correction or
-   * refund workflow is planned for MVP 03.
+   * refund workflow is deferred (open decision O11).
    */
   private function findEditablePayment($id): PaymentRecord
   {

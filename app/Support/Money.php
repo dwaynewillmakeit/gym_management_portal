@@ -49,6 +49,20 @@ class Money
         return '$' . number_format(intdiv($cents, 100)) . '.' . str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
     }
 
+    /**
+     * Cents from a database SUM() of decimal(10,2) values. Drivers return
+     * strings, ints, floats or null; a float sum is exact to the cent at
+     * these magnitudes, so rounding it is safe.
+     */
+    public static function sumToCents(mixed $sum): int
+    {
+        if ($sum === null || $sum === '') {
+            return 0;
+        }
+
+        return self::isValid($sum) ? self::toCents($sum) : (int) round(((float) $sum) * 100);
+    }
+
     private static function normalise(mixed $amount): string
     {
         if (is_int($amount) || is_float($amount)) {

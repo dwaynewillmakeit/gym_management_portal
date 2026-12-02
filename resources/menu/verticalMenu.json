@@ -49,6 +49,37 @@
       ]
     },
     {
+      "name": "Finance",
+      "icon": "menu-icon tf-icons bx bx-wallet",
+      "slug": "finance",
+      "submenu": [
+        {
+          "url": "/finance",
+          "name": "Summary",
+          "slug": "finance.summary",
+          "permission": "view finance summary"
+        },
+        {
+          "url": "/finance/income",
+          "name": "Other Income",
+          "slug": "finance.income",
+          "permission": "view income"
+        },
+        {
+          "url": "/finance/expenses",
+          "name": "Expenses",
+          "slug": "finance.expenses",
+          "permission": "view expenses"
+        },
+        {
+          "url": "/finance/categories",
+          "name": "Categories",
+          "slug": "finance.categories",
+          "permission": "manage finance categories"
+        }
+      ]
+    },
+    {
       "name": "User Management",
       "icon": "menu-icon tf-icons bx bxs-user",
       "slug": "user-management",

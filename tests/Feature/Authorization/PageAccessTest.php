@@ -23,6 +23,10 @@ class PageAccessTest extends TestCase
             'edit client' => ['/clients/{client}/edit', 'edit clients'],
             'users' => ['/users', 'view user accounts'],
             'roles' => ['/roles', 'manage roles'],
+            'finance summary' => ['/finance', 'view finance summary'],
+            'other income' => ['/finance/income', 'view income'],
+            'expenses' => ['/finance/expenses', 'view expenses'],
+            'finance categories' => ['/finance/categories', 'manage finance categories'],
         ];
     }
 

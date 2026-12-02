@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Models\BodyAssessment;
 use App\Models\Client;
 use App\Models\ClientNote;
+use App\Models\FinanceCategory;
+use App\Models\FinanceTransaction;
 use App\Models\Membership;
 use App\Models\MembershipPlan;
 use App\Models\PaymentRecord;
@@ -13,6 +15,8 @@ use App\Models\User;
 use App\Policies\BodyAssessmentPolicy;
 use App\Policies\ClientNotePolicy;
 use App\Policies\ClientPolicy;
+use App\Policies\FinanceCategoryPolicy;
+use App\Policies\FinanceTransactionPolicy;
 use App\Policies\MembershipPlanPolicy;
 use App\Policies\MembershipPolicy;
 use App\Policies\PaymentRecordPolicy;
@@ -40,6 +44,8 @@ class AuthServiceProvider extends ServiceProvider
         Membership::class => MembershipPolicy::class,
         BodyAssessment::class => BodyAssessmentPolicy::class,
         ClientNote::class => ClientNotePolicy::class,
+        FinanceCategory::class => FinanceCategoryPolicy::class,
+        FinanceTransaction::class => FinanceTransactionPolicy::class,
     ];
 
     /**

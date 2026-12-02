@@ -26,7 +26,7 @@ class PaymentRecord extends Model
     /**
      * A payment that funds a membership can't be edited or deleted on its own:
      * that would leave the membership without its full payment. A correction or
-     * refund workflow is planned for MVP 03.
+     * refund workflow is deferred (open decision O11).
      */
     public function isLinkedToMembership(): bool
     {

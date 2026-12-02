@@ -51,7 +51,7 @@ Three kinds of entries, kept separate:
 | R4 | PDF receipts via `barryvdh/laravel-dompdf` (pure PHP) | Works on shared hosting | Recommendation: confirm when adding the dependency |
 | R5 | Email sent synchronously, or via the `database` queue drained by a scheduled `queue:work --stop-when-empty` | No persistent workers | Recommendation for MVP 01/14 |
 | R6 | Trainers are `User` records with a Trainer role plus a trainer profile, not a separate auth guard | Reuses existing auth and permissions | Recommendation for MVP 04 |
-| R7 | Simple single-entry income/expense ledger unless double-entry is confirmed | Smallest thing that meets "income and expense management" | Pending open decision O1 |
+| R7 | Simple single-entry income/expense ledger unless double-entry is confirmed | Smallest thing that meets "income and expense management" | Implemented as R21 (MVP 03) |
 | R8 | Audit history via a lightweight package (e.g. `spatie/laravel-activitylog`) or an own `audit_logs` table | Existing audit columns only show last change | Recommendation for MVP 16 |
 | R9 | Keep the old measurement columns/tables for one release after migrating to the unified assessment table | Safe rollback | Recommendation for MVP 02 |
 | R10 | Existing docs `01`–`03` are historical; `AGENTS.md` and `docs/roadmap.md` / `progress.md` / `decisions.md` are current | 01 still describes Laravel 9 / Livewire 2 | Assumption |
@@ -65,22 +65,28 @@ Three kinds of entries, kept separate:
 | R19 | Notes permissions: `view client notes`, `add client notes`, `manage client notes`; authors can edit or delete their own notes; `manage` covers everyone's. Admin only by default | Notes may hold sensitive health information | Assumption (MVP 02) |
 | R20 | Legacy measurement conversion accepts plain numbers optionally followed by the expected unit; blank-like values (`''`, `-`, `n/a`, `none`, `0`) become empty; anything else (incl. kg/cm values, comma decimals) is left empty, stored verbatim in `legacy_unparsed` and reported | Never guess a value; keep the original for review | Assumption (MVP 02) |
 
+| R21 | Finance is single-entry: each `finance_transactions` row is income or expense with one category; no accounts, journals or reconciliation. Membership payments stay in `payment_records` and are added to income in the summary. Addresses O1 | Meets "income and expense management" with the least complexity; double-entry can be layered on later | Assumption (MVP 03), awaiting product owner confirmation |
+| R22 | No product sales or inventory in MVP 03; product sales are recorded as other income under "Product sales". Addresses O8 | No stock requirement captured; keeps scope small | Assumption (MVP 03), awaiting product owner confirmation |
+| R23 | Staff and trainer pay are recorded as expenses ("Staff wages", "Trainer pay"); no payroll, per-session or commission calculation. Addresses the MVP 03 part of O3 | Pay arrangements are unknown (O3 stays open for MVP 04) | Assumption (MVP 03) |
+| R24 | Finance permissions: `view finance summary`; `view/add/edit/delete income`; `view/add/edit/delete expenses`; `manage finance categories`. Admin only by default (as R14) | Income and expenses may be handled by different staff; the summary shows gym-wide figures | Assumption (MVP 03) |
+| R25 | Finance entries: amount > 0 (JMD, 2 decimals), date not in the future and not before 2000-01-01, category of the same type and active (an edited entry may keep a category deactivated later). Entries can be edited and soft-deleted with permission; audit columns record who. Categories: seeded starter list (in the migration), names unique per type, type locked once used, deactivated never deleted | Simple corrections without losing who changed what | Assumption (MVP 03); rules in `FinanceTransactionForm`, `FinanceCategoryForm` |
+
 ## Open decisions
 
 | # | Question | Needed by |
 |---|---|---|
-| O1 | Depth of accounting: simple income/expense records, or double-entry bookkeeping? | MVP 03 |
 | O2 | Personal training billing: included in membership, separate packages, per session? | MVP 04 |
-| O3 | Trainer compensation arrangements (salary, per session, commission) and whether the app tracks them | MVP 03 / 04 |
+| O3 | Trainer compensation arrangements (salary, per session, commission) and whether the app tracks them beyond recording pay as an expense (R23) | MVP 04 |
 | O4 | Can trainers see clients not assigned to them? | MVP 04 |
 | O5 | Can a client have more than one trainer at a time? | MVP 04 |
 | O6 | Group training: one shared prescription, or individualised per member? | MVP 05 / 08 |
 | O7 | Trainer availability and scheduling rules (working hours, conflicts, capacity) | MVP 09 |
-| O8 | Product sales and inventory: needed, and if so in which MVP? | MVP 03 |
 | O10 | Client progress report delivery: on-screen only, PDF, email? | MVP 12 / 14 |
-| O11 | Refund policy for memberships (cancellation without refund is implemented, R15) | MVP 03 |
+| O11 | Refund policy for memberships (cancellation without refund is implemented, R15). Not built in MVP 03; membership payments stay immutable | Before MVP 13 (affects revenue figures) |
 | O14 | SMS and WhatsApp provider selection (and budget) | MVP 14 |
 
 Resolved in MVP 01: O12 → C23, O13 → C20, O15 → C24 (no overlaps; early renewal starts after the
 current period), O16 → R11 (assumption). O2 did not affect MVP 01: plans are generic, no personal
-training billing. Resolved in MVP 02: O9 → C26.
+training billing. Resolved in MVP 02: O9 → C26. Addressed in MVP 03 by documented defaults,
+awaiting product owner confirmation: O1 → R21 (single-entry), O8 → R22 (no inventory); O3 partly
+(R23, pay as an expense).

@@ -50,6 +50,18 @@ class PermissionSeeder extends Seeder
         'view client notes',
         'add client notes',
         'manage client notes',
+
+        // MVP 03: finance (single-entry income and expenses, R21, R24)
+        'view finance summary',
+        'view income',
+        'add income',
+        'edit income',
+        'delete income',
+        'view expenses',
+        'add expenses',
+        'edit expenses',
+        'delete expenses',
+        'manage finance categories',
     ];
 
     public function run()
