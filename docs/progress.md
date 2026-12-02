@@ -78,7 +78,7 @@ _Last updated: 2026-12-02_
 
 ## Repository state
 
-- Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`. **MVP 02 uncommitted.**
+- Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`.
   Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
