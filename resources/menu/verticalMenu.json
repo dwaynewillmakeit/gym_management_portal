@@ -63,6 +63,13 @@
       "permission": ["view training groups", "view assigned clients"]
     },
     {
+      "url": "/exercises",
+      "name": "Exercises",
+      "icon": "menu-icon tf-icons bx bx-run",
+      "slug": "exercises.all",
+      "permission": "view exercises"
+    },
+    {
       "name": "Finance",
       "icon": "menu-icon tf-icons bx bx-wallet",
       "slug": "finance",

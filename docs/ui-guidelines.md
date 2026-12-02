@@ -205,6 +205,8 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Profile card with inline assign form, inline "end" form (date + reason) and collapsible history (`<details>`) | `Livewire/Client/Trainers.php`, `views/livewire/client/trainers.blade.php` |
 | List + onboarding modal that picks an existing record + deactivate with side effects (`wire:confirm`) | `Livewire/Trainer/All.php`, `views/livewire/trainer/all.blade.php` |
 | Detail page with two managed child lists: live client search to add, inline remove row (date + reason), capacity / full state, history in `<details>` | `Livewire/TrainingGroup/Show.php`, `views/livewire/training-group/show.blade.php` |
+| List with several `#[Url]` filters + clear, `modal-lg` add/edit form with selects and a tick-box group validated as one field (`form.measures`) | `Livewire/Exercise/All.php`, `views/livewire/exercise/all.blade.php` |
+| Several small lookup lists on one page (one card each, shared rename modal, usage counts) | `Livewire/Exercise/Lists.php`, `views/livewire/exercise/lists.blade.php` |
 
 ## Observations
 

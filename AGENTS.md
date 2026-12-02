@@ -34,7 +34,7 @@ the supported dev environment.
   `->extends('layouts.app')`. The dashboard is a Blade view (`welcome.blade.php`) embedding
   `@livewire('dashboard')`.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
-  Existing areas: `Auth`, `Client`, `Finance`, `Membership`, `Payment`, `Role`, `Trainer`, `TrainingGroup`, `User`,
+  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Role`, `Trainer`, `TrainingGroup`, `User`,
   plus `Dashboard`.
 - **Form objects** in `app/Livewire/Forms/` hold fields, `rules()` and a `FIELDS` constant used for
   `forceFill($form->only(Form::FIELDS))`. Models do not use `$fillable` broadly.
@@ -48,7 +48,10 @@ the supported dev environment.
   `TrainerProfile` (one per staff `User` with the `Trainer` role; deactivated, never deleted),
   `ClientTrainerAssignment` (current while `ended_on` is null; ended, never deleted),
   `TrainingGroup` (optional capacity; deactivated, never deleted) with `TrainingGroupMember` and
-  `TrainingGroupTrainer` (current while `left_on` / `ended_on` is null; never deleted), plus the legacy
+  `TrainingGroupTrainer` (current while `left_on` / `ended_on` is null; never deleted),
+  `Exercise` (tick-box measures in `Exercise::MEASURES`; deactivated, never deleted) with
+  `ExerciseListItem` (categories, muscle groups, equipment keyed by `App\Enums\ExerciseListType`;
+  deactivated, never deleted), plus the legacy
   read-only `ProgressReport` (backfill source; the old client measurement columns are likewise no
   longer written). The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
   `deleted_by`. Payments, assessments and notes soft-delete. Memberships are never deleted

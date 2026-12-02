@@ -4,9 +4,9 @@ _Last updated: 2026-12-02_
 
 ## Current focus
 
-- **MVP:** 06 — Exercise catalogue (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 05 — Training groups ([spec](features/training-groups.md)), commit
-  `4725655`
+- **MVP:** 07 — Workout routine builder (next; **not started, awaiting authorization**)
+- **Last completed:** MVP 06 — Exercise catalogue ([spec](features/exercise-catalogue.md)), not
+  yet committed
 
 ## Completed
 
@@ -63,20 +63,31 @@ _Last updated: 2026-12-02_
   3. Trainer visibility extended to members of active groups they lead; groups listed on the client
      profile and trainer page; deactivating a trainer also ends their group roles.
   4. Menu `permission` may be a list ("any of"); routes, tests, docs.
+- **MVP 06 — Exercise catalogue** (2026-12-02, not yet committed). Product owner rules: tick boxes
+  for what is recorded (C38), category + optional muscle group (C39), editable lists (C40),
+  trainers view / admins manage (C41). Defaults R31–R32. Details in the
+  [spec](features/exercise-catalogue.md):
+  1. `exercise_list_items` (categories, muscle groups, equipment; starter rows in the migration)
+     and `exercises`; permissions `view exercises`, `manage exercises`; Trainer role starts with
+     `view exercises`.
+  2. Exercise list (search and filters in the URL, add/edit modal, deactivate/reactivate) and
+     exercise page.
+  3. Lists page: add, rename, deactivate entries, usage counts.
+  4. Routes, "Exercises" menu item, tests, docs.
 
-## Verification (MVP 05)
+## Verification (MVP 06)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php artisan test` | **285 passed, 0 failed** (1347 assertions) | In-memory SQLite. 262 at MVP 04 |
-| Manual UI check (built-in browser, scratch DB) | Admin: create group with capacity, assign trainer, search/add members, full state. Trainer: empty "My Training Groups" before; after, client list shows group members plus individual client, group page and member profile open, other client 403. No server errors | Remove/end forms and deactivate dialog not clicked in browser (tested automatically). Mobile not re-checked |
+| `php artisan test` | **303 passed, 0 failed** (1434 assertions) | In-memory SQLite. 285 at MVP 05 |
+| Manual UI check (built-in browser, scratch DB, Admin) | Validation errors shown together; exercise added, listed and opened; lists page usage counts; category added. No server errors | Trainer view, filters, rename, deactivate tested automatically only. Mobile not checked |
 | MySQL | Not verified | Staging in MVP 17 |
 | `npm run prod` | Not re-run | No files under `resources/assets` changed |
 | Template preserved | Existing Sneat components only | Code review + browser check |
 
-MVP 02–04 verification is recorded in their specs
+MVP 02–05 verification is recorded in their specs
 ([02](features/client-management-assessments.md), [03](features/financial-management.md),
-[04](features/trainer-management.md)).
+[04](features/trainer-management.md), [05](features/training-groups.md)).
 
 ## Outstanding
 
@@ -111,17 +122,23 @@ MVP 02–04 verification is recorded in their specs
     (permissions), R28 (assignment rules, deactivation ends assignments).
 17. Product owner to confirm MVP 05 assumptions R29 (group permissions) and R30 (group rules,
     reversible group deactivation).
+18. Product owner to confirm MVP 06 assumptions R31 (exercise permissions) and R32 (one equipment
+    entry per exercise, list rules) and the starter lists. Trainer roles created before MVP 06
+    (dev databases only) need `view exercises` granted on the Roles page.
 
 ## Blockers
 
-- None for MVP 06. O6 (shared or individual group prescriptions) is needed by MVP 08. See
+- None for MVP 07. O6 (shared or individual group prescriptions) is needed by MVP 08. See
   [decisions.md](decisions.md).
 
 ## Next action
 
-1. When the user authorizes MVP 06: create `docs/features/exercise-catalogue.md` from the template
-   (exercises with category, equipment, measurement type; confirm the category / equipment lists
-   and measurement types — reps, weight, duration, distance — with the product owner).
+1. When the user authorizes MVP 07: create `docs/features/workout-routine-builder.md` from the
+   template (reusable routines of catalogue exercises with ordered entries and targets for sets
+   and the exercise's tracked measures; confirm with the product owner who builds routines,
+   whether routines are shared or per trainer, and units for duration/distance). The roadmap
+   recommends an external design phase for the builder: settle behaviour and data first, then ask
+   the user whether to do a design brief or implement directly from existing patterns.
 
 ## Repository state
 

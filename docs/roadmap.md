@@ -68,8 +68,8 @@ output is adapted to Sneat, never imported as code.
 | 03 | Financial management | Staff record income (membership payments plus other income) and expenses by category, and see basic income/expense summaries | 01 | Direct implementation | Complete (2026-12-02) ([spec](features/financial-management.md)) |
 | 04 | Trainer management | Admins onboard personal trainers (staff user + trainer profile) and assign individual clients to them; trainers see their assigned clients | 02 | Direct implementation | Complete (2026-12-02) ([spec](features/trainer-management.md)) |
 | 05 | Training groups | Staff create training groups, add clients and assign a trainer | 04 | Direct implementation | Complete (2026-12-02) ([spec](features/training-groups.md)) |
-| 06 | Exercise catalogue | Staff maintain a catalogue of exercises (category, equipment, measurement type) | 00 | Direct implementation | **Next** |
-| 07 | Workout routine builder | Trainers build reusable routines from catalogue exercises with target sets/reps/weight/duration/distance | 06 | External design recommended | Planned |
+| 06 | Exercise catalogue | Staff maintain a catalogue of exercises (category, equipment, measurement type) | 00 | Direct implementation | Complete (2026-12-02) ([spec](features/exercise-catalogue.md)) |
+| 07 | Workout routine builder | Trainers build reusable routines from catalogue exercises with target sets/reps/weight/duration/distance | 06 | External design recommended | **Next** |
 | 08 | Training plans | Trainers assign routines to a client or group as a dated training plan | 05, 07 | External design recommended | Planned |
 | 09 | Training scheduling | Trainers schedule individual and group sessions against plans | 08 | External design recommended | Planned |
 | 10 | Individual workout logging | Trainers record what a client actually did per exercise (sets, reps, weight, duration, distance) | 09 | External design recommended | Planned |

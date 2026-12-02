@@ -47,6 +47,10 @@ Three kinds of entries, kept separate:
 | C35 | Trainers also see current members of the active groups they currently lead (client list, profile, and the group itself) | Trainers need their group rosters | Product owner (2026-12-02, MVP 05) |
 | C36 | A client can be in several training groups at the same time | Product owner choice | Product owner (2026-12-02, MVP 05) |
 | C37 | Groups have an optional capacity (maximum current members); blank means no limit | Product owner choice | Product owner (2026-12-02, MVP 05) |
+| C38 | What an exercise records is a set of tick boxes: reps, weight, duration, distance (at least one) | Covers strength, cardio and timed holds | Product owner (2026-12-02, MVP 06) |
+| C39 | Exercises are grouped by a category (type of training) plus an optional primary muscle group | Simple browsing and filtering | Product owner (2026-12-02, MVP 06) |
+| C40 | Categories, muscle groups and equipment are editable lists seeded with starter values | Gym can adapt the lists without code changes | Product owner (2026-12-02, MVP 06) |
+| C41 | Trainers can view the exercise catalogue; admins manage it. The Trainer role starts with `view exercises` | Trainers need the catalogue for routines | Product owner (2026-12-02, MVP 06) |
 | C29 | One `body_assessments` history holds the 11 current measurements (weight, BMI, body fat %, muscle, bone, water %, waist, thigh, leg, arm, bust), all optional; the client's initial measurements and progress reports are migrated into it | Single numeric history (review D2, D3) | Product owner (2026-12-02, MVP 02) |
 
 ## Recommendations and assumptions
@@ -83,6 +87,8 @@ Three kinds of entries, kept separate:
 | R28 | Assignments need an Active client, an active trainer profile and an active login; one current assignment per client and trainer; start date not in the future and not before 2000-01-01; ending records date (start ≤ end ≤ today), optional reason and who. Never deleted. Deactivating a trainer ends their current assignments today ("Trainer deactivated"); reactivating does not restore them. Marking a client inactive does not end assignments | Keeps history; avoids inactive trainers still seeing clients | Assumption (MVP 04); rules in `AssignTrainer`, `DeactivateTrainer`, `Client\Trainers` |
 | R29 | Group permissions: `view training groups`, `manage training groups` (create, edit, deactivate, members, trainers). Trainers with only `view assigned clients` see the active groups they lead, read only. Admin only by default | Few staff manage groups; trainers need read access to their rosters | Assumption (MVP 05) |
 | R30 | Group rules: unique names; members need an Active client and an active group, trainers an assignable trainer and an active group; no duplicate current member or trainer; join/start dates not in the future or before 2000-01-01; leaving/ending date between start and today, optional reason, who; never deleted. Capacity can't be set below current members. Deactivating a group keeps members and trainers but blocks additions and trainer visibility until reactivated. Deactivating a trainer also ends their group assignments | Keeps history; reversible deactivation | Assumption (MVP 05); rules in `AddGroupMember`, `AssignGroupTrainer`, `TrainingGroupForm`, `TrainingGroup\Show` |
+| R31 | Exercise permissions: `view exercises`, `manage exercises` (exercises and the three lists). Trainer role gets `view exercises` only when the role is first created (as R26); existing Trainer roles need it granted on the Roles page | Matches C41 with two permissions | Assumption (MVP 06) |
+| R32 | Exercise rules: unique names; one optional equipment entry per exercise; list names unique per list; a list entry's type can't change; entries and exercises deactivated, never deleted; new choices only from active entries, but an existing exercise keeps an entry deactivated later. Starter lists inserted by the migration | Simple, history-preserving; several equipment items deferred | Assumption (MVP 06); rules in `ExerciseForm`, `Exercise\Lists` |
 
 ## Open decisions
 
@@ -100,4 +106,5 @@ training billing. Resolved in MVP 02: O9 → C26. Addressed in MVP 03 by documen
 awaiting product owner confirmation: O1 → R21 (single-entry), O8 → R22 (no inventory); O3 partly
 (R23, pay as an expense). Resolved in MVP 04: O2 → C30 (billing deferred), O3 → C31, O4 → C32,
 O5 → C33. MVP 05 group rules decided by the product owner as C34–C37; O6 (shared or individual
-group prescriptions) stays open for MVP 08.
+group prescriptions) stays open for MVP 08. MVP 06 catalogue rules decided by the product owner as
+C38–C41.

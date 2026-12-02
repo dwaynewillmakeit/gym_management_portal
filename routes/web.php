@@ -54,6 +54,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/', \App\Livewire\TrainingGroup\All::class)->middleware('can:viewAny,App\Models\TrainingGroup')->name('training-groups.all');
   });
 
+  Route::prefix('exercises')->group(function () {
+    Route::get('/lists', \App\Livewire\Exercise\Lists::class)->middleware('can:manage exercises')->name('exercises.lists');
+    Route::get('/{exercise}', \App\Livewire\Exercise\Show::class)->whereNumber('exercise')->middleware('can:view exercises')->name('exercises.show');
+    Route::get('/', \App\Livewire\Exercise\All::class)->middleware('can:view exercises')->name('exercises.all');
+  });
+
   Route::get('users',\App\Livewire\User\All::class)->middleware('can:view user accounts')->name('users.all');
   Route::get('roles', \App\Livewire\Role\All::class)->middleware('can:manage roles')->name('roles.all');
 
