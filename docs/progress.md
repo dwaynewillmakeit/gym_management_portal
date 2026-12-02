@@ -6,7 +6,7 @@ _Last updated: 2026-12-02_
 
 - **MVP:** 08 — Training plans (next; **not started, awaiting authorization**)
 - **Last completed:** MVP 07 — Workout routine builder
-  ([spec](features/workout-routine-builder.md)), not yet committed
+  ([spec](features/workout-routine-builder.md)), commit `8b3b2b3`
 
 ## Completed
 
@@ -74,7 +74,7 @@ _Last updated: 2026-12-02_
      exercise page.
   3. Lists page: add, rename, deactivate entries, usage counts.
   4. Routes, "Exercises" menu item, tests, docs.
-- **MVP 07 — Workout routine builder** (2026-12-02, not yet committed). Product owner rules:
+- **MVP 07 — Workout routine builder** (2026-12-02, commit `8b3b2b3`). Product owner rules:
   private per trainer (C42), per-set targets (C43), simple ordered list (C44), built from
   existing patterns without an external design (C45). Defaults R33–R35. Details in the
   [spec](features/workout-routine-builder.md):
@@ -157,6 +157,6 @@ MVP 02–06 verification is recorded in their specs
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
