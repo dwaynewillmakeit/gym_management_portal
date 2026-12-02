@@ -90,10 +90,28 @@ Also:
   `HasAuditColumns`, soft deletes where records may be removed.
 - Seeders must stay safe on production: `firstOrCreate`, no fake data outside `local`.
 
+## UI/UX and template preservation
+
+The Sneat Bootstrap 5 admin template is the application's primary UI foundation and stays that way.
+
+- Preserve the existing shell, navigation, layouts, typography, colour scheme and component
+  conventions (`layouts/app` → `contentNavbarLayout` → `commonMaster`, vertical menu, navbar, footer).
+- Before building a new screen, inspect the existing Blade views and Livewire components and reuse
+  their patterns and Sneat components (cards, tables, `modal fade`, `btn`, form controls, badges,
+  Boxicons `bx bx-*`, ApexCharts).
+- Do not introduce another UI framework (Tailwind, another component kit, Vite) or replace the template.
+- Do not redesign existing screens unless an approved feature requires it.
+- Build standard CRUD screens directly with the established patterns; no design mock-ups needed.
+- External design tools (e.g. Stitch) only for complex workflows where visual planning adds real
+  value (e.g. routine builder, group workout logging, scheduling). Their exports are references for
+  layout, information hierarchy and interaction, **not production code**: adapt the approved design
+  to Sneat Bootstrap 5 markup.
+- Keep new features visually consistent with existing ones.
+- Any significant change to the visual identity or template requires explicit approval from the
+  product owner.
+
 ## UI conventions
 
-- Use Sneat Bootstrap 5 markup already in the views (cards, tables, `modal fade`, `btn`, Boxicons
-  `bx bx-*`). Do not introduce Tailwind, Vite or another UI kit.
 - Flash messages: `session()->flash('success', ...)` then redirect, rendered by the layout.
 - Pagination: `WithPagination` with `$paginationTheme = 'bootstrap'` and a named page parameter.
 - `wire:model` is deferred by default in Livewire 3; use `.live` only when needed.

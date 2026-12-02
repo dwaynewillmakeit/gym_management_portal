@@ -27,6 +27,11 @@ What staff can do when this is done, in one or two sentences.
 ## Acceptance criteria
 - [ ] Observable, testable criterion
 - [ ] Permission: user without `<permission>` gets 403 for page and action
+- [ ] UI uses existing Sneat Bootstrap 5 layouts and component patterns (see AGENTS.md)
+
+## UI design
+Standard CRUD: "Existing patterns". Complex workflow: link any approved design reference
+(e.g. Stitch export) and note how it maps onto Sneat components.
 
 ## Implementation increments
 1. Increment: migration / model / policy / permissions / component / route / menu / tests

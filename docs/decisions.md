@@ -27,6 +27,7 @@ Three kinds of entries, kept separate:
 | C14 | Exclusions: attendance tracking, check-ins, client accounts/portals/apps, public APIs, public website, multi-branch, long-running infrastructure | Scope | Product owner |
 | C15 | MVP order 00–17 as in [roadmap.md](roadmap.md) | Dependency order | Product owner |
 | C16 | Data migrations must preserve existing production data | Live data exists | Product owner |
+| C17 | Sneat Bootstrap 5 remains the primary UI foundation: preserve shell, navigation, layouts, typography, colours and component conventions; no other UI framework; no redesign of existing screens without an approved feature; standard CRUD built directly with existing patterns; design tools (e.g. Stitch) only for complex workflows, exports used as reference and adapted to Sneat; significant visual identity or template changes need explicit approval | Visual consistency, minimal churn | Product owner (2026-12-02) |
 
 ## Recommendations and assumptions
 

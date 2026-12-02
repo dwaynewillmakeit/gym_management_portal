@@ -94,7 +94,7 @@ Start **MVP 01 — Membership management**:
 
 ## Repository state
 
-- Branch: `feature/gym-app-improvements`, HEAD `dc02149` (Phase 2 docs). Not pushed or merged by MVP 00.
-- MVP 00 changes (uncommitted): new `AGENTS.md`, `docs/roadmap.md`, `docs/progress.md`,
-  `docs/decisions.md`, `docs/features/README.md`; `docs/README.md` index updated.
+- Branch: `feature/gym-app-improvements`. MVP 00 docs committed as `c8d652f`. Not pushed.
+- Uncommitted: UI/UX and template preservation rules added to `AGENTS.md`, `decisions.md` (C17)
+  and the feature template.
 - No application code, config, migrations or tests changed.
