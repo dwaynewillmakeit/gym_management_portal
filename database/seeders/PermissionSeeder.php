@@ -2,34 +2,43 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
+/**
+ * Safe to run any number of times (including on production during deploys):
+ * it only creates permissions and roles that are missing.
+ */
 class PermissionSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
+    public const PERMISSIONS = [
+        'view clients',
+        'add clients',
+        'edit clients',
+
+        'view user accounts',
+        'add user accounts',
+        'edit user accounts',
+
+        'view payment records',
+        'add payment records',
+        'edit payment records',
+    ];
+
     public function run()
     {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-      Permission::create(['name'=>'view clients']);
-      Permission::create(['name'=>'add clients']);
-      Permission::create(['name'=>'edit clients']);
+        foreach (self::PERMISSIONS as $name) {
+            Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
+        }
 
-      Permission::create(['name'=>'view user accounts']);
-      Permission::create(['name'=>'add user accounts']);
-      Permission::create(['name'=>'edit user accounts']);
+        // The Admin role always has every permission.
+        Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web'])
+            ->givePermissionTo(Permission::all());
 
-      Permission::create(['name'=>'view payment records']);
-      Permission::create(['name'=>'add payment records']);
-      Permission::create(['name'=>'edit payment records']);
-
-      $role = Role::create(['name' => 'Admin']);
-      $role->givePermissionTo(Permission::all());
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

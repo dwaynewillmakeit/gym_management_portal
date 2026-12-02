@@ -1,4 +1,52 @@
+# Root .htaccess for Hostinger shared hosting.
+#
+# The whole Laravel project currently sits inside public_html, so this file
+# does two jobs:
+#   1. Block direct access to anything outside public/ (secrets, code, logs).
+#      These rules use mod_alias / mod_authz, so they still protect the site
+#      if mod_rewrite is ever disabled.
+#   2. Send every other request into public/, where Laravel takes over.
+#
+# Long-term fix (roadmap): move the project outside public_html so none of
+# these files are under the web root at all.
+
+# --- 1. Deny sensitive files anywhere in the tree -------------------------
+# Dotfiles (.env, .git, .htaccess ...), except .well-known for SSL checks.
+<FilesMatch "^\.(?!well-known)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Project files that must never be downloadable.
+<FilesMatch "^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|webpack\.mix\.js|vite\.config\.js|tailwind\.config\.js|postcss\.config\.js|docker-compose\.yml|deploy\.sh|default\.php)$|\.(log|sql|sqlite|bak|md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# --- 2. Deny application folders by URL -----------------------------------
+# /storage is not listed because public file links (storage:link) live
+# there; the private parts of storage are blocked explicitly instead.
+<IfModule mod_alias.c>
+    RedirectMatch 403 ^/(app|bootstrap|config|database|docker|lang|node_modules|resources|routes|tests|vendor|\.git)(/|$)
+    RedirectMatch 403 ^/storage/(app|framework|logs)(/|$)
+</IfModule>
+
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+# --- 3. Hand everything else to Laravel -----------------------------------
 <IfModule mod_rewrite.c>
-RewriteEngine On
-RewriteRule ^(.*)$ public/$1 [L]
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
