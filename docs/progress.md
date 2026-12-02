@@ -6,7 +6,7 @@ _Last updated: 2026-12-02_
 
 - **MVP:** 04 — Trainer management (next; **not started, awaiting authorization**)
 - **Last completed:** MVP 03 — Financial management ([spec](features/financial-management.md)),
-  not yet committed
+  commit `8afe498`
 
 ## Completed
 
@@ -29,7 +29,7 @@ _Last updated: 2026-12-02_
      unconvertible values preserved and flagged).
   4. Client notes log with author/manager rules (C28, R19).
   5. Verification and docs.
-- **MVP 03 — Financial management** (2026-12-02, uncommitted). Built on documented defaults
+- **MVP 03 — Financial management** (2026-12-02, commit `8afe498`). Built on documented defaults
   because O1/O8/O3 were unresolved: single-entry (R21), no inventory (R22), pay as an expense
   (R23), permissions (R24), entry/category rules (R25). Details in the
   [spec](features/financial-management.md):
@@ -89,14 +89,13 @@ MVP 02 verification (200 tests, backfill on scratch DB, manual UI) is recorded i
 
 ## Next action
 
-1. Get authorization to commit MVP 03 (all files listed in the spec's Files section).
-2. When the user authorizes MVP 04: create `docs/features/trainer-management.md` from the
+1. When the user authorizes MVP 04: create `docs/features/trainer-management.md` from the
    template (trainer = `User` with a Trainer role + trainer profile, R6; client assignment) and ask
    the product owner to settle O2, O3, O4 and O5 before designing tables.
 
 ## Repository state
 
-- Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`;
-  MVP 03 in the working tree, uncommitted. Not pushed.
+- Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
+  MVP 03 as `8afe498`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
