@@ -19,9 +19,10 @@ Route::middleware('auth')->group(function () {
 
   Route::prefix('clients')->group(function () {
     Route::get('/create', Create::class)->middleware('can:add clients')->name("clients.create");
-    Route::get('/{client}', Show::class)->middleware('can:view clients')->name('clients.show');
+    // Trainers with only "view assigned clients" may open their own clients (ClientPolicy, C32).
+    Route::get('/{client}', Show::class)->middleware('can:view,client')->name('clients.show');
     Route::get('/{client}/edit', Create::class)->middleware('can:edit clients')->name("clients.edit");
-    Route::get('/', All::class)->middleware('can:view clients')->name('clients.all');
+    Route::get('/', All::class)->middleware('can:viewAny,App\Models\Client')->name('clients.all');
   });
 
   Route::prefix('memberships')->group(function () {
@@ -40,6 +41,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/income', \App\Livewire\Finance\Income::class)->middleware('can:view income')->name('finance.income');
     Route::get('/expenses', \App\Livewire\Finance\Expenses::class)->middleware('can:view expenses')->name('finance.expenses');
     Route::get('/categories', \App\Livewire\Finance\Categories::class)->middleware('can:manage finance categories')->name('finance.categories');
+  });
+
+  Route::prefix('trainers')->group(function () {
+    Route::get('/{trainer}', \App\Livewire\Trainer\Show::class)->whereNumber('trainer')->middleware('can:view trainers')->name('trainers.show');
+    Route::get('/', \App\Livewire\Trainer\All::class)->middleware('can:view trainers')->name('trainers.all');
   });
 
   Route::get('users',\App\Livewire\User\All::class)->middleware('can:view user accounts')->name('users.all');

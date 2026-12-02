@@ -69,6 +69,31 @@ class Client extends Model
         return $this->hasMany(ClientNote::class);
     }
 
+    public function trainerAssignments(): HasMany
+    {
+        return $this->hasMany(ClientTrainerAssignment::class);
+    }
+
+    /** Clients currently assigned to the user's trainer profile (decisions C32). */
+    public function scopeAssignedTo(Builder $q, User $user): Builder
+    {
+        return $q->whereHas('trainerAssignments', fn ($a) => $a->current()
+            ->whereHas('trainer', fn ($t) => $t->where('user_id', $user->id)));
+    }
+
+    /** Clients with a current assignment to the given trainer profile. */
+    public function scopeWithCurrentTrainer(Builder $q, int $trainerProfileId): Builder
+    {
+        return $q->whereHas('trainerAssignments', fn ($a) => $a->current()->where('trainer_profile_id', $trainerProfileId));
+    }
+
+    public function isAssignedTo(User $user): bool
+    {
+        return $this->trainerAssignments()->current()
+            ->whereHas('trainer', fn ($t) => $t->where('user_id', $user->id))
+            ->exists();
+    }
+
     /**
      * Filter clients by overall membership status. Mirrors the precedence in
      * MembershipStatusResolver::forClient() (tested together).

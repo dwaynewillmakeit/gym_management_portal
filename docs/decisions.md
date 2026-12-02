@@ -39,6 +39,10 @@ Three kinds of entries, kept separate:
 | C26 | Measurement units are fixed for everyone: weight, muscle and bone in lb; waist, thigh, leg, arm, bust in inches; body fat and water in %. Resolves O9 | Matches how the gym records today; no per-entry unit mistakes | Product owner (2026-12-02, MVP 02) |
 | C27 | Clients have a staff-set status Active / Inactive, separate from the derived membership status. Inactive clients are hidden by default but never deleted | Former clients shouldn't clutter lists; history must be kept | Product owner (2026-12-02, MVP 02) |
 | C28 | Client notes are a dated log (one entry per note, with author), not a single overwritten field | Keeps who wrote what and when | Product owner (2026-12-02, MVP 02) |
+| C30 | Personal training billing is not built in MVP 04; PT fees keep being recorded as other income under "Personal training". Resolves O2 for now | Billing model not needed for trainer onboarding and assignment | Product owner (2026-12-02, MVP 04) |
+| C31 | Trainer compensation is only recorded as an expense ("Trainer pay", R23); no salary, per-session or commission tracking. Resolves O3 | Keep it simple | Product owner (2026-12-02, MVP 04) |
+| C32 | Trainers see only the clients assigned to them. Staff with `view clients` still see everyone. Resolves O4 | Client privacy | Product owner (2026-12-02, MVP 04) |
+| C33 | A client can have several trainers at the same time. Resolves O5 | Product owner choice | Product owner (2026-12-02, MVP 04) |
 | C29 | One `body_assessments` history holds the 11 current measurements (weight, BMI, body fat %, muscle, bone, water %, waist, thigh, leg, arm, bust), all optional; the client's initial measurements and progress reports are migrated into it | Single numeric history (review D2, D3) | Product owner (2026-12-02, MVP 02) |
 
 ## Recommendations and assumptions
@@ -50,7 +54,7 @@ Three kinds of entries, kept separate:
 | R3 | Membership status is derived from dates (active / expiring / expired) rather than maintained by a cron job | No dependence on cron for correctness | Implemented (MVP 01): `warn_from_date` column + scopes |
 | R4 | PDF receipts via `barryvdh/laravel-dompdf` (pure PHP) | Works on shared hosting | Recommendation: confirm when adding the dependency |
 | R5 | Email sent synchronously, or via the `database` queue drained by a scheduled `queue:work --stop-when-empty` | No persistent workers | Recommendation for MVP 01/14 |
-| R6 | Trainers are `User` records with a Trainer role plus a trainer profile, not a separate auth guard | Reuses existing auth and permissions | Recommendation for MVP 04 |
+| R6 | Trainers are `User` records with a Trainer role plus a trainer profile, not a separate auth guard | Reuses existing auth and permissions | Implemented (MVP 04) |
 | R7 | Simple single-entry income/expense ledger unless double-entry is confirmed | Smallest thing that meets "income and expense management" | Implemented as R21 (MVP 03) |
 | R8 | Audit history via a lightweight package (e.g. `spatie/laravel-activitylog`) or an own `audit_logs` table | Existing audit columns only show last change | Recommendation for MVP 16 |
 | R9 | Keep the old measurement columns/tables for one release after migrating to the unified assessment table | Safe rollback | Recommendation for MVP 02 |
@@ -70,15 +74,14 @@ Three kinds of entries, kept separate:
 | R23 | Staff and trainer pay are recorded as expenses ("Staff wages", "Trainer pay"); no payroll, per-session or commission calculation. Addresses the MVP 03 part of O3 | Pay arrangements are unknown (O3 stays open for MVP 04) | Assumption (MVP 03) |
 | R24 | Finance permissions: `view finance summary`; `view/add/edit/delete income`; `view/add/edit/delete expenses`; `manage finance categories`. Admin only by default (as R14) | Income and expenses may be handled by different staff; the summary shows gym-wide figures | Assumption (MVP 03) |
 | R25 | Finance entries: amount > 0 (JMD, 2 decimals), date not in the future and not before 2000-01-01, category of the same type and active (an edited entry may keep a category deactivated later). Entries can be edited and soft-deleted with permission; audit columns record who. Categories: seeded starter list (in the migration), names unique per type, type locked once used, deactivated never deleted | Simple corrections without losing who changed what | Assumption (MVP 03); rules in `FinanceTransactionForm`, `FinanceCategoryForm` |
+| R26 | Onboarding picks an existing active staff account (created on the Users page) and adds a trainer profile (phone, specialties, bio, start date); the user gets the `Trainer` role. The seeder creates the `Trainer` role with `view assigned clients` only when the role is first created, so later Roles-page changes are kept | Reuses the existing account and password flow; no duplicate user form | Assumption (MVP 04) |
+| R27 | Trainer permissions: `view trainers`, `manage trainers` (onboard, edit, deactivate), `assign trainers` (assign and end), `view assigned clients` (C32). Admin only by default, apart from the Trainer role's starting permission | Separate who manages trainers from who assigns clients | Assumption (MVP 04) |
+| R28 | Assignments need an Active client, an active trainer profile and an active login; one current assignment per client and trainer; start date not in the future and not before 2000-01-01; ending records date (start ≤ end ≤ today), optional reason and who. Never deleted. Deactivating a trainer ends their current assignments today ("Trainer deactivated"); reactivating does not restore them. Marking a client inactive does not end assignments | Keeps history; avoids inactive trainers still seeing clients | Assumption (MVP 04); rules in `AssignTrainer`, `DeactivateTrainer`, `Client\Trainers` |
 
 ## Open decisions
 
 | # | Question | Needed by |
 |---|---|---|
-| O2 | Personal training billing: included in membership, separate packages, per session? | MVP 04 |
-| O3 | Trainer compensation arrangements (salary, per session, commission) and whether the app tracks them beyond recording pay as an expense (R23) | MVP 04 |
-| O4 | Can trainers see clients not assigned to them? | MVP 04 |
-| O5 | Can a client have more than one trainer at a time? | MVP 04 |
 | O6 | Group training: one shared prescription, or individualised per member? | MVP 05 / 08 |
 | O7 | Trainer availability and scheduling rules (working hours, conflicts, capacity) | MVP 09 |
 | O10 | Client progress report delivery: on-screen only, PDF, email? | MVP 12 / 14 |
@@ -89,4 +92,5 @@ Resolved in MVP 01: O12 → C23, O13 → C20, O15 → C24 (no overlaps; early re
 current period), O16 → R11 (assumption). O2 did not affect MVP 01: plans are generic, no personal
 training billing. Resolved in MVP 02: O9 → C26. Addressed in MVP 03 by documented defaults,
 awaiting product owner confirmation: O1 → R21 (single-entry), O8 → R22 (no inventory); O3 partly
-(R23, pay as an expense).
+(R23, pay as an expense). Resolved in MVP 04: O2 → C30 (billing deferred), O3 → C31, O4 → C32,
+O5 → C33.

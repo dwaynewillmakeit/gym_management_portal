@@ -4,9 +4,9 @@ _Last updated: 2026-12-02_
 
 ## Current focus
 
-- **MVP:** 04 — Trainer management (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 03 — Financial management ([spec](features/financial-management.md)),
-  commit `8afe498`
+- **MVP:** 05 — Training groups (next; **not started, awaiting authorization**)
+- **Last completed:** MVP 04 — Trainer management ([spec](features/trainer-management.md)),
+  not yet committed
 
 ## Completed
 
@@ -40,19 +40,31 @@ _Last updated: 2026-12-02_
   3. Financial summary: income (membership payments + other income), expenses, net, breakdowns
      with share, last 6 months; period presets and custom range.
   4. Routes, permission-aware "Finance" menu, tests, docs.
+- **MVP 04 — Trainer management** (2026-12-02, uncommitted). Product owner settled O2–O5: PT
+  billing deferred (C30), trainer pay as an expense only (C31), trainers see only assigned clients
+  (C32), several trainers per client (C33). Smaller defaults R26–R28. Details in the
+  [spec](features/trainer-management.md):
+  1. `trainer_profiles` (one per staff user) and `client_trainer_assignments` (current while not
+     ended; never deleted); `Trainer` role seeded with `view assigned clients`.
+  2. Trainers page: onboarding from an existing staff account, edit, deactivate (ends current
+     assignments), reactivate; trainer detail page with current and past clients.
+  3. Client profile "Trainers" card: assign (several trainers), end with date and reason, history.
+  4. Client list and profile limited to assigned clients for `view assigned clients`; trainer
+     column and filter.
+  5. Routes, permission-aware "Trainers" menu item, tests, docs.
 
-## Verification (MVP 03)
+## Verification (MVP 04)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php artisan test` | **233 passed, 0 failed** (1046 assertions) | In-memory SQLite. 200 at MVP 02 |
-| Manual UI check (built-in browser, scratch DB, desktop + 375 px) | Expense add with validation, edit pre-fill, income add, summary reconciles with dashboard membership payments, invalid range, empty period, categories, mobile | Delete dialog not clicked through in browser (tested automatically). Tablet / non-Chromium not checked |
-| MySQL | Not verified | Migrations and `SUM()` on staging in MVP 17 |
+| `php artisan test` | **262 passed, 0 failed** | In-memory SQLite. 233 at MVP 03 |
+| Manual UI check (built-in browser, scratch DB) | Admin: onboarding (validation, save), assign, inline end, history, client list trainer column/filter, inactive client blocked. Trainer login: only assigned client listed, own profile opens, other/ended client, edit and `/trainers` 403. Mobile 375 px | Deactivate dialog not clicked in browser (tested automatically). Tablet / non-Chromium not checked |
+| MySQL | Not verified | Staging in MVP 17 |
 | `npm run prod` | Not re-run | No files under `resources/assets` changed |
 | Template preserved | Existing Sneat components only | Code review + browser check |
 
-MVP 02 verification (200 tests, backfill on scratch DB, manual UI) is recorded in its
-[spec](features/client-management-assessments.md).
+MVP 02 and MVP 03 verification is recorded in their specs
+([02](features/client-management-assessments.md), [03](features/financial-management.md)).
 
 ## Outstanding
 
@@ -73,29 +85,35 @@ MVP 02 verification (200 tests, backfill on scratch DB, manual UI) is recorded i
 10. MVP 17 rehearsal on a production copy: review both backfill dry-run reports (payments C25,
     measurements R20) with staff; verify purchase concurrency and the `clients` column change on
     MySQL.
-11. After release: assign membership, client-notes and finance permissions to non-Admin roles
-    (R14, R19, R24).
+11. After release: assign membership, client-notes, finance and trainer permissions to non-Admin
+    roles (R14, R19, R24, R27); decide which client-section permissions the Trainer role gets.
 12. A release after go-live: drop the legacy measurement columns on `clients` and the
     `progress_reports` table (R9), after confirming the backfill.
 13. Deferred client clean-up: body type value `ecotomorph` typo, `target_areas` CSV, first/last name.
 14. Product owner to confirm MVP 03 assumptions R21 (single-entry), R22 (no inventory), R23 (pay as
     expense), R24, R25 and the starter category list; O11 (refunds) still open, needed before MVP 13.
+15. Trainer scoping (C32) covers the client list and profile only. Pages listing clients
+    elsewhere (All Memberships, Membership Overview, dashboard widgets) aren't limited to assigned
+    clients, so don't grant `view memberships` to the Trainer role without reviewing this (MVP 15).
+16. Product owner to confirm MVP 04 assumptions R26 (onboard from existing staff account), R27
+    (permissions), R28 (assignment rules, deactivation ends assignments).
 
 ## Blockers
 
-- MVP 04 depends on open decisions O2 (personal training billing), O3 (trainer compensation
-  tracking), O4 (trainers seeing unassigned clients) and O5 (more than one trainer per client).
+- MVP 05 depends on open decision O6 (group training: shared or individual prescription) only
+  where it affects plans (MVP 08); group membership and trainer assignment can start without it.
   See [decisions.md](decisions.md).
 
 ## Next action
 
-1. When the user authorizes MVP 04: create `docs/features/trainer-management.md` from the
-   template (trainer = `User` with a Trainer role + trainer profile, R6; client assignment) and ask
-   the product owner to settle O2, O3, O4 and O5 before designing tables.
+1. Get authorization to commit MVP 04 (files listed in the spec's Files section).
+2. When the user authorizes MVP 05: create `docs/features/training-groups.md` from the template
+   (groups of clients with an assigned trainer, reusing `TrainerProfile`; decide whether trainers
+   with `view assigned clients` also see group members, extending `Client::scopeAssignedTo`).
 
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`. Not pushed.
+  MVP 03 as `8afe498`; MVP 04 in the working tree, uncommitted. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).

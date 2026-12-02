@@ -3,7 +3,7 @@
     <div class="card-body">
       <div>
 
-        @can('view clients')
+        @can('viewAny', App\Models\Client::class)
           <div class="input-group mb-3">
             <input type="text" class="form-control" placeholder="Search Client" aria-label="Search Client"
                    aria-describedby="search-button" wire:model.live.debounce.500ms="clientName">
@@ -27,7 +27,20 @@
                 </select>
               </div>
             @endif
+            @if($canSeeTrainers && ! $onlyAssigned)
+              <div class="col-md-4">
+                <select class="form-select" wire:model.live="trainerFilter" aria-label="Filter by trainer">
+                  <option value="">All trainers</option>
+                  @foreach($trainers as $t)
+                    <option value="{{ $t->id }}">{{ $t->user->name }}{{ $t->is_active ? '' : ' (inactive)' }}</option>
+                  @endforeach
+                </select>
+              </div>
+            @endif
           </div>
+          @if($onlyAssigned)
+            <p class="text-muted small mb-3">Showing the clients currently assigned to you.</p>
+          @endif
       </div>
       <div class="table-responsive text-nowrap">
 
@@ -43,6 +56,9 @@
               <th>Membership</th>
               <th>Plan</th>
               <th>Expiry</th>
+            @endif
+            @if($canSeeTrainers)
+              <th>Trainer</th>
             @endif
             <th> Action Buttons</th>
           </tr>
@@ -75,6 +91,9 @@
                 <td>{{ $info['current']?->plan_name ?? '—' }}</td>
                 <td>{{ $info['current']?->end_date->format('M d, Y') ?? '—' }}</td>
               @endif
+              @if($canSeeTrainers)
+                <td>{{ $client->trainerAssignments->map(fn ($a) => $a->trainer->user->name)->sort()->join(', ') ?: '—' }}</td>
+              @endif
               <td>
                 <a href="{{route('clients.show',['client'=>$client->id])}}" class="btn btn-icon btn-primary ">
                   <span class="tf-icons bx bx-clipboard"></span>
@@ -103,7 +122,9 @@
             </tr>
           @empty
             <tr>
-              <td colspan="{{ $canSeeMemberships ? 9 : 6 }}" class="text-center text-muted py-4">No clients match your filters.</td>
+              <td colspan="{{ ($canSeeMemberships ? 9 : 6) + ($canSeeTrainers ? 1 : 0) }}" class="text-center text-muted py-4">
+                {{ $onlyAssigned && $clientName === '' && $clientStatus === 'active' && $membershipStatus === '' ? 'No clients are assigned to you yet.' : 'No clients match your filters.' }}
+              </td>
             </tr>
           @endforelse
           </tbody>

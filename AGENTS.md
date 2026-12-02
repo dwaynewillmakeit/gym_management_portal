@@ -34,17 +34,19 @@ the supported dev environment.
   `->extends('layouts.app')`. The dashboard is a Blade view (`welcome.blade.php`) embedding
   `@livewire('dashboard')`.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
-  Existing areas: `Auth`, `Client`, `Finance`, `Membership`, `Payment`, `Role`, `User`, plus
-  `Dashboard`.
+  Existing areas: `Auth`, `Client`, `Finance`, `Membership`, `Payment`, `Role`, `Trainer`, `User`,
+  plus `Dashboard`.
 - **Form objects** in `app/Livewire/Forms/` hold fields, `rules()` and a `FIELDS` constant used for
   `forceFill($form->only(Form::FIELDS))`. Models do not use `$fillable` broadly.
-- **Child records** (payments, assessments, notes) are edited inside nested components on the client
+- **Child records** (payments, assessments, notes, trainer assignments) are edited inside nested components on the client
   profile and always loaded through the parent relation
   (`$this->client->bodyAssessments()->findOrFail($id)`).
 - **Models** (`app/Models`): `User`, `Client` (staff-set `status` Active/Inactive, never deleted),
   `MembershipPlan`, `Membership`, `PaymentRecord`, `BodyAssessment`, `ClientNote`,
   `FinanceCategory` (income/expense, deactivated never deleted), `FinanceTransaction` (other income
-  and expenses, single-entry, soft-deleted; membership payments stay in `payment_records`), plus the legacy
+  and expenses, single-entry, soft-deleted; membership payments stay in `payment_records`),
+  `TrainerProfile` (one per staff `User` with the `Trainer` role; deactivated, never deleted),
+  `ClientTrainerAssignment` (current while `ended_on` is null; ended, never deleted), plus the legacy
   read-only `ProgressReport` (backfill source; the old client measurement columns are likewise no
   longer written). The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
   `deleted_by`. Payments, assessments and notes soft-delete. Memberships are never deleted
@@ -82,6 +84,9 @@ Also:
 - `Gate::before` grants the `Admin` role everything. Integrity rules that must hold even for admins
   (record belongs to the parent, the Admin role cannot be renamed, users cannot disable
   themselves) live in components and must be tested.
+- Client visibility: `view clients` sees every client; `view assigned clients` alone limits the
+  client list and profiles to the user's current trainer assignments (`ClientPolicy::view` /
+  `viewAll`, `Client::scopeAssignedTo`). New client-related pages must respect this.
 - Mark IDs that the browser must not change with `#[Locked]`.
 - Sensitive figures go into view data, not public component properties (public properties are
   serialized to the browser).

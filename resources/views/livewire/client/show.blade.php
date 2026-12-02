@@ -1,5 +1,5 @@
 <div>
-  @can('view clients')
+  @can('view', $client)
     <div class="row">
       <div class="col-md-4">
         <div class="card mb-4">
@@ -150,6 +150,7 @@
     </div>
 
     @livewire('client.memberships',['client'=>$client])
+    @livewire('client.trainers',['client'=>$client])
     @livewire('client.assessments',['client'=>$client])
     @livewire('client.notes',['client'=>$client])
     @livewire('client.payment',['client'=>$client])

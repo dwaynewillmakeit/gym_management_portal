@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\TrainerProfile;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -62,6 +63,18 @@ class PermissionSeeder extends Seeder
         'edit expenses',
         'delete expenses',
         'manage finance categories',
+
+        // MVP 04: trainers (R27). "view assigned clients" limits the client
+        // list and profiles to the user's own assigned clients (C32).
+        'view trainers',
+        'manage trainers',
+        'assign trainers',
+        'view assigned clients',
+    ];
+
+    /** Permissions the Trainer role starts with (R26). Only applied when the role is first created. */
+    public const TRAINER_ROLE_PERMISSIONS = [
+        'view assigned clients',
     ];
 
     public function run()
@@ -75,6 +88,13 @@ class PermissionSeeder extends Seeder
         // The Admin role always has every permission.
         Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web'])
             ->givePermissionTo(Permission::all());
+
+        // Created once with a starting set; afterwards it is managed on the
+        // Roles page, so re-running the seeder never re-adds removed permissions.
+        $trainer = Role::firstOrCreate(['name' => TrainerProfile::ROLE, 'guard_name' => 'web']);
+        if ($trainer->wasRecentlyCreated) {
+            $trainer->givePermissionTo(self::TRAINER_ROLE_PERMISSIONS);
+        }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }

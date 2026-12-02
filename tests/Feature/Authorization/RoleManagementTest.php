@@ -25,11 +25,11 @@ class RoleManagementTest extends TestCase
 
         Livewire::actingAs($manager)->test(All::class)
             ->call('openAddEditRoleModal')
-            ->set('name', 'Trainer')
+            ->set('name', 'Front desk')
             ->call('saveRole')
             ->assertHasNoErrors();
 
-        $trainer = Role::findByName('Trainer');
+        $trainer = Role::findByName('Front desk');
 
         Livewire::actingAs($manager)->test(All::class)
             ->call('openAssignPermissionModal', $trainer->id)

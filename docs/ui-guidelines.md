@@ -200,6 +200,8 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | One list screen shared by two record types (abstract base + thin subclasses), date-range filters, filtered total | `Livewire/Finance/Transactions.php` (`Income`, `Expenses`), `views/livewire/finance/transactions.blade.php` |
 | Period summary: stat cards, breakdown tables with share %, monthly table | `Livewire/Finance/Summary.php`, `views/livewire/finance/summary.blade.php` |
 | Lookup list grouped by type + activate/deactivate | `Livewire/Finance/Categories.php`, `views/livewire/finance/categories.blade.php` |
+| Profile card with inline assign form, inline "end" form (date + reason) and collapsible history (`<details>`) | `Livewire/Client/Trainers.php`, `views/livewire/client/trainers.blade.php` |
+| List + onboarding modal that picks an existing record + deactivate with side effects (`wire:confirm`) | `Livewire/Trainer/All.php`, `views/livewire/trainer/all.blade.php` |
 
 ## Observations
 

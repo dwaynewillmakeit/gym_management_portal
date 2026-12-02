@@ -27,6 +27,7 @@ class PageAccessTest extends TestCase
             'other income' => ['/finance/income', 'view income'],
             'expenses' => ['/finance/expenses', 'view expenses'],
             'finance categories' => ['/finance/categories', 'manage finance categories'],
+            'trainers' => ['/trainers', 'view trainers'],
         ];
     }
 

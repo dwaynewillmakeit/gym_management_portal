@@ -50,7 +50,7 @@ class SeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(count(PermissionSeeder::PERMISSIONS), Permission::count());
-        $this->assertSame(1, Role::count());
+        $this->assertSame(2, Role::count()); // Admin and Trainer
         $this->assertTrue(Hash::check('first-password-123', User::first()->password));
     }
 

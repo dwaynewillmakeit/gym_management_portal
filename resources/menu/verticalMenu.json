@@ -49,6 +49,13 @@
       ]
     },
     {
+      "url": "/trainers",
+      "name": "Trainers",
+      "icon": "menu-icon tf-icons bx bx-dumbbell",
+      "slug": "trainers.all",
+      "permission": "view trainers"
+    },
+    {
       "name": "Finance",
       "icon": "menu-icon tf-icons bx bx-wallet",
       "slug": "finance",

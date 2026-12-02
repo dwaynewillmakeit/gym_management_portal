@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasAuditColumns;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
@@ -47,6 +48,12 @@ class User extends Authenticatable
   public function isAdmin(): bool
   {
     return $this->hasRole('Admin');
+  }
+
+  /** Set when the user has been onboarded as a trainer (decisions R6). */
+  public function trainerProfile(): HasOne
+  {
+    return $this->hasOne(TrainerProfile::class);
   }
 
   public function hashPassword($plainPassword): string

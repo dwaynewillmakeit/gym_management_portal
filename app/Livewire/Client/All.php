@@ -6,6 +6,7 @@ use App\Enums\ClientMembershipStatus;
 use App\Enums\ClientStatus;
 use App\Models\Client;
 use App\Models\Membership;
+use App\Models\TrainerProfile;
 use App\Support\BusinessDate;
 use App\Support\Memberships\MembershipStatusResolver;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -26,6 +27,10 @@ class All extends Component
   /** "active" (default), "inactive" or "all" (decisions C27: inactive hidden by default). */
   #[Url(as: 'status', except: 'active')]
   public string $clientStatus = 'active';
+
+  /** A trainer profile id or '' (only applied for staff who can view trainers). */
+  #[Url(as: 'trainer', except: '')]
+  public string $trainerFilter = '';
 
   protected string $paginationTheme = 'bootstrap';
 
@@ -49,9 +54,19 @@ class All extends Component
     $this->resetPage();
   }
 
+  public function updatingTrainerFilter(): void
+  {
+    $this->resetPage();
+  }
+
   public function render()
   {
-    $canSeeMemberships = auth()->user()->can('viewAny', Membership::class);
+    $user = auth()->user();
+    $canSeeMemberships = $user->can('viewAny', Membership::class);
+    // Trainers without "view clients" only ever see their own current clients (decisions C32).
+    $onlyAssigned = ! $user->can('viewAll', Client::class);
+    $canSeeTrainers = $user->can('viewAny', TrainerProfile::class);
+    $trainerId = $canSeeTrainers && ctype_digit($this->trainerFilter) ? (int) $this->trainerFilter : null;
     $status = $canSeeMemberships ? ClientMembershipStatus::tryFrom($this->membershipStatus) : null;
     $today = BusinessDate::today();
 
@@ -61,6 +76,9 @@ class All extends Component
       // "all" (or anything unknown from the URL) shows everyone.
       ->when($clientStatus, fn ($q) => $q->where('status', $clientStatus->value))
       ->when($status, fn ($q) => $q->withMembershipStatus($status, $today))
+      ->when($onlyAssigned, fn ($q) => $q->assignedTo($user))
+      ->when($trainerId, fn ($q) => $q->withCurrentTrainer($trainerId))
+      ->when($canSeeTrainers, fn ($q) => $q->with(['trainerAssignments' => fn ($a) => $a->current()->with('trainer.user:id,name')]))
       // Only non-cancelled memberships are needed to resolve status (one query for the page).
       ->when($canSeeMemberships, fn ($q) => $q->with(['memberships' => fn ($m) => $m->notCancelled()]))
       ->orderBy('name')
@@ -81,6 +99,11 @@ class All extends Component
       'canSeeMemberships' => $canSeeMemberships,
       'membershipInfo' => $membershipInfo,
       'statuses' => ClientMembershipStatus::cases(),
+      'onlyAssigned' => $onlyAssigned,
+      'canSeeTrainers' => $canSeeTrainers,
+      'trainers' => $canSeeTrainers
+        ? TrainerProfile::with('user:id,name')->get()->sortBy(fn ($t) => [! $t->is_active, $t->user->name])
+        : collect(),
     ])->extends("layouts.app");
   }
 }

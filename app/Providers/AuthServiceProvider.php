@@ -9,6 +9,10 @@ use App\Models\FinanceCategory;
 use App\Models\FinanceTransaction;
 use App\Models\Membership;
 use App\Models\MembershipPlan;
+use App\Models\ClientTrainerAssignment;
+use App\Models\TrainerProfile;
+use App\Policies\ClientTrainerAssignmentPolicy;
+use App\Policies\TrainerProfilePolicy;
 use App\Models\PaymentRecord;
 use App\Models\ProgressReport;
 use App\Models\User;
@@ -46,6 +50,8 @@ class AuthServiceProvider extends ServiceProvider
         ClientNote::class => ClientNotePolicy::class,
         FinanceCategory::class => FinanceCategoryPolicy::class,
         FinanceTransaction::class => FinanceTransactionPolicy::class,
+        TrainerProfile::class => TrainerProfilePolicy::class,
+        ClientTrainerAssignment::class => ClientTrainerAssignmentPolicy::class,
     ];
 
     /**
