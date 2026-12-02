@@ -6,7 +6,7 @@ _Last updated: 2026-12-02_
 
 - **MVP:** 05 — Training groups (next; **not started, awaiting authorization**)
 - **Last completed:** MVP 04 — Trainer management ([spec](features/trainer-management.md)),
-  not yet committed
+  commit `ad662af`
 
 ## Completed
 
@@ -40,7 +40,7 @@ _Last updated: 2026-12-02_
   3. Financial summary: income (membership payments + other income), expenses, net, breakdowns
      with share, last 6 months; period presets and custom range.
   4. Routes, permission-aware "Finance" menu, tests, docs.
-- **MVP 04 — Trainer management** (2026-12-02, uncommitted). Product owner settled O2–O5: PT
+- **MVP 04 — Trainer management** (2026-12-02, commit `ad662af`). Product owner settled O2–O5: PT
   billing deferred (C30), trainer pay as an expense only (C31), trainers see only assigned clients
   (C32), several trainers per client (C33). Smaller defaults R26–R28. Details in the
   [spec](features/trainer-management.md):
@@ -106,14 +106,13 @@ MVP 02 and MVP 03 verification is recorded in their specs
 
 ## Next action
 
-1. Get authorization to commit MVP 04 (files listed in the spec's Files section).
-2. When the user authorizes MVP 05: create `docs/features/training-groups.md` from the template
+1. When the user authorizes MVP 05: create `docs/features/training-groups.md` from the template
    (groups of clients with an assigned trainer, reusing `TrainerProfile`; decide whether trainers
    with `view assigned clients` also see group members, extending `Client::scopeAssignedTo`).
 
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`; MVP 04 in the working tree, uncommitted. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
