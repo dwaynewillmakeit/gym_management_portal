@@ -4,6 +4,7 @@ namespace Tests\Feature\Authorization;
 
 use App\Models\Client;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -13,7 +14,7 @@ class PageAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function pages(): array
+    public static function pages(): array
     {
         return [
             'clients list' => ['/clients', 'view clients'],
@@ -25,7 +26,7 @@ class PageAccessTest extends TestCase
         ];
     }
 
-    /** @dataProvider pages */
+    #[DataProvider('pages')]
     public function test_page_is_forbidden_without_its_permission(string $url, string $permission): void
     {
         $user = $this->userWithPermissions(); // no permissions at all
@@ -36,7 +37,7 @@ class PageAccessTest extends TestCase
             ->assertForbidden();
     }
 
-    /** @dataProvider pages */
+    #[DataProvider('pages')]
     public function test_page_loads_with_its_permission(string $url, string $permission): void
     {
         $user = $this->userWithPermissions($permission);
