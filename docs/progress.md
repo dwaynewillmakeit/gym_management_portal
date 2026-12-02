@@ -5,8 +5,8 @@ _Last updated: 2026-12-02_
 ## Current focus
 
 - **MVP:** 09 — Training scheduling (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 08 — Training plans ([spec](features/training-plans.md)), not yet
-  committed
+- **Last completed:** MVP 08 — Training plans ([spec](features/training-plans.md)), commit
+  `93a06ff`
 
 ## Completed
 
@@ -84,7 +84,7 @@ _Last updated: 2026-12-02_
   2. Routine list ("My Routines", or all with an owner filter) and new-routine modal.
   3. Builder: details, add/edit exercise with set rows, move up/down, remove, deactivate.
   4. Routes, "Routines" menu item, tests, docs.
-- **MVP 08 — Training plans** (2026-12-02, not yet committed). Product owner rules: one shared
+- **MVP 08 — Training plans** (2026-12-02, commit `93a06ff`). Product owner rules: one shared
   group plan (C46, resolves O6), routines copied into plans (C47), dated plans with several
   workouts (C48), built from existing patterns (C49). Defaults R36–R38. Details in the
   [spec](features/training-plans.md):
@@ -173,6 +173,6 @@ MVP 02–07 verification is recorded in their specs
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
