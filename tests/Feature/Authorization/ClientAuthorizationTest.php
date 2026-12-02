@@ -2,40 +2,40 @@
 
 namespace Tests\Feature\Authorization;
 
-use App\Http\Livewire\Client\Create;
-use App\Http\Livewire\Client\Show;
+use App\Livewire\Client\Create;
+use App\Livewire\Client\Show;
 use App\Models\Client;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
-use Livewire\Testing\TestableLivewire;
+use Livewire\Features\SupportTesting\Testable;
 use Tests\TestCase;
 
 class ClientAuthorizationTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function fillClientForm(TestableLivewire $component, string $email = 'new.client@example.test'): TestableLivewire
+    private function fillClientForm(Testable $component, string $email = 'new.client@example.test'): Testable
     {
         return $component
-            ->set('client.name', 'New Client Name')
-            ->set('client.email', $email)
-            ->set('client.start_date', '2026-01-05')
-            ->set('client.telephone', '876-555-0100')
-            ->set('client.dob', '1990-04-01')
-            ->set('client.emergency_contact_number', '876-555-0101')
-            ->set('client.emergency_contact_name', 'Contact Person')
-            ->set('client.street', '1 Main Street')
-            ->set('client.town', 'May Pen')
-            ->set('client.parish', 'Clarendon')
-            ->set('client.is_on_diet_plan', '0')
-            ->set('client.body_type', 'endomorph')
-            ->set('client.bmi', '24')
-            ->set('client.bone', '3')
-            ->set('client.muscle', '40')
-            ->set('client.fat', '20')
-            ->set('client.water', '55')
-            ->set('client.workout_plan', 'Strength')
-            ->set('targetAreas', ['Arms', 'Core']);
+            ->set('form.name', 'New Client Name')
+            ->set('form.email', $email)
+            ->set('form.start_date', '2026-01-05')
+            ->set('form.telephone', '876-555-0100')
+            ->set('form.dob', '1990-04-01')
+            ->set('form.emergency_contact_number', '876-555-0101')
+            ->set('form.emergency_contact_name', 'Contact Person')
+            ->set('form.street', '1 Main Street')
+            ->set('form.town', 'May Pen')
+            ->set('form.parish', 'Clarendon')
+            ->set('form.is_on_diet_plan', '0')
+            ->set('form.body_type', 'endomorph')
+            ->set('form.bmi', '24')
+            ->set('form.bone', '3')
+            ->set('form.muscle', '40')
+            ->set('form.fat', '20')
+            ->set('form.water', '55')
+            ->set('form.workout_plan', 'Strength')
+            ->set('form.target_areas', ['Arms', 'Core']);
     }
 
     public function test_view_only_user_cannot_open_the_add_client_form(): void
@@ -74,7 +74,7 @@ class ClientAuthorizationTest extends TestCase
         $editor = $this->userWithPermissions('edit clients');
 
         Livewire::actingAs($editor)->test(Create::class, ['client' => $client])
-            ->set('client.name', 'Renamed Client')
+            ->set('form.name', 'Renamed Client')
             ->call('save')
             ->assertHasNoErrors();
 

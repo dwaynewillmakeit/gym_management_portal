@@ -6,7 +6,7 @@
         @can('view clients')
           <div class="input-group mb-3">
             <input type="text" class="form-control" placeholder="Search Client" aria-label="Search Client"
-                   aria-describedby="search-button" wire:model.debounce.500ms="clientName">
+                   aria-describedby="search-button" wire:model.live.debounce.500ms="clientName">
             <button class="btn btn-outline-primary" type="button" id="search-button">Search</button>
           </div>
       </div>

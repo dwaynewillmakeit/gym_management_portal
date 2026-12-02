@@ -10,7 +10,7 @@
 
           <div class=" col-md-5">
             <input type="text" class="form-control" placeholder="Search Users" aria-label="Search Users"
-                   aria-describedby="search-button" wire:model.debounce.500ms="searchName">
+                   aria-describedby="search-button" wire:model.live.debounce.500ms="searchName">
           </div>
         </div>
 
@@ -88,50 +88,50 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal"
                     aria-label="Close"></button>
           </div>
-          <form wire:submit.prevent="save">
+          <form wire:submit="save">
             <div class="modal-body">
               <div class="row  ">
                 <div class="col-md-12">
                   <div class="mb-3">
                     <label for="name" class="form-label">Name</label>
-                    <input type="text" class="form-control" wire:model.lazy="user.name"/>
-                    @error('user.name') <span class="text-danger">{{ $message }}</span> @enderror
+                    <input type="text" class="form-control" wire:model="form.name"/>
+                    @error('form.name') <span class="text-danger">{{ $message }}</span> @enderror
                   </div>
                 </div>
                 <div class="col-md-12">
                   <div class="mb-3">
                     <label for="email" class="form-label">Email</label>
-                    <input type="email" class="form-control" wire:model.lazy="user.email" id="email"/>
-                    @error('user.email') <span class="text-danger">{{ $message }}</span> @enderror
+                    <input type="email" class="form-control" wire:model="form.email" id="email"/>
+                    @error('form.email') <span class="text-danger">{{ $message }}</span> @enderror
                   </div>
                 </div>
                 @if($isEditMode)
                   <div class="form-check my-3 ms-3">
                     <input class="form-check-input" type="checkbox" value="1" id="change-password-checkbox"
-                           wire:model="isChangingPassword"/>
+                           wire:model.live="form.isChangingPassword"/>
                     <label class="form-check-label" for="change-password-checkbox">
                       Change Password
                     </label>
                   </div>
                 @endif
-                @if(!$isEditMode||$isChangingPassword)
+                @if(!$isEditMode || $form->isChangingPassword)
                   <div class="col-md-12">
                     <div class="mb-3">
                       <label for="password" class="form-label">Password</label>
                       <input class="form-control" type="password" id="password"
-                             wire:model.lazy="password">
-                      @error('password') <span class="text-danger">{{ $message }}</span> @enderror
+                             wire:model="form.password">
+                      @error('form.password') <span class="text-danger">{{ $message }}</span> @enderror
                     </div>
                   </div>
                 @endif
                 @if($isEditMode)
                   <div class="mb-3">
                     <label for="defaultSelect" class="form-label">Status</label>
-                    <select id="defaultSelect" class="form-select" wire:model="isAccountActive">
+                    <select id="defaultSelect" class="form-select" wire:model="form.isAccountActive">
                       <option value="active">Active</option>
                       <option value="disable">Disable</option>
                     </select>
-                    @error('isAccountActive') <span class="text-danger">{{ $message }}</span> @enderror
+                    @error('form.isAccountActive') <span class="text-danger">{{ $message }}</span> @enderror
                   </div>
 
                 @endif
@@ -163,14 +163,14 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal"
                     aria-label="Close"></button>
           </div>
-          <form wire:submit.prevent="assignRolesToUser">
+          <form wire:submit="assignRolesToUser">
             <div class="modal-body">
               <div class="row">
 
                 <div class="col-md-12">
                   <div class="mb-3">
                     <label for="name" class="form-label">User:</label>
-                    <input type="text" class="form-control" wire:model.lazy="user.name" readonly/>
+                    <input type="text" class="form-control" value="{{ $rolesUserName }}" readonly/>
                   </div>
                 </div>
               </div>
@@ -183,7 +183,7 @@
                   <input class="form-check-input" type="checkbox"
                          value="{{$role->name}}"
                          id="role-{{ $role->id }}"
-                         wire:model.defer="assignedRoles"
+                         wire:model="assignedRoles"
                   >
 
                   <label class="form-check-label" for="role-{{ $role->id }}">

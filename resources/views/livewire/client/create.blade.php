@@ -6,24 +6,23 @@
           <div class="col-sm-12">
             <div class="card-body">
 
-              <form id="" class="mb-3" wire:submit.prevent="save">
+              <form id="" class="mb-3" wire:submit="save">
                 @csrf
                 <div class="row">
                   <div class="col">
                     <div class="mb-3">
                       <label for="name" class="form-label">Name</label>
-                      <input type="text" class="form-control" id="name" name="name" wire:model="client.name"
+                      <input type="text" class="form-control" id="name" name="name" wire:model.blur="form.name"
                              placeholder="Name">
-                      @error('client.name') <span class="error">{{ $message }}</span> @enderror
+                      @error('form.name') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                   <div class="col">
                     <div class="mb-3">
                       <label for="start-date" class="form-label">Start Date</label>
                       <input type="date" class="form-control" id="start-date" name="start_date"
-                             wire:model="client.start_date"
-                             value="{{$startDate}}">
-                      @error('client.start_date') <span class="error">{{ $message }}</span> @enderror
+                             wire:model.blur="form.start_date">
+                      @error('form.start_date') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                 </div>
@@ -33,15 +32,15 @@
                     <div class="mb-3">
                       <label for="telephone" class="form-label">Telephone</label>
                       <input type="text" class="form-control" id="telephone" name="telephone"
-                             wire:model="client.telephone" placeholder="Telephone">
-                      @error('client.telephone') <span class="error">{{ $message }}</span> @enderror
+                             wire:model.blur="form.telephone" placeholder="Telephone">
+                      @error('form.telephone') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                   <div class="col">
                     <div class="mb-3">
                       <label for="dob" class="form-label">Date of Birth</label>
-                      <input type="date" class="form-control" id="dob" wire:model="client.dob">
-                      @error('client.dob') <span class="error">{{ $message }}</span> @enderror
+                      <input type="date" class="form-control" id="dob" wire:model.blur="form.dob">
+                      @error('form.dob') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                 </div>
@@ -50,8 +49,8 @@
                     <div class="mb-3">
                       <label for="email" class="form-label">Email</label>
                       <input type="text" class="form-control" id="email" name="email"
-                             wire:model="client.email" placeholder="Email">
-                      @error('client.email') <span class="error">{{ $message }}</span> @enderror
+                             wire:model.blur="form.email" placeholder="Email">
+                      @error('form.email') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
 
@@ -62,16 +61,16 @@
                     <div class="mb-3">
                       <label for="emergency-contact-number" class="form-label">Emergency Contact Number</label>
                       <input type="text" class="form-control" id="emergency-contact-number"
-                             placeholder="Emergency Contact Number" wire:model="client.emergency_contact_number">
-                      @error('client.emergency_contact_number') <span class="error">{{ $message }}</span> @enderror
+                             placeholder="Emergency Contact Number" wire:model.blur="form.emergency_contact_number">
+                      @error('form.emergency_contact_number') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                   <div class="col">
                     <div class="mb-3">
                       <label for="emergency-contact-name" class="form-label">Emergency Contact Name</label>
                       <input type="text" class="form-control" id="emergency-contact-name"
-                             placeholder="Emergency Contact Name" wire:model="client.emergency_contact_name"/>
-                      @error('client.emergency_contact_name') <span class="error">{{ $message }}</span> @enderror
+                             placeholder="Emergency Contact Name" wire:model.blur="form.emergency_contact_name"/>
+                      @error('form.emergency_contact_name') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                 </div>
@@ -81,15 +80,15 @@
                     <div class="mb-3">
                       <label for="street" class="form-label">Street</label>
                       <input type="text" class="form-control" id="street" placeholder="Street"
-                             wire:model="client.street">
-                      @error('client.street') <span class="error">{{ $message }}</span> @enderror
+                             wire:model.blur="form.street">
+                      @error('form.street') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                   <div class="col">
                     <div class="mb-3">
                       <label for="town" class="form-label">Town</label>
-                      <input type="text" class="form-control" id="town" placeholder="Town" wire:model="client.town"/>
-                      @error('client.town') <span class="error">{{ $message }}</span> @enderror
+                      <input type="text" class="form-control" id="town" placeholder="Town" wire:model.blur="form.town"/>
+                      @error('form.town') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                 </div>
@@ -98,12 +97,13 @@
                   <div class="col">
                     <div class="mb-3">
                       <label for="parish" class="form-label">Parish</label>
-                      <select type="text" class="form-control" id="parish" wire:model="client.parish">
+                      <select type="text" class="form-control" id="parish" wire:model="form.parish">
+                        <option value="">Select a parish</option>
                         @foreach($parishes as $parish )
                           <option>{{$parish}}</option>
                         @endforeach
                       </select>
-                      @error('$client.parish') <span class="error">{{ $message }}</span> @enderror
+                      @error('form.parish') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                 </div>
@@ -114,22 +114,22 @@
 
                     <div class="mb-3 form-check form-check-inline">
 
-                      <input type="radio" id="diet-plan-yes" wire:model="client.is_on_diet_plan" value="1">
+                      <input type="radio" id="diet-plan-yes" wire:model.live="form.is_on_diet_plan" value="1">
                       <label for="diet-plan-yes" class="form-label">Yes</label>
 
                     </div>
 
                     <div class="mb-3 form-check form-check-inline">
-                      <input type="radio" id="diet-plan-no" wire:model="client.is_on_diet_plan" value="0">
+                      <input type="radio" id="diet-plan-no" wire:model.live="form.is_on_diet_plan" value="0">
                       <label for="diet-plan-no" class="form-label">No</label>
                     </div>
 
-                    @if($client->is_on_diet_plan)
+                    @if($form->is_on_diet_plan === '1')
                       <div class="mb-4">
                         <label class="form-label" for="diet-plan-description">Describe diet plan</label>
                         <textarea class="form-control " id="diet-plan-description"
-                                  wire:model="client.diet_plan_description"></textarea>
-                        @error('client.diet_plan_description') <span class="error">{{ $message }}</span> @enderror
+                                  wire:model.blur="form.diet_plan_description"></textarea>
+                        @error('form.diet_plan_description') <span class="error">{{ $message }}</span> @enderror
                       </div>
                     @endif
 
@@ -141,37 +141,37 @@
                   <div class="col-md-4">
                     <div class="mb-3">
                       <label for="bmi" class="form-label">BMI</label>
-                      <input type="text" class="form-control" id="bmi" placeholder="BMI" wire:model="client.bmi"/>
-                      @error('client.bmi') <span class="error">{{ $message }}</span> @enderror
+                      <input type="text" class="form-control" id="bmi" placeholder="BMI" wire:model.blur="form.bmi"/>
+                      @error('form.bmi') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                   <div class="col-md-4">
                     <div class="mb-3">
                       <label for="bone" class="form-label">Bone</label>
-                      <input type="text" class="form-control" id="bone" placeholder="Bone" wire:model="client.bone"/>
-                      @error('client.bone') <span class="error">{{ $message }}</span> @enderror
+                      <input type="text" class="form-control" id="bone" placeholder="Bone" wire:model.blur="form.bone"/>
+                      @error('form.bone') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                   <div class="col-md-4">
                     <div class="mb-3">
                       <label for="muscle" class="form-label">Muscle</label>
                       <input type="text" class="form-control" id="muscle" placeholder="Muscle"
-                             wire:model="client.muscle"/>
-                      @error('client.muscle') <span class="error">{{ $message }}</span> @enderror
+                             wire:model.blur="form.muscle"/>
+                      @error('form.muscle') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                   <div class="col-md-4">
                     <div class="mb-3">
                       <label for="fat" class="form-label">Fat</label>
-                      <input type="text" class="form-control" id="fat" placeholder="Fat" wire:model="client.fat"/>
-                      @error('client.fat') <span class="error">{{ $message }}</span> @enderror
+                      <input type="text" class="form-control" id="fat" placeholder="Fat" wire:model.blur="form.fat"/>
+                      @error('form.fat') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                   <div class="col-md-4">
                     <div class="mb-3">
                       <label for="water" class="form-label">Water</label>
-                      <input type="text" class="form-control" id="water" placeholder="Water" wire:model="client.water"/>
-                      @error('client.water') <span class="error">{{ $message }}</span> @enderror
+                      <input type="text" class="form-control" id="water" placeholder="Water" wire:model.blur="form.water"/>
+                      @error('form.water') <span class="error">{{ $message }}</span> @enderror
                     </div>
                   </div>
                 </div>
@@ -182,18 +182,18 @@
 
                     <div class="mb-3 form-check form-check-inline">
 
-                      <input type="radio" id="body-type-endomorph" wire:model="client.body_type" value="endomorph">
+                      <input type="radio" id="body-type-endomorph" wire:model="form.body_type" value="endomorph">
                       <label for="body-type-endomorph" class="form-label">Endomorph</label>
 
                     </div>
 
                     <div class="mb-3 form-check form-check-inline">
-                      <input type="radio" id="body-type-mesomorph" wire:model="client.body_type" value="mesomorph">
+                      <input type="radio" id="body-type-mesomorph" wire:model="form.body_type" value="mesomorph">
                       <label for="body-type-mesomorph" class="form-label">Mesomorph</label>
                     </div>
 
                     <div class="mb-3 form-check form-check-inline">
-                      <input type="radio" id="body-type-ectomorph" wire:model="client.body_type" value="ecotomorph">
+                      <input type="radio" id="body-type-ectomorph" wire:model="form.body_type" value="ecotomorph">
                       <label for="body-type-ectomorph" class="form-label">Ectomorph</label>
                     </div>
 
@@ -205,8 +205,8 @@
                   <label class="form-label" for="workout-plan">
                     What type of workout plan should be implemented to help client meet there target?
                   </label>
-                  <textarea class="form-control " id="workout-plan" wire:model="client.workout_plan"></textarea>
-                  @error('client.workout_plan') <span class="error">{{ $message }}</span> @enderror
+                  <textarea class="form-control " id="workout-plan" wire:model.blur="form.workout_plan"></textarea>
+                  @error('form.workout_plan') <span class="error">{{ $message }}</span> @enderror
                 </div>
 
                 <div>
@@ -219,7 +219,7 @@
 
                         <div class="form-check ">
                           <input class="form-check-input" type="checkbox" value="{{$bodyPart}}"
-                                 id="{{"checkbox-".$bodyPart}}" wire:model="targetAreas"/>
+                                 id="{{"checkbox-".$bodyPart}}" wire:model="form.target_areas"/>
                           <label class="form-check-label" for="{{"checkbox-".$bodyPart}}">
                             {{$bodyPart}}
                           </label>
@@ -227,7 +227,7 @@
                         </div>
                       </div>
                     @endforeach
-                    @error('targetAreas') <span class="error">{{ $message }}</span> @enderror
+                    @error('form.target_areas') <span class="error">{{ $message }}</span> @enderror
 
                   </div>
                 </div>
@@ -237,8 +237,8 @@
                     Specific Workout Program (Personal Training)
                   </label>
                   <textarea class="form-control " id="ta-person-training"
-                            wire:model="client.personal_training"></textarea>
-                  @error('client.personal_training') <span class="error">{{ $message }}</span> @enderror
+                            wire:model.blur="form.personal_training"></textarea>
+                  @error('form.personal_training') <span class="error">{{ $message }}</span> @enderror
                 </div>
 
 
@@ -250,7 +250,6 @@
                   <p class="text-danger text-center font-bold mt-3">Failed to save Client Information. Please address
                     all errors and resubmit</p>
 
-                  {{$errors}}
                 @endif
               </form>
             </div>

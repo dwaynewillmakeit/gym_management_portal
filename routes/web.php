@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Livewire\Auth\ChangePassword;
-use App\Http\Livewire\Client\All;
-use App\Http\Livewire\Client\Create;
-use App\Http\Livewire\Client\Show;
+use App\Livewire\Auth\ChangePassword;
+use App\Livewire\Client\All;
+use App\Livewire\Client\Create;
+use App\Livewire\Client\Show;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,8 +24,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/', All::class)->middleware('can:view clients')->name('clients.all');
   });
 
-  Route::get('users', \App\Http\Livewire\User\All::class)->middleware('can:view user accounts')->name('users.all');
-  Route::get('roles', \App\Http\Livewire\Role\All::class)->middleware('can:manage roles')->name('roles.all');
+  Route::get('users', \App\Livewire\User\All::class)->middleware('can:view user accounts')->name('users.all');
+  Route::get('roles', \App\Livewire\Role\All::class)->middleware('can:manage roles')->name('roles.all');
 
   Route::get('change-password', ChangePassword::class)->name('change-password');
 });

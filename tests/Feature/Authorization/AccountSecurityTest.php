@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Authorization;
 
-use App\Http\Livewire\Auth\ChangePassword;
+use App\Livewire\Auth\ChangePassword;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;

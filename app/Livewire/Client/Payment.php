@@ -1,10 +1,12 @@
 <?php
 
-namespace App\Http\Livewire\Client;
+namespace App\Livewire\Client;
 
+use App\Livewire\Forms\PaymentForm;
 use App\Models\Client;
 use App\Models\PaymentRecord;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -20,24 +22,16 @@ class Payment extends Component
   protected string $paginationTheme = 'bootstrap';
 
   public Client $client;
-  public PaymentRecord $paymentRecord;
 
-  protected array $rules = [
-    'paymentRecord.date_paid' => 'required|date',
-    'paymentRecord.period_start' => 'required|date',
-    'paymentRecord.period_end' => 'required|date|after_or_equal:paymentRecord.period_start',
-    'paymentRecord.amount' => 'required|numeric|gt:0',
-  ];
+  /** The payment open in the modal, or null when recording a new one. */
+  #[Locked]
+  public ?int $paymentRecordId = null;
 
-  protected array $messages = [
-    'paymentRecord.period_end.after_or_equal' => 'The period end must be on or after the period start.',
-    'paymentRecord.amount.gt' => 'The amount must be greater than zero.',
-  ];
+  public PaymentForm $form;
 
   public function mount(Client $client): void
   {
     $this->client = $client;
-    $this->paymentRecord = new PaymentRecord();
   }
 
   public function render()
@@ -61,14 +55,17 @@ class Payment extends Component
     $this->resetValidation();
 
     if ($paymentRecordId) {
-      $paymentRecord = $this->client->paymentRecords()->findOrFail($paymentRecordId);
+      $paymentRecord = $this->findPayment($paymentRecordId);
       $this->authorize('update', $paymentRecord);
-    } else {
-      $paymentRecord = new PaymentRecord();
-      $this->authorize('create', PaymentRecord::class);
-    }
 
-    $this->paymentRecord = $paymentRecord;
+      $this->paymentRecordId = $paymentRecord->id;
+      $this->form->setPaymentRecord($paymentRecord);
+    } else {
+      $this->authorize('create', PaymentRecord::class);
+
+      $this->paymentRecordId = null;
+      $this->form->reset();
+    }
   }
 
   public function closeAddEditPaymentModal(): void
@@ -78,20 +75,27 @@ class Payment extends Component
 
   public function savePaymentRecord()
   {
-    if ($this->paymentRecord->exists) {
-      $this->authorize('update', $this->paymentRecord);
-      abort_unless((int) $this->paymentRecord->client_id === (int) $this->client->id, 404);
+    if ($this->paymentRecordId) {
+      $paymentRecord = $this->findPayment($this->paymentRecordId);
+      $this->authorize('update', $paymentRecord);
     } else {
+      $paymentRecord = new PaymentRecord();
       $this->authorize('create', PaymentRecord::class);
     }
 
-    $this->validate();
+    $this->form->validate();
 
-    $this->paymentRecord->client_id = $this->client->id;
-    $this->paymentRecord->save();
+    $paymentRecord->forceFill($this->form->only(PaymentForm::FIELDS));
+    $paymentRecord->client_id = $this->client->id;
+    $paymentRecord->save();
 
-    session()->flash("success", "Payment Record Saved");
+    session()->flash('success', 'Payment Record Saved');
 
     return redirect()->route('clients.show', ['client' => $this->client->id]);
+  }
+
+  private function findPayment($id): PaymentRecord
+  {
+    return $this->client->paymentRecords()->findOrFail($id);
   }
 }

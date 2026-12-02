@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Authorization;
 
-use App\Http\Livewire\ProgressReport\Show;
+use App\Livewire\ProgressReport\Show;
 use App\Models\Client;
 use App\Models\ProgressReport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,12 +16,12 @@ class ProgressReportAuthorizationTest extends TestCase
     public function test_profile_shows_a_notice_instead_of_reports_without_view_permission(): void
     {
         $user = $this->userWithPermissions('view clients');
-        $report = ProgressReport::factory()->create(['weight' => '987']);
+        $report = ProgressReport::factory()->create(['weight' => '731.9182']);
 
         $this->actingAs($user)->get("/clients/{$report->client_id}")
             ->assertOk()
             ->assertSee("You don't have permission to view progress reports", false)
-            ->assertDontSee('987');
+            ->assertDontSee('731.9182');
     }
 
     public function test_cannot_add_a_report_without_add_permission(): void
@@ -34,13 +34,13 @@ class ProgressReportAuthorizationTest extends TestCase
             ->assertForbidden();
 
         Livewire::actingAs($user)->test(Show::class, ['client' => $client])
-            ->set('progressReport.date', '2026-03-01')
-            ->set('progressReport.weight', '150')
-            ->set('progressReport.waist', '30')
-            ->set('progressReport.thigh', '20')
-            ->set('progressReport.leg', '15')
-            ->set('progressReport.arm', '12')
-            ->set('progressReport.bust', '36')
+            ->set('form.date', '2026-03-01')
+            ->set('form.weight', '150')
+            ->set('form.waist', '30')
+            ->set('form.thigh', '20')
+            ->set('form.leg', '15')
+            ->set('form.arm', '12')
+            ->set('form.bust', '36')
             ->call('save')
             ->assertForbidden();
 
@@ -54,13 +54,13 @@ class ProgressReportAuthorizationTest extends TestCase
 
         Livewire::actingAs($user)->test(Show::class, ['client' => $client])
             ->call('openAddEditProgressReportModal')
-            ->set('progressReport.date', '2026-03-01')
-            ->set('progressReport.weight', '150')
-            ->set('progressReport.waist', '30')
-            ->set('progressReport.thigh', '20')
-            ->set('progressReport.leg', '15')
-            ->set('progressReport.arm', '12')
-            ->set('progressReport.bust', '36')
+            ->set('form.date', '2026-03-01')
+            ->set('form.weight', '150')
+            ->set('form.waist', '30')
+            ->set('form.thigh', '20')
+            ->set('form.leg', '15')
+            ->set('form.arm', '12')
+            ->set('form.bust', '36')
             ->call('save')
             ->assertHasNoErrors();
 
@@ -125,7 +125,7 @@ class ProgressReportAuthorizationTest extends TestCase
 
         Livewire::actingAs($editor)->test(Show::class, ['client' => $report->client])
             ->call('openAddEditProgressReportModal', $report->id)
-            ->set('progressReport.weight', '170')
+            ->set('form.weight', '170')
             ->call('save')
             ->assertHasNoErrors();
 

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Authorization;
 
-use App\Http\Livewire\User\All;
+use App\Livewire\User\All;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -29,9 +29,9 @@ class UserManagementTest extends TestCase
             ->assertForbidden();
 
         Livewire::actingAs($user)->test(All::class)
-            ->set('user.name', 'Sneaky User')
-            ->set('user.email', 'sneaky@example.test')
-            ->set('password', 'a-long-password-123')
+            ->set('form.name', 'Sneaky User')
+            ->set('form.email', 'sneaky@example.test')
+            ->set('form.password', 'a-long-password-123')
             ->call('save')
             ->assertForbidden();
 
@@ -44,9 +44,9 @@ class UserManagementTest extends TestCase
 
         Livewire::actingAs($user)->test(All::class)
             ->call('openAddEditUserModal')
-            ->set('user.name', 'New Staff')
-            ->set('user.email', 'new.staff@example.test')
-            ->set('password', 'a-long-password-123')
+            ->set('form.name', 'New Staff')
+            ->set('form.email', 'new.staff@example.test')
+            ->set('form.password', 'a-long-password-123')
             ->call('save')
             ->assertHasNoErrors();
 
@@ -104,9 +104,9 @@ class UserManagementTest extends TestCase
 
         Livewire::actingAs($admin)->test(All::class)
             ->call('openAddEditUserModal', $admin->id)
-            ->set('isAccountActive', 'disable')
+            ->set('form.isAccountActive', 'disable')
             ->call('save')
-            ->assertHasErrors('isAccountActive');
+            ->assertHasErrors('form.isAccountActive');
 
         $this->assertTrue($admin->fresh()->is_active);
     }
@@ -131,7 +131,7 @@ class UserManagementTest extends TestCase
 
         Livewire::actingAs($admin)->test(All::class)
             ->call('openAddEditUserModal', $staff->id)
-            ->set('isAccountActive', 'disable')
+            ->set('form.isAccountActive', 'disable')
             ->call('save')
             ->assertHasNoErrors();
 

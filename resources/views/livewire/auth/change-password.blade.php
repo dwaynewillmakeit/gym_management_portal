@@ -3,12 +3,12 @@
     <div class="card-body">
       <h5 class="mb-5">Hi {{auth()->user()->name}}, enter your current and new password below:</h5>
 
-      <form wire:submit.prevent="save">
+      <form wire:submit="save">
         <div class="mb-3 row">
           <label for="current-password" class="col-md-2 col-form-label">Current Password</label>
           <div class="col-md-5">
             <input class="form-control" type="password" id="current-password" autocomplete="current-password"
-                   wire:model.defer="current_password">
+                   wire:model="current_password">
             @error('current_password') <span class="text-danger">{{ $message }}</span> @enderror
           </div>
         </div>
@@ -16,7 +16,7 @@
           <label for="password" class="col-md-2 col-form-label">New Password</label>
           <div class="col-md-5">
             <input class="form-control" type="password" id="password" autocomplete="new-password"
-                   wire:model.defer="password">
+                   wire:model="password">
             @error('password') <span class="text-danger">{{ $message }}</span> @enderror
           </div>
         </div>
@@ -24,7 +24,7 @@
           <label for="confirm-password" class="col-md-2 col-form-label">Confirm New Password</label>
           <div class="col-md-5">
             <input class="form-control" type="password" id="confirm-password" autocomplete="new-password"
-                   wire:model.defer="password_confirmation">
+                   wire:model="password_confirmation">
             @error('password_confirmation') <span class="text-danger">{{ $message }}</span> @enderror
           </div>
         </div>

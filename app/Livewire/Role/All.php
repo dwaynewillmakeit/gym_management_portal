@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Http\Livewire\Role;
+namespace App\Livewire\Role;
 
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -14,19 +16,17 @@ class All extends Component
   /** The built-in role that always has every permission. */
   public const ADMIN_ROLE = 'Admin';
 
-  public Role $role;
+  /** The role open in a modal, or null when adding one. Cannot be changed from the browser. */
+  #[Locked]
+  public ?int $roleId = null;
+
+  public string $name = '';
 
   public array $selectedPermissions = [];
-
-  protected array $rules = [
-    'role.name' => 'required|min:2|max:100|unique:roles,name',
-  ];
 
   public function mount(): void
   {
     $this->authorize('viewAny', Role::class);
-
-    $this->role = new Role();
   }
 
   public function render()
@@ -38,7 +38,7 @@ class All extends Component
       'roles' => $roles,
       'permissions' => $permissions,
       'adminRole' => self::ADMIN_ROLE,
-    ])->extends("layouts.app");
+    ])->extends('layouts.app');
   }
 
   public function openAddEditRoleModal($roleId = null): void
@@ -49,33 +49,36 @@ class All extends Component
       $role = Role::findOrFail($roleId);
       $this->authorize('update', $role);
       $this->ensureNotAdminRole($role);
-    } else {
-      $role = new Role();
-      $this->authorize('create', Role::class);
-    }
 
-    $this->role = $role;
+      $this->roleId = $role->id;
+      $this->name = $role->name;
+    } else {
+      $this->authorize('create', Role::class);
+
+      $this->roleId = null;
+      $this->name = '';
+    }
   }
 
   public function saveRole()
   {
-    if ($this->role->exists) {
-      $this->authorize('update', $this->role);
-      $this->ensureNotAdminRole($this->role);
+    if ($this->roleId) {
+      $role = Role::findOrFail($this->roleId);
+      $this->authorize('update', $role);
+      $this->ensureNotAdminRole($role);
     } else {
+      $role = new Role(['guard_name' => 'web']);
       $this->authorize('create', Role::class);
     }
 
-    $this->rules['role.name'] .= ',' . $this->role->id;
-    $this->validate();
+    $this->validate([
+      'name' => ['required', 'min:2', 'max:100', Rule::unique('roles', 'name')->ignore($this->roleId)],
+    ]);
 
-    if (! $this->role->exists) {
-      $this->role->guard_name = 'web';
-    }
+    $role->name = $this->name;
+    $role->save();
 
-    $this->role->save();
-
-    session()->flash("success", "Role saved");
+    session()->flash('success', 'Role saved');
 
     return redirect()->route('roles.all');
   }
@@ -87,14 +90,17 @@ class All extends Component
     $this->authorize('update', $role);
     $this->ensureNotAdminRole($role);
 
-    $this->role = $role;
+    $this->roleId = $role->id;
+    $this->name = $role->name;
     $this->selectedPermissions = $role->permissions->pluck('name')->all();
   }
 
   public function assignPermissions()
   {
-    $this->authorize('update', $this->role);
-    $this->ensureNotAdminRole($this->role);
+    $role = Role::findOrFail($this->roleId);
+
+    $this->authorize('update', $role);
+    $this->ensureNotAdminRole($role);
 
     // Ignore anything that isn't a real permission name.
     $permissions = array_values(array_intersect(
@@ -102,9 +108,9 @@ class All extends Component
       Permission::pluck('name')->all()
     ));
 
-    $this->role->syncPermissions($permissions);
+    $role->syncPermissions($permissions);
 
-    session()->flash("success", "Permissions updated for " . $this->role->name);
+    session()->flash('success', 'Permissions updated for ' . $role->name);
 
     return redirect()->route('roles.all');
   }
@@ -115,7 +121,7 @@ class All extends Component
    */
   private function ensureNotAdminRole(Role $role): void
   {
-    if ($role->getOriginal('name') === self::ADMIN_ROLE) {
+    if ($role->name === self::ADMIN_ROLE) {
       abort(403, 'The Admin role cannot be changed. It always has every permission.');
     }
   }

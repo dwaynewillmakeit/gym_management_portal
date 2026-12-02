@@ -12,7 +12,7 @@
     "guzzlehttp/guzzle": "^7.2",
     "laravel/framework": "^10.0",
     "laravel/tinker": "^2.8",
-    "livewire/livewire": "^2.12",
+    "livewire/livewire": "3.6",
     "spatie/laravel-permission": "^5.10"
   },
   "require-dev": {

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Client;
+namespace App\Livewire\Client;
 
 use App\Models\Client;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;

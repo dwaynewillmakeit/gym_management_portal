@@ -1,10 +1,12 @@
 <?php
 
-namespace App\Http\Livewire\ProgressReport;
+namespace App\Livewire\ProgressReport;
 
+use App\Livewire\Forms\ProgressReportForm;
 use App\Models\Client;
 use App\Models\ProgressReport;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -17,27 +19,23 @@ class Show extends Component
 {
   use WithPagination, AuthorizesRequests;
 
-  public Client $client;
-  public ProgressReport $progressReport;
-
-  public int $selectedProgressReportId = 0;
-
   protected string $paginationTheme = 'bootstrap';
 
-  protected array $rules = [
-    'progressReport.date' => 'required|date',
-    'progressReport.weight' => 'required',
-    'progressReport.waist' => 'required',
-    'progressReport.thigh' => 'required',
-    'progressReport.leg' => 'required',
-    'progressReport.arm' => 'required',
-    'progressReport.bust' => 'required',
-  ];
+  public Client $client;
+
+  /** The report open in the add/edit modal, or null when adding. */
+  #[Locked]
+  public ?int $progressReportId = null;
+
+  /** The report the delete modal is asking about. */
+  #[Locked]
+  public int $selectedProgressReportId = 0;
+
+  public ProgressReportForm $form;
 
   public function mount(Client $client): void
   {
     $this->client = $client;
-    $this->progressReport = new ProgressReport();
   }
 
   public function render()
@@ -63,38 +61,45 @@ class Show extends Component
     if ($progressReportId) {
       $progressReport = $this->findReport($progressReportId);
       $this->authorize('update', $progressReport);
+
+      $this->progressReportId = $progressReport->id;
+      $this->form->setProgressReport($progressReport);
+    } else {
+      $this->authorize('create', ProgressReport::class);
+
+      $this->progressReportId = null;
+      $this->form->reset();
+    }
+  }
+
+  public function save()
+  {
+    if ($this->progressReportId) {
+      $progressReport = $this->findReport($this->progressReportId);
+      $this->authorize('update', $progressReport);
     } else {
       $progressReport = new ProgressReport();
       $this->authorize('create', ProgressReport::class);
     }
 
-    $this->progressReport = $progressReport;
-  }
+    $this->form->validate();
 
-  public function save()
-  {
-    if ($this->progressReport->exists) {
-      $this->authorize('update', $this->progressReport);
-      abort_unless((int) $this->progressReport->client_id === (int) $this->client->id, 404);
-    } else {
-      $this->authorize('create', ProgressReport::class);
-    }
+    $progressReport->forceFill($this->form->only(ProgressReportForm::FIELDS));
+    $progressReport->client_id = $this->client->id;
+    $progressReport->save();
 
-    $this->validate();
-
-    $this->progressReport->client_id = $this->client->id;
-    $this->progressReport->save();
-
-    session()->flash("success", "progress report saved");
+    session()->flash('success', 'progress report saved');
 
     return redirect()->route('clients.show', ['client' => $this->client->id]);
   }
 
   public function openDeleteProgressReportModal($progressReportId): void
   {
-    $this->authorize('delete', $this->findReport($progressReportId));
+    $progressReport = $this->findReport($progressReportId);
 
-    $this->selectedProgressReportId = (int) $progressReportId;
+    $this->authorize('delete', $progressReport);
+
+    $this->selectedProgressReportId = $progressReport->id;
   }
 
   public function closeDeleteProgressReportModal(): void
@@ -110,7 +115,7 @@ class Show extends Component
 
     $progressReport->delete();
 
-    session()->flash("success", "progress report deleted");
+    session()->flash('success', 'progress report deleted');
 
     return redirect()->route('clients.show', ['client' => $this->client->id]);
   }

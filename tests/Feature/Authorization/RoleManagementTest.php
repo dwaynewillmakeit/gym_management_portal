@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Authorization;
 
-use App\Http\Livewire\Role\All;
+use App\Livewire\Role\All;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
@@ -25,7 +25,7 @@ class RoleManagementTest extends TestCase
 
         Livewire::actingAs($manager)->test(All::class)
             ->call('openAddEditRoleModal')
-            ->set('role.name', 'Trainer')
+            ->set('name', 'Trainer')
             ->call('saveRole')
             ->assertHasNoErrors();
 
@@ -49,9 +49,9 @@ class RoleManagementTest extends TestCase
 
         Livewire::actingAs($manager)->test(All::class)
             ->call('openAddEditRoleModal')
-            ->set('role.name', 'Admin')
+            ->set('name', 'Admin')
             ->call('saveRole')
-            ->assertHasErrors('role.name');
+            ->assertHasErrors('name');
     }
 
     public function test_nobody_can_rename_or_change_the_admin_role_not_even_an_admin(): void

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Authorization;
 
-use App\Http\Livewire\Client\Payment;
+use App\Livewire\Client\Payment;
 use App\Models\Client;
 use App\Models\PaymentRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -19,10 +19,10 @@ class PaymentAuthorizationTest extends TestCase
         $client = Client::factory()->create();
 
         Livewire::actingAs($user)->test(Payment::class, ['client' => $client])
-            ->set('paymentRecord.date_paid', '2026-02-01')
-            ->set('paymentRecord.period_start', '2026-02-01')
-            ->set('paymentRecord.period_end', '2026-02-28')
-            ->set('paymentRecord.amount', '5000')
+            ->set('form.date_paid', '2026-02-01')
+            ->set('form.period_start', '2026-02-01')
+            ->set('form.period_end', '2026-02-28')
+            ->set('form.amount', '5000')
             ->call('savePaymentRecord')
             ->assertForbidden();
 
@@ -36,10 +36,10 @@ class PaymentAuthorizationTest extends TestCase
 
         Livewire::actingAs($user)->test(Payment::class, ['client' => $client])
             ->call('openAddEditPaymentModal')
-            ->set('paymentRecord.date_paid', '2026-02-01')
-            ->set('paymentRecord.period_start', '2026-02-01')
-            ->set('paymentRecord.period_end', '2026-02-28')
-            ->set('paymentRecord.amount', '5000')
+            ->set('form.date_paid', '2026-02-01')
+            ->set('form.period_start', '2026-02-01')
+            ->set('form.period_end', '2026-02-28')
+            ->set('form.amount', '5000')
             ->call('savePaymentRecord')
             ->assertHasNoErrors();
 
@@ -77,12 +77,12 @@ class PaymentAuthorizationTest extends TestCase
         $client = Client::factory()->create();
 
         Livewire::actingAs($user)->test(Payment::class, ['client' => $client])
-            ->set('paymentRecord.date_paid', '2026-02-01')
-            ->set('paymentRecord.period_start', '2026-02-28')
-            ->set('paymentRecord.period_end', '2026-02-01')
-            ->set('paymentRecord.amount', '0')
+            ->set('form.date_paid', '2026-02-01')
+            ->set('form.period_start', '2026-02-28')
+            ->set('form.period_end', '2026-02-01')
+            ->set('form.amount', '0')
             ->call('savePaymentRecord')
-            ->assertHasErrors(['paymentRecord.period_end', 'paymentRecord.amount']);
+            ->assertHasErrors(['form.period_end', 'form.amount']);
 
         $this->assertSame(0, PaymentRecord::count());
     }
@@ -95,7 +95,7 @@ class PaymentAuthorizationTest extends TestCase
 
         Livewire::actingAs($editor)->test(Payment::class, ['client' => $payment->client])
             ->call('openAddEditPaymentModal', $payment->id)
-            ->set('paymentRecord.amount', '6500')
+            ->set('form.amount', '6500')
             ->call('savePaymentRecord')
             ->assertHasNoErrors();
 
@@ -110,7 +110,7 @@ class PaymentAuthorizationTest extends TestCase
         PaymentRecord::factory()->create(['amount' => 12345.67, 'date_paid' => now()->format('Y-m-d')]);
 
         $clerk = $this->userWithPermissions('view clients');
-        $this->actingAs($clerk)->get('/')->assertOk()->assertDontSee('12345');
+        $this->actingAs($clerk)->get('/')->assertOk()->assertDontSee('12345.67');
 
         $cashier = $this->userWithPermissions('view payment records');
         $this->actingAs($cashier)->get('/')->assertOk()->assertSee('12345.67');

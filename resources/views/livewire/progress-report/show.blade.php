@@ -102,9 +102,9 @@
        role="dialog" wire:ignore.self>
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
-        <form wire:submit.prevent="save">
+        <form wire:submit="save">
           <div class="modal-header">
-            <h5 class="modal-title">{{ $progressReport->exists ? 'Edit Progress Report' : 'Add Progress Report' }}</h5>
+            <h5 class="modal-title">{{ $progressReportId ? 'Edit Progress Report' : 'Add Progress Report' }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
@@ -112,8 +112,8 @@
               <div class="col-md-6">
                 <div class="mb-3">
                   <label for="progress-date" class="form-label">Date</label>
-                  <input type="date" id="progress-date" class="form-control" wire:model="progressReport.date">
-                  @error('progressReport.date') <span class="text-danger">{{ $message }}</span> @enderror
+                  <input type="date" id="progress-date" class="form-control" wire:model="form.date">
+                  @error('form.date') <span class="text-danger">{{ $message }}</span> @enderror
                 </div>
               </div>
               @foreach(['weight' => 'Weight', 'waist' => 'Waist', 'thigh' => 'Thigh', 'leg' => 'Leg', 'arm' => 'Arm', 'bust' => 'Bust'] as $field => $label)
@@ -121,8 +121,8 @@
                   <div class="mb-3">
                     <label for="progress-{{ $field }}" class="form-label">{{ $label }}</label>
                     <input type="number" step="any" id="progress-{{ $field }}" class="form-control"
-                           wire:model="progressReport.{{ $field }}" placeholder="{{ $label }}">
-                    @error('progressReport.'.$field) <span class="text-danger">{{ $message }}</span> @enderror
+                           wire:model="form.{{ $field }}" placeholder="{{ $label }}">
+                    @error('form.'.$field) <span class="text-danger">{{ $message }}</span> @enderror
                   </div>
                 </div>
               @endforeach
