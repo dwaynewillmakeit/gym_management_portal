@@ -111,6 +111,14 @@ return [
      * 'model_has_permissions'(view the latest version of package's migration file)
      */
 
+    /*
+     * Added in spatie/laravel-permission v6. Defaults kept: no Octane reset
+     * listener (not used on shared hosting) and no role/permission events.
+     */
+    'register_octane_reset_listener' => false,
+
+    'events_enabled' => false,
+
     'teams' => false,
 
     /*
