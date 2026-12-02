@@ -5,8 +5,8 @@ _Last updated: 2026-12-02_
 ## Current focus
 
 - **MVP:** 06 — Exercise catalogue (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 05 — Training groups ([spec](features/training-groups.md)), not yet
-  committed
+- **Last completed:** MVP 05 — Training groups ([spec](features/training-groups.md)), commit
+  `4725655`
 
 ## Completed
 
@@ -52,7 +52,7 @@ _Last updated: 2026-12-02_
   4. Client list and profile limited to assigned clients for `view assigned clients`; trainer
      column and filter.
   5. Routes, permission-aware "Trainers" menu item, tests, docs.
-- **MVP 05 — Training groups** (2026-12-02, uncommitted). Product owner rules: several trainers
+- **MVP 05 — Training groups** (2026-12-02, commit `4725655`). Product owner rules: several trainers
   per group (C34), trainers see members of groups they lead (C35), clients in several groups
   (C36), optional capacity (C37). Defaults R29–R30. Details in the
   [spec](features/training-groups.md):
@@ -119,14 +119,13 @@ MVP 02–04 verification is recorded in their specs
 
 ## Next action
 
-1. Get authorization to commit MVP 05 (files listed in the spec's Files section).
-2. When the user authorizes MVP 06: create `docs/features/exercise-catalogue.md` from the template
+1. When the user authorizes MVP 06: create `docs/features/exercise-catalogue.md` from the template
    (exercises with category, equipment, measurement type; confirm the category / equipment lists
    and measurement types — reps, weight, duration, distance — with the product owner).
 
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`; MVP 05 in the working tree, uncommitted. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
