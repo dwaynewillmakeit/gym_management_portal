@@ -31,6 +31,11 @@ if [ ! -f .env ]; then
   exit 1
 fi
 "$PHP" -v | head -n 1
+# Laravel 12 needs PHP 8.2+. Stop here, before maintenance mode, if the CLI PHP is older.
+if ! "$PHP" -r 'exit(version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);'; then
+  echo "PHP 8.2 or newer is required. Set PHP= to the right binary (see docs/deployment.md)." >&2
+  exit 1
+fi
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   echo "There are uncommitted changes to tracked files on the server:" >&2
   git status --short --untracked-files=no >&2

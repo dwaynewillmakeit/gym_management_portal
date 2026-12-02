@@ -27,7 +27,7 @@
 | Check | How |
 |---|---|
 | SSH is enabled | hPanel → Advanced → SSH Access |
-| PHP version (web) | hPanel → Advanced → PHP Configuration. Should be **8.1 or 8.2** |
+| PHP version (web) | hPanel → Advanced → PHP Configuration. Must be **8.2 or newer** (Laravel 12). Switch it **before** deploying this release |
 | PHP version (CLI) | `php -v` over SSH. Must match the web version. If not, use the full path Hostinger shows (for example `/opt/alt/php82/usr/bin/php`) as `PHP=` when running `deploy.sh` |
 | Composer available | `composer -V` (Hostinger also has `composer2`) |
 | Project is a git clone | `git -C ~/domains/<your-domain>/public_html remote -v` |

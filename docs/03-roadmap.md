@@ -44,6 +44,8 @@ Effort estimates assume one developer working part-time. Adjust them to your pac
 
 ## Phase 1: Security fixes (on the current versions)
 
+> **Status: done** on `feature/gym-app-improvements` (not deployed yet).
+
 These are small, high-value changes. Do them before the upgrade so production is safe while the upgrade is in progress.
 
 | # | Task | Findings |
@@ -81,6 +83,8 @@ flowchart TD
 ---
 
 ## Phase 2: Clean-up and platform upgrade
+
+> **Status: done** on `feature/gym-app-improvements` (not deployed yet). Now on Laravel 12, Livewire 3.8, spatie/laravel-permission 6, PHPUnit 11 and PHP 8.2+. `composer audit` is clean. Laravel Mix and the prebuilt Sneat assets were kept (no Vite move). Forms use Livewire 3 Form objects; the existing `->extends()` page layouts still work in Livewire 3, so the layouts were not restructured. **Before deploying:** set the Hostinger PHP version to 8.2+ (web and CLI).
 
 ### 2a. Remove dead weight
 - Delete the template demo controllers and views, the unused Breeze views, Tailwind and Vite config (or Mix, whichever you drop), `default.php`, `ClientController`, `fruitcake/laravel-cors`, the locale middleware (if English only) and the template `config/variables.php` (C1, C2, C3, C5, H5).
@@ -323,6 +327,6 @@ flowchart TD
 
 1. **Which new features are planned?** Share the list so they can be slotted into Phase 4. Some (memberships, attendance) affect the Phase 3 data model.
 2. **Membership model:** full plans and memberships, or just a computed status from payments for now?
-3. **Upgrade target:** confirm which PHP versions your Hostinger plan offers, and whether SSH and Composer are available (Premium/Business plans have them).
-4. **Assets:** keep the current Mix and prebuilt Sneat assets, or move to Vite during Phase 2?
+3. **Upgrade target:** decided: Laravel 12 on PHP 8.2+. Still to confirm on Hostinger: PHP 8.2+ is selectable, and SSH and Composer are available (Premium/Business plans have them).
+4. **Assets:** decided: kept Laravel Mix and the prebuilt Sneat assets in Phase 2.
 5. **Measurement migration:** OK to merge the initial measurements and progress reports into one `body_assessments` history?
