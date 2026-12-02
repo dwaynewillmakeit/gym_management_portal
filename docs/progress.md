@@ -5,8 +5,8 @@ _Last updated: 2026-12-02_
 ## Current focus
 
 - **MVP:** 07 — Workout routine builder (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 06 — Exercise catalogue ([spec](features/exercise-catalogue.md)), not
-  yet committed
+- **Last completed:** MVP 06 — Exercise catalogue ([spec](features/exercise-catalogue.md)), commit
+  `975ddd7`
 
 ## Completed
 
@@ -63,7 +63,7 @@ _Last updated: 2026-12-02_
   3. Trainer visibility extended to members of active groups they lead; groups listed on the client
      profile and trainer page; deactivating a trainer also ends their group roles.
   4. Menu `permission` may be a list ("any of"); routes, tests, docs.
-- **MVP 06 — Exercise catalogue** (2026-12-02, not yet committed). Product owner rules: tick boxes
+- **MVP 06 — Exercise catalogue** (2026-12-02, commit `975ddd7`). Product owner rules: tick boxes
   for what is recorded (C38), category + optional muscle group (C39), editable lists (C40),
   trainers view / admins manage (C41). Defaults R31–R32. Details in the
   [spec](features/exercise-catalogue.md):
@@ -143,6 +143,6 @@ MVP 02–05 verification is recorded in their specs
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
