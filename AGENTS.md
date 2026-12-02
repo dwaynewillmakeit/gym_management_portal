@@ -34,7 +34,7 @@ the supported dev environment.
   `->extends('layouts.app')`. The dashboard is a Blade view (`welcome.blade.php`) embedding
   `@livewire('dashboard')`.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
-  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Role`, `Trainer`, `TrainingGroup`, `User`,
+  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Role`, `Routine`, `Trainer`, `TrainingGroup`, `User`,
   plus `Dashboard`.
 - **Form objects** in `app/Livewire/Forms/` hold fields, `rules()` and a `FIELDS` constant used for
   `forceFill($form->only(Form::FIELDS))`. Models do not use `$fillable` broadly.
@@ -51,7 +51,9 @@ the supported dev environment.
   `TrainingGroupTrainer` (current while `left_on` / `ended_on` is null; never deleted),
   `Exercise` (tick-box measures in `Exercise::MEASURES`; deactivated, never deleted) with
   `ExerciseListItem` (categories, muscle groups, equipment keyed by `App\Enums\ExerciseListType`;
-  deactivated, never deleted), plus the legacy
+  deactivated, never deleted), `Routine` (owned by one user, private unless `manage all routines`;
+  deactivated, never deleted) with `RoutineExercise` (ordered by `position`, soft-deleted) and
+  `RoutineExerciseSet` (per-set targets, replaced on save), plus the legacy
   read-only `ProgressReport` (backfill source; the old client measurement columns are likewise no
   longer written). The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
   `deleted_by`. Payments, assessments and notes soft-delete. Memberships are never deleted
@@ -66,7 +68,8 @@ the supported dev environment.
   `sumToCents()` takes a database `SUM()`), `Finance\FinanceSummary` (the only place income /
   expense totals are calculated),
   `Memberships\MembershipPeriod` (the only place membership end dates are calculated),
-  `MembershipStatusResolver` (derived status; keep in step with the `Membership` / `Client` scopes).
+  `MembershipStatusResolver` (derived status; keep in step with the `Membership` / `Client` scopes),
+  `Duration` (durations stored as seconds; parses `90`, `1:30`, `1:02:03`; reuse for logging).
 - **Dates**: use the `App\Casts\DateOnly` cast for pure date columns (stores `Y-m-d`, so SQLite
   string comparisons work). Show timestamps with `->copy()->setTimezone(config('gym.timezone'))`.
 - **Menu** comes from `resources/menu/verticalMenu.json` via `MenuServiceProvider`. Items may carry

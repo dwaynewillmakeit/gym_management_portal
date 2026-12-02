@@ -60,6 +60,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/', \App\Livewire\Exercise\All::class)->middleware('can:view exercises')->name('exercises.all');
   });
 
+  // Routines are private to their owner unless the user has "manage all routines" (RoutinePolicy, C42).
+  Route::prefix('routines')->group(function () {
+    Route::get('/{routine}', \App\Livewire\Routine\Show::class)->whereNumber('routine')->middleware('can:view,routine')->name('routines.show');
+    Route::get('/', \App\Livewire\Routine\All::class)->middleware('can:viewAny,App\Models\Routine')->name('routines.all');
+  });
+
   Route::get('users',\App\Livewire\User\All::class)->middleware('can:view user accounts')->name('users.all');
   Route::get('roles', \App\Livewire\Role\All::class)->middleware('can:manage roles')->name('roles.all');
 

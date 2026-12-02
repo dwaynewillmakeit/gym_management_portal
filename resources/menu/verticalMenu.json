@@ -70,6 +70,13 @@
       "permission": "view exercises"
     },
     {
+      "url": "/routines",
+      "name": "Routines",
+      "icon": "menu-icon tf-icons bx bx-list-check",
+      "slug": "routines.all",
+      "permission": ["manage routines", "manage all routines"]
+    },
+    {
       "name": "Finance",
       "icon": "menu-icon tf-icons bx bx-wallet",
       "slug": "finance",

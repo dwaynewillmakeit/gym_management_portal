@@ -4,9 +4,9 @@ _Last updated: 2026-12-02_
 
 ## Current focus
 
-- **MVP:** 07 — Workout routine builder (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 06 — Exercise catalogue ([spec](features/exercise-catalogue.md)), commit
-  `975ddd7`
+- **MVP:** 08 — Training plans (next; **not started, awaiting authorization**)
+- **Last completed:** MVP 07 — Workout routine builder
+  ([spec](features/workout-routine-builder.md)), not yet committed
 
 ## Completed
 
@@ -74,20 +74,31 @@ _Last updated: 2026-12-02_
      exercise page.
   3. Lists page: add, rename, deactivate entries, usage counts.
   4. Routes, "Exercises" menu item, tests, docs.
+- **MVP 07 — Workout routine builder** (2026-12-02, not yet committed). Product owner rules:
+  private per trainer (C42), per-set targets (C43), simple ordered list (C44), built from
+  existing patterns without an external design (C45). Defaults R33–R35. Details in the
+  [spec](features/workout-routine-builder.md):
+  1. `routines`, `routine_exercises` (soft-deleted), `routine_exercise_sets`; permissions
+     `manage routines`, `manage all routines`; Trainer role starts with `manage routines`;
+     `App\Support\Duration` (seconds / m:ss / h:mm:ss).
+  2. Routine list ("My Routines", or all with an owner filter) and new-routine modal.
+  3. Builder: details, add/edit exercise with set rows, move up/down, remove, deactivate.
+  4. Routes, "Routines" menu item, tests, docs.
 
-## Verification (MVP 06)
+## Verification (MVP 07)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php artisan test` | **303 passed, 0 failed** (1434 assertions) | In-memory SQLite. 285 at MVP 05 |
-| Manual UI check (built-in browser, scratch DB, Admin) | Validation errors shown together; exercise added, listed and opened; lists page usage counts; category added. No server errors | Trainer view, filters, rename, deactivate tested automatically only. Mobile not checked |
+| `php artisan test` | **321 passed, 0 failed** (1557 assertions) | In-memory SQLite. 303 at MVP 06 |
+| Manual UI check (built-in browser, scratch DB, Trainer) | Routine created; exercise with 3 set rows added; duration error shown then fixed; reorder works. No server errors | Edit, remove, deactivate, 403 on others' routines, Admin view tested automatically only. Mobile not checked |
 | MySQL | Not verified | Staging in MVP 17 |
 | `npm run prod` | Not re-run | No files under `resources/assets` changed |
 | Template preserved | Existing Sneat components only | Code review + browser check |
 
-MVP 02–05 verification is recorded in their specs
+MVP 02–06 verification is recorded in their specs
 ([02](features/client-management-assessments.md), [03](features/financial-management.md),
-[04](features/trainer-management.md), [05](features/training-groups.md)).
+[04](features/trainer-management.md), [05](features/training-groups.md),
+[06](features/exercise-catalogue.md)).
 
 ## Outstanding
 
@@ -125,20 +136,23 @@ MVP 02–05 verification is recorded in their specs
 18. Product owner to confirm MVP 06 assumptions R31 (exercise permissions) and R32 (one equipment
     entry per exercise, list rules) and the starter lists. Trainer roles created before MVP 06
     (dev databases only) need `view exercises` granted on the Roles page.
+19. Product owner to confirm MVP 07 assumptions R33 (routine permissions, owner fixed), R34 (units:
+    lb, seconds, metres; ranges) and R35 (routine rules). Trainer roles created before MVP 07 (dev
+    only) need `manage routines` granted on the Roles page.
 
 ## Blockers
 
-- None for MVP 07. O6 (shared or individual group prescriptions) is needed by MVP 08. See
-  [decisions.md](decisions.md).
+- **O6** (one shared prescription for a group, or individualised per member) must be resolved
+  before MVP 08's group plans. See [decisions.md](decisions.md).
 
 ## Next action
 
-1. When the user authorizes MVP 07: create `docs/features/workout-routine-builder.md` from the
-   template (reusable routines of catalogue exercises with ordered entries and targets for sets
-   and the exercise's tracked measures; confirm with the product owner who builds routines,
-   whether routines are shared or per trainer, and units for duration/distance). The roadmap
-   recommends an external design phase for the builder: settle behaviour and data first, then ask
-   the user whether to do a design brief or implement directly from existing patterns.
+1. When the user authorizes MVP 08: ask the product owner to resolve O6, and decide whether a plan
+   copies a routine's contents when assigned (later routine edits don't change existing plans)
+   or references it; also plan dates/length and who can assign (own clients and groups only?).
+   Then create `docs/features/training-plans.md` from the template. The roadmap recommends an
+   external design phase: settle behaviour and data first, then ask whether to do a design brief
+   or build from existing patterns (as C45 did for routines).
 
 ## Repository state
 

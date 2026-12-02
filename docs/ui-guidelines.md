@@ -207,6 +207,8 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Detail page with two managed child lists: live client search to add, inline remove row (date + reason), capacity / full state, history in `<details>` | `Livewire/TrainingGroup/Show.php`, `views/livewire/training-group/show.blade.php` |
 | List with several `#[Url]` filters + clear, `modal-lg` add/edit form with selects and a tick-box group validated as one field (`form.measures`) | `Livewire/Exercise/All.php`, `views/livewire/exercise/all.blade.php` |
 | Several small lookup lists on one page (one card each, shared rename modal, usage counts) | `Livewire/Exercise/Lists.php`, `views/livewire/exercise/lists.blade.php` |
+| Ordered child list with move up/down, and a `modal-lg` form with repeatable rows (add row copies the last, remove row, per-row errors, columns depend on a live select) | `Livewire/Routine/Show.php`, `views/livewire/routine/show.blade.php` |
+| One modal partial reused for add (list page) and edit (detail page) | `views/livewire/routine/partials/details-modal.blade.php` |
 
 ## Observations
 

@@ -79,12 +79,18 @@ class PermissionSeeder extends Seeder
         // MVP 06: exercise catalogue (C41, R31). "manage" also covers the lists.
         'view exercises',
         'manage exercises',
+
+        // MVP 07: workout routines (C42, R33). "manage routines" covers the user's own routines;
+        // "manage all routines" covers everyone's.
+        'manage routines',
+        'manage all routines',
     ];
 
-    /** Permissions the Trainer role starts with (R26, C41). Only applied when the role is first created. */
+    /** Permissions the Trainer role starts with (R26, C41, R33). Only applied when the role is first created. */
     public const TRAINER_ROLE_PERMISSIONS = [
         'view assigned clients',
         'view exercises',
+        'manage routines',
     ];
 
     public function run()
