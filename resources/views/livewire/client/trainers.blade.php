@@ -87,6 +87,23 @@
         @endif
       @endif
 
+      <div class="mt-4">
+        <small class="text-muted d-block mb-1">Training groups</small>
+        @forelse($groupMemberships as $membership)
+          <span class="d-inline-block me-3 mb-1" wire:key="client-group-{{ $membership->id }}">
+            @can('view', $membership->group)
+              <a href="{{ route('training-groups.show', ['group' => $membership->training_group_id]) }}">{{ $membership->group->name }}</a>
+            @else
+              {{ $membership->group->name }}
+            @endcan
+            <small class="text-muted">since {{ $membership->joined_on->format('M d, Y') }}</small>
+            @unless($membership->group->is_active)<span class="badge bg-label-secondary ms-1">Inactive group</span>@endunless
+          </span>
+        @empty
+          <span class="text-muted small">Not in any training group.</span>
+        @endforelse
+      </div>
+
       @if($past->isNotEmpty())
         <details class="mt-4">
           <summary class="text-muted">Past trainers ({{ $past->count() }})</summary>

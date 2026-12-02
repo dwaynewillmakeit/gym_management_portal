@@ -34,7 +34,7 @@ the supported dev environment.
   `->extends('layouts.app')`. The dashboard is a Blade view (`welcome.blade.php`) embedding
   `@livewire('dashboard')`.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
-  Existing areas: `Auth`, `Client`, `Finance`, `Membership`, `Payment`, `Role`, `Trainer`, `User`,
+  Existing areas: `Auth`, `Client`, `Finance`, `Membership`, `Payment`, `Role`, `Trainer`, `TrainingGroup`, `User`,
   plus `Dashboard`.
 - **Form objects** in `app/Livewire/Forms/` hold fields, `rules()` and a `FIELDS` constant used for
   `forceFill($form->only(Form::FIELDS))`. Models do not use `$fillable` broadly.
@@ -46,7 +46,9 @@ the supported dev environment.
   `FinanceCategory` (income/expense, deactivated never deleted), `FinanceTransaction` (other income
   and expenses, single-entry, soft-deleted; membership payments stay in `payment_records`),
   `TrainerProfile` (one per staff `User` with the `Trainer` role; deactivated, never deleted),
-  `ClientTrainerAssignment` (current while `ended_on` is null; ended, never deleted), plus the legacy
+  `ClientTrainerAssignment` (current while `ended_on` is null; ended, never deleted),
+  `TrainingGroup` (optional capacity; deactivated, never deleted) with `TrainingGroupMember` and
+  `TrainingGroupTrainer` (current while `left_on` / `ended_on` is null; never deleted), plus the legacy
   read-only `ProgressReport` (backfill source; the old client measurement columns are likewise no
   longer written). The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
   `deleted_by`. Payments, assessments and notes soft-delete. Memberships are never deleted
@@ -65,7 +67,8 @@ the supported dev environment.
 - **Dates**: use the `App\Casts\DateOnly` cast for pure date columns (stores `Y-m-d`, so SQLite
   string comparisons work). Show timestamps with `->copy()->setTimezone(config('gym.timezone'))`.
 - **Menu** comes from `resources/menu/verticalMenu.json` via `MenuServiceProvider`. Items may carry
-  a `permission` key; the menu Blade skips items the user can't access and hides empty groups.
+  a `permission` key (a name, or a list meaning "any of"); the menu Blade skips items the user can't
+  access and hides empty groups.
 - **Gym settings** live in `config/gym.php` (timezone, currency, payment methods, legacy warning days).
 - No scheduler tasks, no queued jobs, no mail sending yet.
 
@@ -85,8 +88,9 @@ Also:
   (record belongs to the parent, the Admin role cannot be renamed, users cannot disable
   themselves) live in components and must be tested.
 - Client visibility: `view clients` sees every client; `view assigned clients` alone limits the
-  client list and profiles to the user's current trainer assignments (`ClientPolicy::view` /
-  `viewAll`, `Client::scopeAssignedTo`). New client-related pages must respect this.
+  client list and profiles to the user's current trainer assignments and the current members of
+  active groups they lead (`ClientPolicy::view` / `viewAll`, `Client::scopeAssignedTo`), and the
+  group list to groups they lead (`TrainingGroupPolicy`). New client-related pages must respect this.
 - Mark IDs that the browser must not change with `#[Locked]`.
 - Sensitive figures go into view data, not public component properties (public properties are
   serialized to the browser).

@@ -91,6 +91,41 @@
       </div>
 
       <div class="card mb-4">
+        <h5 class="card-header">Training groups <span class="badge bg-label-primary ms-1">{{ $groups->count() }}</span></h5>
+        <div class="table-responsive text-nowrap">
+          <table class="table table-hover table-sm">
+            <thead>
+            <tr>
+              <th>Group</th>
+              <th>Members</th>
+              <th>Leading since</th>
+            </tr>
+            </thead>
+            <tbody class="table-border-bottom-0">
+            @forelse($groups as $row)
+              <tr wire:key="trainer-group-{{ $row->id }}">
+                <td>
+                  @can('view', $row->group)
+                    <a href="{{ route('training-groups.show', ['group' => $row->training_group_id]) }}">{{ $row->group->name }}</a>
+                  @else
+                    {{ $row->group->name }}
+                  @endcan
+                  @unless($row->group->is_active)<span class="badge bg-label-secondary ms-1">Inactive</span>@endunless
+                </td>
+                <td>{{ $row->group->current_members_count }}{{ $row->group->capacity ? ' / '.$row->group->capacity : '' }}</td>
+                <td>{{ $row->started_on->format('M d, Y') }}</td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="3" class="text-center text-muted py-4">Not leading any training group.</td>
+              </tr>
+            @endforelse
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mb-4">
         <h5 class="card-header">Past assignments</h5>
         <div class="table-responsive text-nowrap">
           <table class="table table-sm">

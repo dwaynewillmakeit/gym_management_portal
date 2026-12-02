@@ -18,11 +18,11 @@
 
   <ul class="menu-inner py-1">
     @foreach ($menuData[0]->menu as $menu)
-    {{-- Optional "permission" keys hide links the user can't open; a group with no visible links is hidden. --}}
-    @if (isset($menu->permission) && ! auth()->user()?->can($menu->permission))
+    {{-- Optional "permission" keys (a name, or a list meaning "any of") hide links the user can't open; a group with no visible links is hidden. --}}
+    @if (isset($menu->permission) && ! auth()->user()?->canAny((array) $menu->permission))
       @continue
     @endif
-    @if (isset($menu->submenu) && collect($menu->submenu)->every(fn ($item) => isset($item->permission) && ! auth()->user()?->can($item->permission)))
+    @if (isset($menu->submenu) && collect($menu->submenu)->every(fn ($item) => isset($item->permission) && ! auth()->user()?->canAny((array) $item->permission)))
       @continue
     @endif
 

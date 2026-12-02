@@ -172,6 +172,8 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
   state works.
 - Every menu target must also be protected by `can:` middleware. Add a `"permission": "<name>"` key
   to the menu item so it is hidden from users without it (a group with no visible child is hidden).
+  The key may also be a list, meaning "any of" (e.g. Training Groups: `["view training groups",
+  "view assigned clients"]`).
   Items without the key are always shown; the older entries get keys in MVP 15.
 
 ## New reusable components
@@ -202,6 +204,7 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Lookup list grouped by type + activate/deactivate | `Livewire/Finance/Categories.php`, `views/livewire/finance/categories.blade.php` |
 | Profile card with inline assign form, inline "end" form (date + reason) and collapsible history (`<details>`) | `Livewire/Client/Trainers.php`, `views/livewire/client/trainers.blade.php` |
 | List + onboarding modal that picks an existing record + deactivate with side effects (`wire:confirm`) | `Livewire/Trainer/All.php`, `views/livewire/trainer/all.blade.php` |
+| Detail page with two managed child lists: live client search to add, inline remove row (date + reason), capacity / full state, history in `<details>` | `Livewire/TrainingGroup/Show.php`, `views/livewire/training-group/show.blade.php` |
 
 ## Observations
 

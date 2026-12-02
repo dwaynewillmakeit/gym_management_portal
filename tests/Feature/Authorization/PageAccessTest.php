@@ -28,6 +28,7 @@ class PageAccessTest extends TestCase
             'expenses' => ['/finance/expenses', 'view expenses'],
             'finance categories' => ['/finance/categories', 'manage finance categories'],
             'trainers' => ['/trainers', 'view trainers'],
+            'training groups' => ['/training-groups', 'view training groups'],
         ];
     }
 

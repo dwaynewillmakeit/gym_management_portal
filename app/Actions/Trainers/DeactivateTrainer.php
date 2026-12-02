@@ -8,8 +8,9 @@ use App\Support\BusinessDate;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Deactivates a trainer and ends all their current client assignments today
- * (decisions R28), in one transaction. Returns how many assignments ended.
+ * Deactivates a trainer and ends all their current client and group
+ * assignments today (decisions R28, MVP 05), in one transaction. Returns how
+ * many client assignments ended.
  */
 class DeactivateTrainer
 {
@@ -23,14 +24,21 @@ class DeactivateTrainer
             $today = BusinessDate::today();
             $ended = 0;
 
-            foreach ($trainer->currentAssignments()->get() as $assignment) {
-                $assignment->forceFill([
-                    // Never end before it started (e.g. one starting today).
-                    'ended_on' => $assignment->started_on->greaterThan($today) ? $assignment->started_on : $today,
+            $end = function ($row) use ($actor, $today) {
+                $row->forceFill([
+                    // Never end before it started.
+                    'ended_on' => $row->started_on->greaterThan($today) ? $row->started_on : $today,
                     'end_reason' => self::END_REASON,
                     'ended_by' => $actor->id,
                 ])->save();
+            };
+
+            foreach ($trainer->currentAssignments()->get() as $assignment) {
+                $end($assignment);
                 $ended++;
+            }
+            foreach ($trainer->groupAssignments()->current()->get() as $groupRow) {
+                $end($groupRow);
             }
 
             if ($trainer->is_active) {

@@ -36,6 +36,9 @@ class Show extends Component
         ->with(['client:id,name', 'ender:id,name'])
         ->orderByDesc('ended_on')->orderByDesc('id')
         ->paginate(10, ['*'], 'pastPage'),
+      'groups' => $this->trainer->groupAssignments()->current()
+        ->with(['group' => fn ($g) => $g->withCount('currentMembers')])
+        ->orderBy('started_on')->get(),
     ])->extends('layouts.app');
   }
 }

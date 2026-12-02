@@ -39,7 +39,7 @@ class TrainerVisibilityTest extends TestCase
             ->assertSee('Mine Maria')
             ->assertDontSee('Ended Eddie')
             ->assertDontSee('Other Olive')
-            ->assertSee('Showing the clients currently assigned to you.');
+            ->assertSee('Showing the clients currently assigned to you or in the groups you lead.');
     }
 
     public function test_trainer_with_no_clients_sees_an_empty_list(): void

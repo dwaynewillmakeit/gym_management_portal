@@ -74,11 +74,23 @@ class Client extends Model
         return $this->hasMany(ClientTrainerAssignment::class);
     }
 
-    /** Clients currently assigned to the user's trainer profile (decisions C32). */
+    public function groupMemberships(): HasMany
+    {
+        return $this->hasMany(TrainingGroupMember::class);
+    }
+
+    /**
+     * Clients the user may see as a trainer (decisions C32, C35): currently
+     * assigned to them individually, or current members of an active group
+     * they currently lead.
+     */
     public function scopeAssignedTo(Builder $q, User $user): Builder
     {
-        return $q->whereHas('trainerAssignments', fn ($a) => $a->current()
-            ->whereHas('trainer', fn ($t) => $t->where('user_id', $user->id)));
+        return $q->where(fn ($w) => $w
+            ->whereHas('trainerAssignments', fn ($a) => $a->current()
+                ->whereHas('trainer', fn ($t) => $t->where('user_id', $user->id)))
+            ->orWhereHas('groupMemberships', fn ($m) => $m->current()
+                ->whereHas('group', fn ($g) => $g->ledBy($user))));
     }
 
     /** Clients with a current assignment to the given trainer profile. */
@@ -89,9 +101,7 @@ class Client extends Model
 
     public function isAssignedTo(User $user): bool
     {
-        return $this->trainerAssignments()->current()
-            ->whereHas('trainer', fn ($t) => $t->where('user_id', $user->id))
-            ->exists();
+        return static::whereKey($this->id)->assignedTo($user)->exists();
     }
 
     /**

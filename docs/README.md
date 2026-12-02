@@ -8,7 +8,7 @@ Start with [../AGENTS.md](../AGENTS.md) (project instructions) and [progress.md]
 | [progress.md](progress.md) | **Current** focus, verified baseline, outstanding issues, next action |
 | [decisions.md](decisions.md) | Confirmed decisions, recommendations/assumptions, open questions |
 | [ui-guidelines.md](ui-guidelines.md) | Actual Sneat Bootstrap 5 UI conventions, reference screens, observed inconsistencies |
-| [features/](features/README.md) | Per-MVP feature specifications and the spec template ([MVP 01 membership management](features/membership-management.md), [MVP 02 client management and assessments](features/client-management-assessments.md), [MVP 03 financial management](features/financial-management.md), [MVP 04 trainer management](features/trainer-management.md)) |
+| [features/](features/README.md) | Per-MVP feature specifications and the spec template ([MVP 01 membership management](features/membership-management.md), [MVP 02 client management and assessments](features/client-management-assessments.md), [MVP 03 financial management](features/financial-management.md), [MVP 04 trainer management](features/trainer-management.md), [MVP 05 training groups](features/training-groups.md)) |
 | [deployment.md](deployment.md) | Hostinger setup, deploy, assets, rollback |
 | [01-technical-specification.md](01-technical-specification.md) | As-built spec: stack, architecture and deployment diagrams, routes, Livewire components, authorization, ERD, data dictionary, process flowcharts, page inventory |
 | [02-review-findings.md](02-review-findings.md) | Security, data, code, UX/page and hosting findings with severity and fixes |

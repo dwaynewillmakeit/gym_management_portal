@@ -64,6 +64,9 @@ class Trainers extends Component
           ->sortBy(fn ($t) => $t->user->name)
         : collect(),
       'today' => BusinessDate::today()->format('Y-m-d'),
+      // Read only here; members are managed on the group page (MVP 05).
+      'groupMemberships' => $this->client->groupMemberships()->current()
+        ->with('group:id,name,is_active')->orderBy('joined_on')->get(),
     ]);
   }
 

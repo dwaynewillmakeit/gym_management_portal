@@ -56,6 +56,13 @@
       "permission": "view trainers"
     },
     {
+      "url": "/training-groups",
+      "name": "Training Groups",
+      "icon": "menu-icon tf-icons bx bx-group",
+      "slug": "training-groups.all",
+      "permission": ["view training groups", "view assigned clients"]
+    },
+    {
       "name": "Finance",
       "icon": "menu-icon tf-icons bx bx-wallet",
       "slug": "finance",

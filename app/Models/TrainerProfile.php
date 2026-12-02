@@ -47,6 +47,11 @@ class TrainerProfile extends Model
         return $this->assignments()->current();
     }
 
+    public function groupAssignments(): HasMany
+    {
+        return $this->hasMany(TrainingGroupTrainer::class);
+    }
+
     public function scopeActive(Builder $q): Builder
     {
         return $q->where('is_active', true);

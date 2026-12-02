@@ -43,6 +43,10 @@ Three kinds of entries, kept separate:
 | C31 | Trainer compensation is only recorded as an expense ("Trainer pay", R23); no salary, per-session or commission tracking. Resolves O3 | Keep it simple | Product owner (2026-12-02, MVP 04) |
 | C32 | Trainers see only the clients assigned to them. Staff with `view clients` still see everyone. Resolves O4 | Client privacy | Product owner (2026-12-02, MVP 04) |
 | C33 | A client can have several trainers at the same time. Resolves O5 | Product owner choice | Product owner (2026-12-02, MVP 04) |
+| C34 | A training group can have several trainers at the same time | Product owner choice | Product owner (2026-12-02, MVP 05) |
+| C35 | Trainers also see current members of the active groups they currently lead (client list, profile, and the group itself) | Trainers need their group rosters | Product owner (2026-12-02, MVP 05) |
+| C36 | A client can be in several training groups at the same time | Product owner choice | Product owner (2026-12-02, MVP 05) |
+| C37 | Groups have an optional capacity (maximum current members); blank means no limit | Product owner choice | Product owner (2026-12-02, MVP 05) |
 | C29 | One `body_assessments` history holds the 11 current measurements (weight, BMI, body fat %, muscle, bone, water %, waist, thigh, leg, arm, bust), all optional; the client's initial measurements and progress reports are migrated into it | Single numeric history (review D2, D3) | Product owner (2026-12-02, MVP 02) |
 
 ## Recommendations and assumptions
@@ -77,12 +81,14 @@ Three kinds of entries, kept separate:
 | R26 | Onboarding picks an existing active staff account (created on the Users page) and adds a trainer profile (phone, specialties, bio, start date); the user gets the `Trainer` role. The seeder creates the `Trainer` role with `view assigned clients` only when the role is first created, so later Roles-page changes are kept | Reuses the existing account and password flow; no duplicate user form | Assumption (MVP 04) |
 | R27 | Trainer permissions: `view trainers`, `manage trainers` (onboard, edit, deactivate), `assign trainers` (assign and end), `view assigned clients` (C32). Admin only by default, apart from the Trainer role's starting permission | Separate who manages trainers from who assigns clients | Assumption (MVP 04) |
 | R28 | Assignments need an Active client, an active trainer profile and an active login; one current assignment per client and trainer; start date not in the future and not before 2000-01-01; ending records date (start ≤ end ≤ today), optional reason and who. Never deleted. Deactivating a trainer ends their current assignments today ("Trainer deactivated"); reactivating does not restore them. Marking a client inactive does not end assignments | Keeps history; avoids inactive trainers still seeing clients | Assumption (MVP 04); rules in `AssignTrainer`, `DeactivateTrainer`, `Client\Trainers` |
+| R29 | Group permissions: `view training groups`, `manage training groups` (create, edit, deactivate, members, trainers). Trainers with only `view assigned clients` see the active groups they lead, read only. Admin only by default | Few staff manage groups; trainers need read access to their rosters | Assumption (MVP 05) |
+| R30 | Group rules: unique names; members need an Active client and an active group, trainers an assignable trainer and an active group; no duplicate current member or trainer; join/start dates not in the future or before 2000-01-01; leaving/ending date between start and today, optional reason, who; never deleted. Capacity can't be set below current members. Deactivating a group keeps members and trainers but blocks additions and trainer visibility until reactivated. Deactivating a trainer also ends their group assignments | Keeps history; reversible deactivation | Assumption (MVP 05); rules in `AddGroupMember`, `AssignGroupTrainer`, `TrainingGroupForm`, `TrainingGroup\Show` |
 
 ## Open decisions
 
 | # | Question | Needed by |
 |---|---|---|
-| O6 | Group training: one shared prescription, or individualised per member? | MVP 05 / 08 |
+| O6 | Group training: one shared prescription, or individualised per member? | MVP 08 |
 | O7 | Trainer availability and scheduling rules (working hours, conflicts, capacity) | MVP 09 |
 | O10 | Client progress report delivery: on-screen only, PDF, email? | MVP 12 / 14 |
 | O11 | Refund policy for memberships (cancellation without refund is implemented, R15). Not built in MVP 03; membership payments stay immutable | Before MVP 13 (affects revenue figures) |
@@ -93,4 +99,5 @@ current period), O16 → R11 (assumption). O2 did not affect MVP 01: plans are g
 training billing. Resolved in MVP 02: O9 → C26. Addressed in MVP 03 by documented defaults,
 awaiting product owner confirmation: O1 → R21 (single-entry), O8 → R22 (no inventory); O3 partly
 (R23, pay as an expense). Resolved in MVP 04: O2 → C30 (billing deferred), O3 → C31, O4 → C32,
-O5 → C33.
+O5 → C33. MVP 05 group rules decided by the product owner as C34–C37; O6 (shared or individual
+group prescriptions) stays open for MVP 08.

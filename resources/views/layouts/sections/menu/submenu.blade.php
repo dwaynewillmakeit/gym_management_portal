@@ -2,7 +2,7 @@
   @if (isset($menu))
   @foreach ($menu as $submenu)
   {{-- Optional "permission" key in verticalMenu.json hides links the user can't open. --}}
-  @if (isset($submenu->permission) && ! auth()->user()?->can($submenu->permission))
+  @if (isset($submenu->permission) && ! auth()->user()?->canAny((array) $submenu->permission))
     @continue
   @endif
 

@@ -4,9 +4,9 @@ _Last updated: 2026-12-02_
 
 ## Current focus
 
-- **MVP:** 05 — Training groups (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 04 — Trainer management ([spec](features/trainer-management.md)),
-  commit `ad662af`
+- **MVP:** 06 — Exercise catalogue (next; **not started, awaiting authorization**)
+- **Last completed:** MVP 05 — Training groups ([spec](features/training-groups.md)), not yet
+  committed
 
 ## Completed
 
@@ -52,19 +52,31 @@ _Last updated: 2026-12-02_
   4. Client list and profile limited to assigned clients for `view assigned clients`; trainer
      column and filter.
   5. Routes, permission-aware "Trainers" menu item, tests, docs.
+- **MVP 05 — Training groups** (2026-12-02, uncommitted). Product owner rules: several trainers
+  per group (C34), trainers see members of groups they lead (C35), clients in several groups
+  (C36), optional capacity (C37). Defaults R29–R30. Details in the
+  [spec](features/training-groups.md):
+  1. `training_groups`, `training_group_members`, `training_group_trainers` (history kept, never
+     deleted); permissions `view training groups`, `manage training groups`.
+  2. Groups page (add/edit modal, deactivate/reactivate, "My Training Groups" for trainers) and
+     group page (assign/remove trainers, search/add/remove members, capacity, history).
+  3. Trainer visibility extended to members of active groups they lead; groups listed on the client
+     profile and trainer page; deactivating a trainer also ends their group roles.
+  4. Menu `permission` may be a list ("any of"); routes, tests, docs.
 
-## Verification (MVP 04)
+## Verification (MVP 05)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php artisan test` | **262 passed, 0 failed** | In-memory SQLite. 233 at MVP 03 |
-| Manual UI check (built-in browser, scratch DB) | Admin: onboarding (validation, save), assign, inline end, history, client list trainer column/filter, inactive client blocked. Trainer login: only assigned client listed, own profile opens, other/ended client, edit and `/trainers` 403. Mobile 375 px | Deactivate dialog not clicked in browser (tested automatically). Tablet / non-Chromium not checked |
+| `php artisan test` | **285 passed, 0 failed** (1347 assertions) | In-memory SQLite. 262 at MVP 04 |
+| Manual UI check (built-in browser, scratch DB) | Admin: create group with capacity, assign trainer, search/add members, full state. Trainer: empty "My Training Groups" before; after, client list shows group members plus individual client, group page and member profile open, other client 403. No server errors | Remove/end forms and deactivate dialog not clicked in browser (tested automatically). Mobile not re-checked |
 | MySQL | Not verified | Staging in MVP 17 |
 | `npm run prod` | Not re-run | No files under `resources/assets` changed |
 | Template preserved | Existing Sneat components only | Code review + browser check |
 
-MVP 02 and MVP 03 verification is recorded in their specs
-([02](features/client-management-assessments.md), [03](features/financial-management.md)).
+MVP 02–04 verification is recorded in their specs
+([02](features/client-management-assessments.md), [03](features/financial-management.md),
+[04](features/trainer-management.md)).
 
 ## Outstanding
 
@@ -97,22 +109,24 @@ MVP 02 and MVP 03 verification is recorded in their specs
     clients, so don't grant `view memberships` to the Trainer role without reviewing this (MVP 15).
 16. Product owner to confirm MVP 04 assumptions R26 (onboard from existing staff account), R27
     (permissions), R28 (assignment rules, deactivation ends assignments).
+17. Product owner to confirm MVP 05 assumptions R29 (group permissions) and R30 (group rules,
+    reversible group deactivation).
 
 ## Blockers
 
-- MVP 05 depends on open decision O6 (group training: shared or individual prescription) only
-  where it affects plans (MVP 08); group membership and trainer assignment can start without it.
-  See [decisions.md](decisions.md).
+- None for MVP 06. O6 (shared or individual group prescriptions) is needed by MVP 08. See
+  [decisions.md](decisions.md).
 
 ## Next action
 
-1. When the user authorizes MVP 05: create `docs/features/training-groups.md` from the template
-   (groups of clients with an assigned trainer, reusing `TrainerProfile`; decide whether trainers
-   with `view assigned clients` also see group members, extending `Client::scopeAssignedTo`).
+1. Get authorization to commit MVP 05 (files listed in the spec's Files section).
+2. When the user authorizes MVP 06: create `docs/features/exercise-catalogue.md` from the template
+   (exercises with category, equipment, measurement type; confirm the category / equipment lists
+   and measurement types — reps, weight, duration, distance — with the product owner).
 
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`; MVP 05 in the working tree, uncommitted. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).

@@ -70,6 +70,11 @@ class PermissionSeeder extends Seeder
         'manage trainers',
         'assign trainers',
         'view assigned clients',
+
+        // MVP 05: training groups (R29). Trainers see the groups they lead
+        // through "view assigned clients" (C35).
+        'view training groups',
+        'manage training groups',
     ];
 
     /** Permissions the Trainer role starts with (R26). Only applied when the role is first created. */

@@ -48,6 +48,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/', \App\Livewire\Trainer\All::class)->middleware('can:view trainers')->name('trainers.all');
   });
 
+  // Trainers with only "view assigned clients" may open the groups they lead (TrainingGroupPolicy, C35).
+  Route::prefix('training-groups')->group(function () {
+    Route::get('/{group}', \App\Livewire\TrainingGroup\Show::class)->whereNumber('group')->middleware('can:view,group')->name('training-groups.show');
+    Route::get('/', \App\Livewire\TrainingGroup\All::class)->middleware('can:viewAny,App\Models\TrainingGroup')->name('training-groups.all');
+  });
+
   Route::get('users',\App\Livewire\User\All::class)->middleware('can:view user accounts')->name('users.all');
   Route::get('roles', \App\Livewire\Role\All::class)->middleware('can:manage roles')->name('roles.all');
 

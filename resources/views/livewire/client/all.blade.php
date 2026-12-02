@@ -39,7 +39,7 @@
             @endif
           </div>
           @if($onlyAssigned)
-            <p class="text-muted small mb-3">Showing the clients currently assigned to you.</p>
+            <p class="text-muted small mb-3">Showing the clients currently assigned to you or in the groups you lead.</p>
           @endif
       </div>
       <div class="table-responsive text-nowrap">

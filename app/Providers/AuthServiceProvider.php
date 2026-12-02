@@ -11,6 +11,8 @@ use App\Models\Membership;
 use App\Models\MembershipPlan;
 use App\Models\ClientTrainerAssignment;
 use App\Models\TrainerProfile;
+use App\Models\TrainingGroup;
+use App\Policies\TrainingGroupPolicy;
 use App\Policies\ClientTrainerAssignmentPolicy;
 use App\Policies\TrainerProfilePolicy;
 use App\Models\PaymentRecord;
@@ -52,6 +54,7 @@ class AuthServiceProvider extends ServiceProvider
         FinanceTransaction::class => FinanceTransactionPolicy::class,
         TrainerProfile::class => TrainerProfilePolicy::class,
         ClientTrainerAssignment::class => ClientTrainerAssignmentPolicy::class,
+        TrainingGroup::class => TrainingGroupPolicy::class,
     ];
 
     /**

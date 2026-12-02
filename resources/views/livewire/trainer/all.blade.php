@@ -68,7 +68,7 @@
                   @if($trainer->is_active)
                     <button type="button" class="btn btn-sm btn-outline-secondary"
                             wire:click="deactivate({{ $trainer->id }})"
-                            wire:confirm="Deactivate {{ $trainer->user->name }}? {{ $trainer->current_assignments_count ? 'Their '.$trainer->current_assignments_count.' current client assignment(s) will be ended today. ' : '' }}Their login is not changed.">
+                            wire:confirm="Deactivate {{ $trainer->user->name }}? {{ $trainer->current_assignments_count ? 'Their '.$trainer->current_assignments_count.' current client assignment(s) will be ended today. ' : '' }}They are also removed from the training groups they lead. Their login is not changed.">
                       Deactivate
                     </button>
                   @else
