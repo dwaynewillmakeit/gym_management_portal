@@ -1,0 +1,102 @@
+# Roadmap: Cutz & Curvz Fitness
+
+> Current plan. Supersedes the "Phase 3 / Phase 4" sections of [03-roadmap.md](03-roadmap.md),
+> which remains as historical background. Status is tracked in [progress.md](progress.md);
+> decisions in [decisions.md](decisions.md).
+
+## Product objectives
+
+Give the staff of one gym a single, permission-controlled tool to run memberships, client fitness
+programmes and trainers, and to see how the gym is performing financially and operationally,
+on Hostinger shared hosting.
+
+## Confirmed requirements
+
+- Daily, weekly and monthly membership plans.
+- Full upfront membership payments.
+- Staff-selected renewal start dates.
+- PDF payment receipts with optional email delivery.
+- Unified body assessments and fitness progress.
+- Personal trainer onboarding.
+- Individual client and training group assignments to trainers.
+- Exercise catalogue.
+- Reusable workout routines.
+- Individual and group training plans.
+- Individual and group training schedules.
+- Recording actual workout sets, repetitions, weights, durations and distances.
+- Individual and group fitness progress reports.
+- Income and expense management.
+- Financial reporting.
+- Gym operational performance reporting.
+- Multiple outbound communication channels.
+- Permission-aware dashboards and navigation.
+- Administrative audit history.
+
+## Explicit exclusions
+
+General attendance tracking; gym entry check-ins; client accounts, portals or mobile apps; public
+APIs; public website; multi-branch management; framework replacement; infrastructure needing
+long-running processes (queue daemons, WebSockets, server-side Node).
+
+## Completed legacy phases (unreleased, on `feature/gym-app-improvements`)
+
+| Phase | Outcome | Commit |
+|---|---|---|
+| 0 Safety net | In-memory SQLite tests, smoke tests, safe seeders, `deploy.sh`, deployment guide, root `.htaccess` deny rules | `a2a4d4d` |
+| 1 Authorization and security | Policies, `can:` route middleware, per-action `authorize()`, record scoping, `is_active` enforcement, current-password check, audit columns trait, 403 tests | `d63c85f` |
+| 2 Cleanup and upgrade | Dead code removed; Laravel 9 → 12, Livewire 2 → 3.8 with Form objects, spatie/permission 6, PHPUnit 11, PHP 8.2+ | `d298c4a`…`dc02149` |
+
+## Ordered MVPs
+
+Every MVP covers, where relevant: permissions + policies + `can:` routes, per-action
+authorization, audit columns, data-preserving migrations, validation, and feature tests
+(allowed / forbidden / validation / scoping). "Depends on" lists hard prerequisites only.
+
+| MVP | Name | User outcome | Depends on | Status |
+|---|---|---|---|---|
+| 00 | Project foundation | Agents and developers share accurate docs, a verified test baseline and an ordered plan | Phases 0–2 | Complete |
+| 01 | Membership management | Staff define daily/weekly/monthly plans, sell a membership paid in full upfront with a chosen start date, see each client's current membership status and expiry, and issue a PDF receipt (optionally emailed) | 00 | **Next** |
+| 02 | Client management and assessments | Staff keep cleaner client records (status, nullable email, notes) and record body assessments in one numeric history, with existing measurements migrated | 00 (01 recommended first) | Planned |
+| 03 | Financial management | Staff record income (membership payments plus other income) and expenses by category, and see basic income/expense summaries | 01 | Planned |
+| 04 | Trainer management | Admins onboard personal trainers (staff user + trainer profile) and assign individual clients to them; trainers see their assigned clients | 02 | Planned |
+| 05 | Training groups | Staff create training groups, add clients and assign a trainer | 04 | Planned |
+| 06 | Exercise catalogue | Staff maintain a catalogue of exercises (category, equipment, measurement type) | 00 | Planned |
+| 07 | Workout routine builder | Trainers build reusable routines from catalogue exercises with target sets/reps/weight/duration/distance | 06 | Planned |
+| 08 | Training plans | Trainers assign routines to a client or group as a dated training plan | 05, 07 | Planned |
+| 09 | Training scheduling | Trainers schedule individual and group sessions against plans | 08 | Planned |
+| 10 | Individual workout logging | Trainers record what a client actually did per exercise (sets, reps, weight, duration, distance) | 09 | Planned |
+| 11 | Group workout logging | Trainers record a group session efficiently, per participating client | 10 | Planned |
+| 12 | Fitness progress reporting | Staff view individual and group progress (assessments and workout performance over time) | 02, 10, 11 | Planned |
+| 13 | Gym performance reporting | Managers see financial reports and operational KPIs (active/expiring/lapsed members, revenue, expenses, trainer activity) | 01, 03 (04–11 for training KPIs) | Planned |
+| 14 | Client communication | Staff send receipts, expiry reminders and messages by email, with SMS/WhatsApp providers pluggable; scheduled sends run from cron | 01 (provider decision for SMS/WhatsApp) | Planned |
+| 15 | Operational dashboard | Each role sees a dashboard and menu filtered to its permissions | 01, 03, 13 | Planned |
+| 16 | Administration and audit | Admins browse an audit history of who changed what, and manage settings | 01–15 (can start earlier) | Planned |
+| 17 | Release readiness | Data migration rehearsal on a production copy, staging deploy, Hostinger PHP 8.2+, cron, backups, full regression, combined production release | All | Planned |
+
+```mermaid
+flowchart LR
+  M00[00 Foundation] --> M01[01 Memberships]
+  M00 --> M02[02 Clients & assessments]
+  M00 --> M06[06 Exercises]
+  M01 --> M03[03 Finance]
+  M02 --> M04[04 Trainers] --> M05[05 Groups]
+  M06 --> M07[07 Routines]
+  M05 --> M08[08 Plans]
+  M07 --> M08 --> M09[09 Scheduling] --> M10[10 Individual logging] --> M11[11 Group logging]
+  M02 --> M12[12 Progress reports]
+  M11 --> M12
+  M01 --> M13[13 Gym performance]
+  M03 --> M13
+  M01 --> M14[14 Communication]
+  M13 --> M15[15 Dashboard]
+  M15 --> M16[16 Admin & audit] --> M17[17 Release]
+```
+
+## Combined release strategy
+
+- All MVPs are development milestones on `feature/gym-app-improvements`. Nothing is deployed
+  individually.
+- One production release after MVP 17: merge to `main`, deploy to a staging subdomain with a copy of
+  production data, verify data migrations and smoke tests, back up production, then run
+  `deploy.sh` on production. See [deployment.md](deployment.md).
+- Production must be on PHP 8.2+ (web and CLI) and have the scheduler cron before the release.
