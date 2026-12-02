@@ -34,17 +34,20 @@ the supported dev environment.
   `->extends('layouts.app')`. The dashboard is a Blade view (`welcome.blade.php`) embedding
   `@livewire('dashboard')`.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
-  Existing areas: `Auth`, `Client`, `Membership`, `Payment`, `ProgressReport`, `Role`, `User`, plus
-  `Dashboard`.
+  Existing areas: `Auth`, `Client`, `Membership`, `Payment`, `Role`, `User`, plus `Dashboard`.
 - **Form objects** in `app/Livewire/Forms/` hold fields, `rules()` and a `FIELDS` constant used for
   `forceFill($form->only(Form::FIELDS))`. Models do not use `$fillable` broadly.
-- **Child records** (payments, progress reports) are edited in Bootstrap modals inside nested
-  components on the client profile and always loaded through the parent relation
-  (`$this->client->paymentRecords()->findOrFail($id)`).
-- **Models** (`app/Models`): `User`, `Client`, `MembershipPlan`, `Membership`, `PaymentRecord`,
-  `ProgressReport`. The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
-  `deleted_by`. `PaymentRecord` and `ProgressReport` soft-delete. Memberships are never deleted
+- **Child records** (payments, assessments, notes) are edited inside nested components on the client
+  profile and always loaded through the parent relation
+  (`$this->client->bodyAssessments()->findOrFail($id)`).
+- **Models** (`app/Models`): `User`, `Client` (staff-set `status` Active/Inactive, never deleted),
+  `MembershipPlan`, `Membership`, `PaymentRecord`, `BodyAssessment`, `ClientNote`, plus the legacy
+  read-only `ProgressReport` (backfill source; the old client measurement columns are likewise no
+  longer written). The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
+  `deleted_by`. Payments, assessments and notes soft-delete. Memberships are never deleted
   (cancelled instead); plans are deactivated, never deleted.
+- **Measurements**: defined once in `App\Support\Assessments\Metrics` (column, label, unit, sanity
+  range). Fixed units: lb, inches, %. Don't hard-code measurement lists elsewhere.
 - **Actions** (`app/Actions/<Area>/`): multi-step or financial writes that must be atomic, e.g.
   `Memberships\PurchaseMembership` (transaction, client row lock, idempotency key) and
   `CancelMembership`. Components validate input shape, authorize, then call the action.

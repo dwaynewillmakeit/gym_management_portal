@@ -4,7 +4,9 @@
 
     @if($canView)
       <div class="text-end pe-5 mb-3">
-        @if($client->memberships()->exists())
+        @if(! $client->isActive())
+          {{-- Inactive clients can't be sold a membership until reactivated (R18). --}}
+        @elseif($client->memberships()->exists())
           @can('renew memberships')
             <a href="{{ route('memberships.renew', ['client' => $client->id]) }}" class="btn btn-secondary">Renew Membership</a>
           @endcan

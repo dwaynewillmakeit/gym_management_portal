@@ -47,7 +47,7 @@
                 <div class="row">
                   <div class="col">
                     <div class="mb-3">
-                      <label for="email" class="form-label">Email</label>
+                      <label for="email" class="form-label">Email (optional)</label>
                       <input type="text" class="form-control" id="email" name="email"
                              wire:model.blur="form.email" placeholder="Email">
                       @error('form.email') <span class="error">{{ $message }}</span> @enderror
@@ -136,45 +136,24 @@
                   </div>
                 </div>
 
-                <p class="form-label">Initial Measurements: </p>
-                <div class="row">
-                  <div class="col-md-4">
-                    <div class="mb-3">
-                      <label for="bmi" class="form-label">BMI</label>
-                      <input type="text" class="form-control" id="bmi" placeholder="BMI" wire:model.blur="form.bmi"/>
-                      @error('form.bmi') <span class="error">{{ $message }}</span> @enderror
-                    </div>
+                @if(! $clientId)
+                  <p class="form-label mb-1">Initial Measurements (optional)</p>
+                  <p class="text-muted small mb-3">Saved as the client's initial assessment, dated the start date. Leave blank anything not measured.</p>
+                  <div class="row">
+                    @foreach(\App\Support\Assessments\Metrics::ALL as $key => $metric)
+                      <div class="col-6 col-md-4" wire:key="initial-{{ $key }}">
+                        <div class="mb-3">
+                          <label for="initial-{{ $key }}" class="form-label">{{ \App\Support\Assessments\Metrics::labelWithUnit($key) }}</label>
+                          <input type="text" inputmode="decimal" class="form-control" id="initial-{{ $key }}"
+                                 wire:model.blur="form.measurements.{{ $key }}"/>
+                          @error('form.measurements.'.$key) <span class="error">{{ $message }}</span> @enderror
+                        </div>
+                      </div>
+                    @endforeach
                   </div>
-                  <div class="col-md-4">
-                    <div class="mb-3">
-                      <label for="bone" class="form-label">Bone</label>
-                      <input type="text" class="form-control" id="bone" placeholder="Bone" wire:model.blur="form.bone"/>
-                      @error('form.bone') <span class="error">{{ $message }}</span> @enderror
-                    </div>
-                  </div>
-                  <div class="col-md-4">
-                    <div class="mb-3">
-                      <label for="muscle" class="form-label">Muscle</label>
-                      <input type="text" class="form-control" id="muscle" placeholder="Muscle"
-                             wire:model.blur="form.muscle"/>
-                      @error('form.muscle') <span class="error">{{ $message }}</span> @enderror
-                    </div>
-                  </div>
-                  <div class="col-md-4">
-                    <div class="mb-3">
-                      <label for="fat" class="form-label">Fat</label>
-                      <input type="text" class="form-control" id="fat" placeholder="Fat" wire:model.blur="form.fat"/>
-                      @error('form.fat') <span class="error">{{ $message }}</span> @enderror
-                    </div>
-                  </div>
-                  <div class="col-md-4">
-                    <div class="mb-3">
-                      <label for="water" class="form-label">Water</label>
-                      <input type="text" class="form-control" id="water" placeholder="Water" wire:model.blur="form.water"/>
-                      @error('form.water') <span class="error">{{ $message }}</span> @enderror
-                    </div>
-                  </div>
-                </div>
+                @else
+                  <p class="text-muted small">Measurements are recorded in the Assessments section of the client's profile.</p>
+                @endif
 
                 <div class="row">
                   <div class="col">

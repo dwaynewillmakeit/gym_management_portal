@@ -30,6 +30,12 @@
                 </div>
               </div>
 
+              @unless($client->isActive())
+                <div class="alert alert-warning mt-3 mb-0">
+                  This client is inactive. Reactivate them on their profile before selling a membership.
+                </div>
+              @endunless
+
               @if($renewal && $previous)
                 <hr>
                 <div class="row">
@@ -227,7 +233,7 @@
             <p class="mb-3">{{ Money::isValid($form->amount_received) ? Money::format($form->amount_received) : '—' }}</p>
 
             <button type="submit" class="btn btn-primary w-100" wire:loading.attr="disabled" wire:target="save"
-                    @disabled(! $client || ! $plan)>
+                    @disabled(! $client || ! $plan || ! $client->isActive())>
               <span wire:loading wire:target="save" class="spinner-border spinner-border-sm me-1"></span>
               Confirm Membership &amp; Payment
             </button>

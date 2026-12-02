@@ -3,6 +3,7 @@
 namespace App\Livewire\Client;
 
 use App\Enums\ClientMembershipStatus;
+use App\Enums\ClientStatus;
 use App\Models\Client;
 use App\Models\Membership;
 use App\Support\BusinessDate;
@@ -22,6 +23,10 @@ class All extends Component
   #[Url(as: 'membership', except: '')]
   public string $membershipStatus = '';
 
+  /** "active" (default), "inactive" or "all" (decisions C27: inactive hidden by default). */
+  #[Url(as: 'status', except: 'active')]
+  public string $clientStatus = 'active';
+
   protected string $paginationTheme = 'bootstrap';
 
   public function mount(): void
@@ -39,13 +44,22 @@ class All extends Component
     $this->resetPage();
   }
 
+  public function updatingClientStatus(): void
+  {
+    $this->resetPage();
+  }
+
   public function render()
   {
     $canSeeMemberships = auth()->user()->can('viewAny', Membership::class);
     $status = $canSeeMemberships ? ClientMembershipStatus::tryFrom($this->membershipStatus) : null;
     $today = BusinessDate::today();
 
+    $clientStatus = ClientStatus::tryFrom($this->clientStatus);
+
     $clients = Client::where('name', 'like', '%' . $this->clientName . '%')
+      // "all" (or anything unknown from the URL) shows everyone.
+      ->when($clientStatus, fn ($q) => $q->where('status', $clientStatus->value))
       ->when($status, fn ($q) => $q->withMembershipStatus($status, $today))
       // Only non-cancelled memberships are needed to resolve status (one query for the page).
       ->when($canSeeMemberships, fn ($q) => $q->with(['memberships' => fn ($m) => $m->notCancelled()]))

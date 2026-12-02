@@ -63,10 +63,17 @@ class PurchaseMembership
         try {
             return DB::transaction(function () use ($actor, $client, $planId, $data, $source, $key) {
                 // Serialise all sales for this client.
-                Client::whereKey($client->id)->lockForUpdate()->firstOrFail();
+                $locked = Client::whereKey($client->id)->lockForUpdate()->firstOrFail();
 
                 if ($existing = $this->alreadyProcessed($key, $client)) {
                     return $existing;
+                }
+
+                // Decisions R18: reactivate an inactive client before selling to them.
+                if (! $locked->isActive()) {
+                    throw ValidationException::withMessages([
+                        'form.client' => 'This client is inactive. Reactivate the client on their profile before selling a membership.',
+                    ]);
                 }
 
                 $terms = $this->resolveTerms($actor, $client, $planId, $data);

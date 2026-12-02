@@ -100,7 +100,9 @@ Content sits in `div.container-xxl.flex-grow-1.container-p-y`. Layouts expose
 - Status values use Sneat `badge bg-label-*`. Membership convention (MVP 01, defined once in
   `App\Enums\MembershipStatus` / `ClientMembershipStatus::badgeClass()`): Active `success`,
   Expiring soon `warning`, Upcoming `info`, Expired `danger`, Cancelled / No membership `secondary`.
-  Reuse the enum method rather than repeating class names in views.
+  Reuse the enum method rather than repeating class names in views. Client status
+  (`App\Enums\ClientStatus`): Active `primary`, Inactive `dark`; only Inactive is badged in lists.
+- Measurements are shown with `Metrics::format()` (`180.5 lb`, `24%`, `32 in`); empty values as `—`.
 - Dates are shown as `M d, Y` (e.g. Dec 02, 2026) and amounts with `Money::format()` (`$7,500.00`)
   on membership screens; use the same on new screens.
 
@@ -190,6 +192,9 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Filterable list with URL-bound filters | `Livewire/Membership/All.php` (`#[Url]` properties, clear filters, empty state) |
 | Transaction form with live summary card | `Livewire/Membership/Purchase.php`, `views/livewire/membership/purchase.blade.php` |
 | Detail page with cancel modal (reason required) | `Livewire/Membership/Show.php`, `views/livewire/membership/show.blade.php` |
+| Child table + add/edit/delete modals on the profile (current) | `Livewire/Client/Assessments.php`, `views/livewire/client/assessments.blade.php` |
+| Dated log with inline edit (author/manager rules) | `Livewire/Client/Notes.php`, `views/livewire/client/notes.blade.php` |
+| Record status with reason modal + reactivate | `Livewire/Client/Show.php` (`deactivate` / `reactivate`) |
 
 ## Observations
 

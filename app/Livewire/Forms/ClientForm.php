@@ -2,7 +2,10 @@
 
 namespace App\Livewire\Forms;
 
+use App\Models\BodyAssessment;
 use App\Models\Client;
+use App\Support\Assessments\Metrics;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Form;
 
@@ -21,7 +24,6 @@ class ClientForm extends Form
     'emergency_contact_number', 'emergency_contact_name',
     'street', 'town', 'parish',
     'is_on_diet_plan', 'diet_plan_description',
-    'bmi', 'bone', 'muscle', 'fat', 'water',
     'body_type', 'workout_plan', 'personal_training',
   ];
 
@@ -37,15 +39,16 @@ class ClientForm extends Form
   public string $parish = '';
   public string $is_on_diet_plan = '';
   public string $diet_plan_description = '';
-  public string $bmi = '';
-  public string $bone = '';
-  public string $muscle = '';
-  public string $fat = '';
-  public string $water = '';
   public string $body_type = 'endomorph';
   public string $workout_plan = '';
   public string $personal_training = '';
   public array $target_areas = [];
+
+  /**
+   * Initial measurements, only used when adding a client. They become the
+   * client's initial body assessment (decisions C29); all optional.
+   */
+  public array $measurements = [];
 
   public function setClient(Client $client): void
   {
@@ -77,7 +80,7 @@ class ClientForm extends Form
 
     return [
       'name' => 'required|min:6',
-      'email' => ['required', 'email', Rule::unique('clients', 'email')->ignore($clientId)],
+      'email' => ['nullable', 'email', 'max:255', Rule::unique('clients', 'email')->ignore($clientId)],
       'start_date' => 'required|date',
       'telephone' => 'required',
       'dob' => 'required|date',
@@ -89,15 +92,16 @@ class ClientForm extends Form
       'is_on_diet_plan' => 'required|in:0,1',
       'diet_plan_description' => 'required_if:is_on_diet_plan,1',
       'body_type' => 'required',
-      'bmi' => 'required',
-      'bone' => 'required',
-      'muscle' => 'required',
-      'fat' => 'required',
-      'water' => 'required',
       'workout_plan' => 'required',
       'personal_training' => 'nullable',
       'target_areas' => 'required|array',
-    ];
+      'measurements' => 'array',
+    ] + ($clientId ? [] : Metrics::rules('measurements'));
+  }
+
+  protected function validationAttributes(): array
+  {
+    return Metrics::attributes('measurements');
   }
 
   protected function messages(): array
@@ -115,14 +119,29 @@ class ClientForm extends Form
   {
     $this->validate();
 
-    $client->forceFill($this->only(self::FIELDS));
-    $client->is_on_diet_plan = $this->is_on_diet_plan === '1';
-    $client->diet_plan_description = $this->diet_plan_description !== '' ? $this->diet_plan_description : null;
-    $client->target_areas = implode(',', $this->target_areas);
+    $isNew = ! $client->exists;
 
-    // created_by / updated_by are filled in by HasAuditColumns.
-    $client->save();
+    return DB::transaction(function () use ($client, $isNew) {
+      $client->forceFill($this->only(self::FIELDS));
+      $client->email = trim($this->email) !== '' ? trim($this->email) : null;
+      $client->is_on_diet_plan = $this->is_on_diet_plan === '1';
+      $client->diet_plan_description = $this->diet_plan_description !== '' ? $this->diet_plan_description : null;
+      $client->target_areas = implode(',', $this->target_areas);
 
-    return $client;
+      // created_by / updated_by are filled in by HasAuditColumns.
+      $client->save();
+
+      // New clients keep their measurements in body_assessments, never in the legacy columns.
+      if ($isNew && Metrics::hasAnyValue($this->measurements)) {
+        $assessment = new BodyAssessment();
+        $assessment->forceFill(Metrics::normalise($this->measurements) + [
+          'client_id' => $client->id,
+          'assessed_on' => $client->start_date,
+          'is_initial' => true,
+        ])->save();
+      }
+
+      return $client;
+    });
   }
 }

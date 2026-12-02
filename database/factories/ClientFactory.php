@@ -37,4 +37,19 @@ class ClientFactory extends Factory
             'created_by' => User::factory(),
         ];
     }
+
+    public function inactive(): static
+    {
+        return $this->state(fn () => [
+            'status' => 'inactive',
+            'status_changed_at' => now(),
+            'inactive_reason' => 'Moved away',
+        ]);
+    }
+
+    /** A client created after MVP 02: no legacy measurement strings on the client row. */
+    public function withoutLegacyMeasurements(): static
+    {
+        return $this->state(fn () => ['bmi' => null, 'bone' => null, 'muscle' => null, 'fat' => null, 'water' => null]);
+    }
 }

@@ -6,8 +6,8 @@
           <div class="card-body">
             <div class="row">
               <div class="col">
-                <h5 class="card-title mb-5">{{$client->name}}</h5>
-
+                <h5 class="card-title mb-1">{{$client->name}}</h5>
+                <span class="badge {{ $client->status->badgeClass() }} mb-4">{{ $client->status->label() }}</span>
               </div>
               @can('edit clients')
                 <div class="col">
@@ -17,6 +17,56 @@
                 </div>
               @endcan
             </div>
+
+            @if(! $client->isActive())
+              <div class="alert alert-secondary py-2 small mb-3">
+                Inactive since {{ $client->status_changed_at?->copy()->setTimezone(config('gym.timezone'))->format('M d, Y') ?? '—' }}
+                @if($client->statusChanger) by {{ $client->statusChanger->name }}@endif.
+                @if($client->inactive_reason)<br>Reason: {{ $client->inactive_reason }}@endif
+              </div>
+            @endif
+
+            @can('edit clients')
+              <div class="mb-3">
+                @if($client->isActive())
+                  <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal"
+                          data-bs-target="#deactivateClientModal">
+                    <i class="bx bx-user-x me-1"></i> Mark as inactive
+                  </button>
+                @else
+                  <button type="button" class="btn btn-sm btn-outline-success" wire:click="reactivate"
+                          wire:loading.attr="disabled" wire:confirm="Reactivate this client?">
+                    <i class="bx bx-user-check me-1"></i> Reactivate
+                  </button>
+                @endif
+              </div>
+
+              <div class="modal fade" id="deactivateClientModal" tabindex="-1" aria-hidden="true" wire:ignore.self>
+                <div class="modal-dialog" role="document">
+                  <form class="modal-content" wire:submit="deactivate">
+                    <div class="modal-header">
+                      <h5 class="modal-title">Mark {{ $client->name }} as inactive</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      <p class="mb-3">Inactive clients are hidden from the client list and membership search. Their
+                        memberships, payments, assessments and notes are kept, and you can reactivate them at any time.</p>
+                      <label for="inactive-reason" class="form-label">Reason (optional)</label>
+                      <input type="text" id="inactive-reason" class="form-control" maxlength="255"
+                             wire:model="inactiveReason" placeholder="e.g. Moved overseas">
+                      @error('inactiveReason') <span class="text-danger">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                      <button type="submit" class="btn btn-secondary" wire:loading.attr="disabled">
+                        <span class="spinner-border spinner-border-sm me-1" wire:loading wire:target="deactivate"></span>
+                        Mark as inactive
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            @endcan
 
             <div class="card-subtitle text-muted mb-3">
               <div class="me-2">
@@ -36,7 +86,7 @@
               <hr>
               <div class="me-2">
                 <small class="text-muted d-block mb-1">Email</small>
-                <h6 class="mb-0">{{$client->email}}</h6>
+                <h6 class="mb-0">{{ $client->email ?: '—' }}</h6>
               </div>
               <hr>
               <div class="me-2">
@@ -61,53 +111,6 @@
         <div class="card mb-4">
           <div class="card-body">
 
-            <hr>
-
-            <div class="row">
-              <h5>Initial Measurements</h5>
-
-              <div class="col-md-3">
-                <div class="me-2">
-                  <small class="text-muted d-block mb-1">BMI</small>
-                  <h6 class="mb-0">{{$client->bmi}}</h6>
-                </div>
-
-              </div>
-              <div class="col-md-3">
-                <div class="me-2">
-                  <small class="text-muted d-block mb-1">Bone</small>
-                  <h6 class="mb-0">{{$client->bone}}</h6>
-                </div>
-
-              </div>
-
-              <div class="col-md-3">
-                <div class="me-2">
-                  <small class="text-muted d-block mb-1">Muscle</small>
-                  <h6 class="mb-0">{{$client->muscle}}</h6>
-                </div>
-
-              </div>
-
-              <div class="col-md-3">
-                <div class="me-2">
-                  <small class="text-muted d-block mb-1">Fat</small>
-                  <h6 class="mb-0">{{$client->fat}}</h6>
-                </div>
-
-              </div>
-
-              <div class="col-md-3">
-                <div class="me-2">
-                  <small class="text-muted d-block mb-1">Water</small>
-                  <h6 class="mb-0">{{$client->water}}</h6>
-                </div>
-
-              </div>
-
-            </div>
-
-            <hr>
             <div class="me-2">
               <small class="text-muted d-block mb-1">Is on Diet Plan</small>
               <h6 class="mb-0">{{$client->is_on_diet_plan?"Yes":"No"}}</h6>
@@ -147,7 +150,8 @@
     </div>
 
     @livewire('client.memberships',['client'=>$client])
-    @livewire('progress-report.show',['client'=>$client])
+    @livewire('client.assessments',['client'=>$client])
+    @livewire('client.notes',['client'=>$client])
     @livewire('client.payment',['client'=>$client])
   @else
     <h4 class="text-center text-secondary">You done have permission to view Client's records</h4>

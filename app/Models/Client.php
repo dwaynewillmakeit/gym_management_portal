@@ -3,17 +3,47 @@
 namespace App\Models;
 
 use App\Enums\ClientMembershipStatus;
+use App\Enums\ClientStatus;
 use App\Models\Concerns\HasAuditColumns;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Client extends Model
 {
     use HasFactory, HasAuditColumns;
 
+    protected $attributes = [
+        'status' => 'active',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => ClientStatus::class,
+            'status_changed_at' => 'datetime',
+        ];
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === ClientStatus::Active;
+    }
+
+    public function scopeActive(Builder $q): Builder
+    {
+        return $q->where('status', ClientStatus::Active->value);
+    }
+
+    public function statusChanger(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'status_changed_by');
+    }
+
+    /** Legacy table, read only since MVP 02 (copied into body_assessments). */
     public function progressReports(): HasMany
     {
         return $this->hasMany(ProgressReport::class, 'client_id', 'id');
@@ -27,6 +57,16 @@ class Client extends Model
     public function memberships(): HasMany
     {
         return $this->hasMany(Membership::class);
+    }
+
+    public function bodyAssessments(): HasMany
+    {
+        return $this->hasMany(BodyAssessment::class);
+    }
+
+    public function notes(): HasMany
+    {
+        return $this->hasMany(ClientNote::class);
     }
 
     /**

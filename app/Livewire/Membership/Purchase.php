@@ -55,7 +55,7 @@ class Purchase extends Component
     } else {
       $this->authorize('purchase', Membership::class);
       $requested = request()->integer('client');
-      if ($requested && Client::whereKey($requested)->exists()) {
+      if ($requested && Client::active()->whereKey($requested)->exists()) {
         $this->clientId = $requested;
       }
     }
@@ -103,7 +103,7 @@ class Purchase extends Component
     if ($this->renewal) {
       return;
     }
-    $this->clientId = Client::whereKey((int) $clientId)->value('id');
+    $this->clientId = Client::active()->whereKey((int) $clientId)->value('id');
     $this->clientSearch = '';
   }
 
@@ -246,7 +246,7 @@ class Purchase extends Component
       return collect();
     }
 
-    return Client::query()
+    return Client::active()
       ->where(fn ($q) => $q->where('name', 'like', "%{$term}%")
         ->orWhere('email', 'like', "%{$term}%")
         ->orWhere('telephone', 'like', "%{$term}%"))

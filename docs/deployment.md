@@ -109,8 +109,23 @@ Review the dry-run report first (invalid and overlapping payments are listed and
 The command is safe to re-run and fails loudly if payment row counts or totals change. Rehearse it
 on the staging copy of production data before running it on production.
 
+### One-time step in the combined release: legacy assessment backfill
+
+MVP 02 adds `body_assessments` and `client_notes` and makes the old measurement columns optional.
+Copy the old measurements (client initial measurements and progress reports) into assessments:
+
+```bash
+php artisan assessments:backfill-legacy            # dry run: lists values that can't be converted
+php artisan assessments:backfill-legacy --execute  # creates the assessments
+```
+
+Unconvertible values (kg/cm, comma decimals, typos such as 1800) are left empty, kept as original
+text and flagged on the client profile; staff correct them in the assessment history. The old
+columns and `progress_reports` table are not changed (drop them in a later release). Safe to re-run.
+
 Optional `.env` setting: `GYM_TIMEZONE` (default `America/Jamaica`) controls the business date used
-for membership status. Grant the new membership permissions to non-Admin roles in Roles.
+for membership status. Grant the new membership and client-notes permissions to non-Admin roles in
+Roles (assessments keep using the existing progress report permissions).
 
 The first time, make the script executable: `chmod +x deploy.sh`.
 

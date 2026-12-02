@@ -4,12 +4,10 @@ namespace Tests\Feature\Authorization;
 
 use App\Livewire\Client\Create;
 use App\Livewire\Client\Payment;
-use App\Livewire\ProgressReport\Show;
 use App\Livewire\Role\All as RoleAll;
 use App\Livewire\User\All as UserAll;
 use App\Models\Client;
 use App\Models\PaymentRecord;
-use App\Models\ProgressReport;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
@@ -46,18 +44,6 @@ class LockedRecordTest extends TestCase
         Livewire::actingAs($user)->test(Payment::class, ['client' => $payment->client])
             ->call('openAddEditPaymentModal', $payment->id)
             ->set('paymentRecordId', $other->id);
-    }
-
-    public function test_progress_report_form_cannot_be_pointed_at_another_report(): void
-    {
-        $user = $this->userWithPermissions('view progress reports', 'delete progress reports');
-        $report = ProgressReport::factory()->create();
-        $other = ProgressReport::factory()->create();
-
-        $this->expectException(CannotUpdateLockedPropertyException::class);
-
-        Livewire::actingAs($user)->test(Show::class, ['client' => $report->client])
-            ->set('selectedProgressReportId', $other->id);
     }
 
     public function test_user_form_cannot_be_pointed_at_an_admin(): void

@@ -45,6 +45,11 @@ class PermissionSeeder extends Seeder
         'cancel memberships',
         'override membership prices',
         'backdate memberships',
+
+        // MVP 02: client notes log (assessments reuse the progress report permissions, R16)
+        'view client notes',
+        'add client notes',
+        'manage client notes',
     ];
 
     public function run()

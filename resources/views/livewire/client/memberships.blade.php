@@ -3,7 +3,7 @@
   <div class="card mb-4">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
       <h5 class="mb-0">Membership</h5>
-      @if($canView)
+      @if($canView && $client->isActive())
         <div>
           @if($hasAny)
             @can('renew memberships')

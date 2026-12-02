@@ -36,6 +36,10 @@ Three kinds of entries, kept separate:
 | C23 | Periods are inclusive. Daily: the calendar day of the start date (Dec 2 → Dec 2). Weekly: 7 days (Dec 2 → Dec 8). Resolves O12 | MVP 01 brief examples | Product owner (MVP 01 brief) |
 | C24 | Memberships are paid in full; the amount received must equal the agreed price. Overlapping non-cancelled memberships are prevented; a renewal starts the day after the current one ends (or today if expired), changeable by staff | MVP 01 brief: full payment, prohibited overlaps, staff-chosen renewal start | Product owner (MVP 01 brief) |
 | C25 | Legacy backfill: payments whose periods overlap another payment of the same client (including exact duplicates), or an existing membership, are **reported and left unlinked**, not migrated. They stay visible and editable as plain payments; staff fix the dates and re-run the backfill. Before release, review the dry-run list on a production copy (MVP 17); if overlaps are numerous, revisit with the real numbers | Merging or shifting overlaps would invent history | Product owner (2026-12-02, MVP 01; was R13) |
+| C26 | Measurement units are fixed for everyone: weight, muscle and bone in lb; waist, thigh, leg, arm, bust in inches; body fat and water in %. Resolves O9 | Matches how the gym records today; no per-entry unit mistakes | Product owner (2026-12-02, MVP 02) |
+| C27 | Clients have a staff-set status Active / Inactive, separate from the derived membership status. Inactive clients are hidden by default but never deleted | Former clients shouldn't clutter lists; history must be kept | Product owner (2026-12-02, MVP 02) |
+| C28 | Client notes are a dated log (one entry per note, with author), not a single overwritten field | Keeps who wrote what and when | Product owner (2026-12-02, MVP 02) |
+| C29 | One `body_assessments` history holds the 11 current measurements (weight, BMI, body fat %, muscle, bone, water %, waist, thigh, leg, arm, bust), all optional; the client's initial measurements and progress reports are migrated into it | Single numeric history (review D2, D3) | Product owner (2026-12-02, MVP 02) |
 
 ## Recommendations and assumptions
 
@@ -55,6 +59,11 @@ Three kinds of entries, kept separate:
 | R12 | Backdating (start before today) needs `backdate memberships`; future start dates are allowed; the payment date can't be in the future | Backdating can hide late payments; booking ahead is normal | Assumption (MVP 01) |
 | R14 | New membership permissions are granted to the Admin role only; other roles get them through the Roles screen | Don't widen access silently | Assumption (MVP 01) |
 | R15 | Cancellation applies only to upcoming or active memberships, needs a reason, keeps the payment and makes no refund. Expiry warning threshold defaults: day 0, week 2, month 7 days (per plan, editable); legacy memberships use `gym.legacy_expiry_warning_days` (7) | Refunds are deferred (O11); thresholds proportional to plan length | Assumption (MVP 01) |
+| R16 | Assessments reuse the existing `view/add/edit/delete progress reports` permissions (UI says "assessments") | Roles keep their current access with no reassignment on release | Assumption (MVP 02) |
+| R17 | Assessment sanity ranges: weight 40–700 lb, BMI 8–90, body fat and water 1–80 %, muscle 0–400 lb, bone 0–40 lb, circumferences 3–100 in; values ≥ 0 with at most 2 decimals; assessment date not in the future | Catches typos (e.g. 1800 for 180) without blocking real values | Assumption (MVP 02); limits in `App\Support\Assessments\Metrics` |
+| R18 | Memberships cannot be purchased or renewed for an Inactive client; reactivate first. Deactivating doesn't change existing memberships | Avoid selling to a client marked as gone by mistake | Assumption (MVP 02) |
+| R19 | Notes permissions: `view client notes`, `add client notes`, `manage client notes`; authors can edit or delete their own notes; `manage` covers everyone's. Admin only by default | Notes may hold sensitive health information | Assumption (MVP 02) |
+| R20 | Legacy measurement conversion accepts plain numbers optionally followed by the expected unit; blank-like values (`''`, `-`, `n/a`, `none`, `0`) become empty; anything else (incl. kg/cm values, comma decimals) is left empty, stored verbatim in `legacy_unparsed` and reported | Never guess a value; keep the original for review | Assumption (MVP 02) |
 
 ## Open decisions
 
@@ -68,11 +77,10 @@ Three kinds of entries, kept separate:
 | O6 | Group training: one shared prescription, or individualised per member? | MVP 05 / 08 |
 | O7 | Trainer availability and scheduling rules (working hours, conflicts, capacity) | MVP 09 |
 | O8 | Product sales and inventory: needed, and if so in which MVP? | MVP 03 |
-| O9 | Measurement units: kg or lb, cm or inches; one unit or per-client choice? | MVP 02 |
 | O10 | Client progress report delivery: on-screen only, PDF, email? | MVP 12 / 14 |
 | O11 | Refund policy for memberships (cancellation without refund is implemented, R15) | MVP 03 |
 | O14 | SMS and WhatsApp provider selection (and budget) | MVP 14 |
 
 Resolved in MVP 01: O12 → C23, O13 → C20, O15 → C24 (no overlaps; early renewal starts after the
 current period), O16 → R11 (assumption). O2 did not affect MVP 01: plans are generic, no personal
-training billing.
+training billing. Resolved in MVP 02: O9 → C26.

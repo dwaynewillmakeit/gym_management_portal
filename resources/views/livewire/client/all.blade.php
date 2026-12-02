@@ -9,8 +9,15 @@
                    aria-describedby="search-button" wire:model.live.debounce.500ms="clientName">
             <button class="btn btn-outline-primary" type="button" id="search-button">Search</button>
           </div>
-          @if($canSeeMemberships)
-            <div class="row mb-3">
+          <div class="row mb-3 g-2">
+            <div class="col-md-4">
+              <select class="form-select" wire:model.live="clientStatus" aria-label="Filter by client status">
+                <option value="active">Active clients</option>
+                <option value="inactive">Inactive clients</option>
+                <option value="all">All clients</option>
+              </select>
+            </div>
+            @if($canSeeMemberships)
               <div class="col-md-4">
                 <select class="form-select" wire:model.live="membershipStatus" aria-label="Filter by membership status">
                   <option value="">All membership statuses</option>
@@ -19,8 +26,8 @@
                   @endforeach
                 </select>
               </div>
-            </div>
-          @endif
+            @endif
+          </div>
       </div>
       <div class="table-responsive text-nowrap">
 
@@ -41,17 +48,20 @@
           </tr>
           </thead>
           <tbody class="table-border-bottom-0">
-          @foreach($clients as $client)
+          @forelse($clients as $client)
             <tr>
 
               <td>
                 {{$client->name }}
+                @unless($client->isActive())
+                  <span class="badge {{ $client->status->badgeClass() }} ms-1">{{ $client->status->label() }}</span>
+                @endunless
               </td>
               <td>
                 {{$client->telephone }}
               </td>
               <td>
-                {{$client->email }}
+                {{ $client->email ?: '—' }}
               </td>
               <td>
                 {{$client->emergency_contact_name }}
@@ -74,7 +84,9 @@
                     <span class="tf-icons bx bx-edit"></span>
                   </a>
                 @endcan
-                @if($canSeeMemberships && $info['current'])
+                @if(! $client->isActive())
+                  {{-- Inactive clients can't be sold a membership until reactivated (R18). --}}
+                @elseif($canSeeMemberships && $info['current'])
                   @can('renew memberships')
                     <a href="{{ route('memberships.renew', ['client' => $client->id]) }}" class="btn btn-icon btn-success" title="Renew membership">
                       <span class="tf-icons bx bx-refresh"></span>
@@ -89,7 +101,11 @@
                 @endif
               </td>
             </tr>
-          @endforeach
+          @empty
+            <tr>
+              <td colspan="{{ $canSeeMemberships ? 9 : 6 }}" class="text-center text-muted py-4">No clients match your filters.</td>
+            </tr>
+          @endforelse
           </tbody>
         </table>
       </div>

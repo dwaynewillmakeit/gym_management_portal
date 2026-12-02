@@ -29,11 +29,11 @@ class ClientAuthorizationTest extends TestCase
             ->set('form.parish', 'Clarendon')
             ->set('form.is_on_diet_plan', '0')
             ->set('form.body_type', 'endomorph')
-            ->set('form.bmi', '24')
-            ->set('form.bone', '3')
-            ->set('form.muscle', '40')
-            ->set('form.fat', '20')
-            ->set('form.water', '55')
+            ->set('form.measurements.bmi', '24')
+            ->set('form.measurements.bone', '3')
+            ->set('form.measurements.muscle', '40')
+            ->set('form.measurements.body_fat', '20')
+            ->set('form.measurements.water', '55')
             ->set('form.workout_plan', 'Strength')
             ->set('form.target_areas', ['Arms', 'Core']);
     }

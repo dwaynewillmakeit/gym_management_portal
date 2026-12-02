@@ -2,12 +2,16 @@
 
 namespace App\Providers;
 
+use App\Models\BodyAssessment;
 use App\Models\Client;
+use App\Models\ClientNote;
 use App\Models\Membership;
 use App\Models\MembershipPlan;
 use App\Models\PaymentRecord;
 use App\Models\ProgressReport;
 use App\Models\User;
+use App\Policies\BodyAssessmentPolicy;
+use App\Policies\ClientNotePolicy;
 use App\Policies\ClientPolicy;
 use App\Policies\MembershipPlanPolicy;
 use App\Policies\MembershipPolicy;
@@ -34,6 +38,8 @@ class AuthServiceProvider extends ServiceProvider
         Role::class => RolePolicy::class,
         MembershipPlan::class => MembershipPlanPolicy::class,
         Membership::class => MembershipPolicy::class,
+        BodyAssessment::class => BodyAssessmentPolicy::class,
+        ClientNote::class => ClientNotePolicy::class,
     ];
 
     /**
