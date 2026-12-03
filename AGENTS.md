@@ -34,7 +34,7 @@ the supported dev environment.
   `->extends('layouts.app')`. The dashboard is a Blade view (`welcome.blade.php`) embedding
   `@livewire('dashboard')`.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
-  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Role`, `Routine`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `User`,
+  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Role`, `Routine`, `Schedule`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `TrainingSession`, `User`,
   plus `Dashboard`.
 - **Form objects** in `app/Livewire/Forms/` hold fields, `rules()` and a `FIELDS` constant used for
   `forceFill($form->only(Form::FIELDS))`. Models do not use `$fillable` broadly.
@@ -57,7 +57,9 @@ the supported dev environment.
   dated, status derived from the dates; soft-deleted) with `TrainingPlanWorkout`,
   `TrainingPlanExercise` and `TrainingPlanExerciseSet` (copies of routine rows, C47; summary via
   `Concerns\HasSetTargets`, shared with `RoutineExercise`). Plan access follows the client / group
-  policies (`TrainingPlanPolicy`), plus the legacy
+  policies (`TrainingPlanPolicy`). `TrainingSession` (belongs to a plan, optional plan workout,
+  trainer, local date + `HH:MM` start / end; Scheduled or Cancelled, never deleted; weekly repeats
+  share a `series_id`; `scopeVisibleTo` must stay in step with `TrainingSessionPolicy`), plus the legacy
   read-only `ProgressReport` (backfill source; the old client measurement columns are likewise no
   longer written). The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
   `deleted_by`. Payments, assessments and notes soft-delete. Memberships are never deleted
@@ -73,7 +75,9 @@ the supported dev environment.
   expense totals are calculated),
   `Memberships\MembershipPeriod` (the only place membership end dates are calculated),
   `MembershipStatusResolver` (derived status; keep in step with the `Membership` / `Client` scopes),
-  `Duration` (durations stored as seconds; parses `90`, `1:30`, `1:02:03`; reuse for logging).
+  `Duration` (durations stored as seconds; parses `90`, `1:30`, `1:02:03`; reuse for logging),
+  `Scheduling\SessionOverlaps` (the only place session clashes for trainer / client / group are
+  found).
 - **Dates**: use the `App\Casts\DateOnly` cast for pure date columns (stores `Y-m-d`, so SQLite
   string comparisons work). Show timestamps with `->copy()->setTimezone(config('gym.timezone'))`.
 - **Menu** comes from `resources/menu/verticalMenu.json` via `MenuServiceProvider`. Items may carry

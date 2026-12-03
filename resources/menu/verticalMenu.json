@@ -77,6 +77,13 @@
       "permission": ["manage routines", "manage all routines"]
     },
     {
+      "url": "/schedule",
+      "name": "Schedule",
+      "icon": "menu-icon tf-icons bx bx-calendar",
+      "slug": "schedule.week",
+      "permission": "view training sessions"
+    },
+    {
       "name": "Finance",
       "icon": "menu-icon tf-icons bx bx-wallet",
       "slug": "finance",

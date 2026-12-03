@@ -71,8 +71,8 @@ output is adapted to Sneat, never imported as code.
 | 06 | Exercise catalogue | Staff maintain a catalogue of exercises (category, equipment, measurement type) | 00 | Direct implementation | Complete (2026-12-02) ([spec](features/exercise-catalogue.md)) |
 | 07 | Workout routine builder | Trainers build reusable routines from catalogue exercises with target sets/reps/weight/duration/distance | 06 | Direct implementation (C45) | Complete (2026-12-02) ([spec](features/workout-routine-builder.md)) |
 | 08 | Training plans | Trainers assign routines to a client or group as a dated training plan | 05, 07 | Direct implementation (C49) | Complete (2026-12-02) ([spec](features/training-plans.md)) |
-| 09 | Training scheduling | Trainers schedule individual and group sessions against plans | 08 | External design recommended | **Next** |
-| 10 | Individual workout logging | Trainers record what a client actually did per exercise (sets, reps, weight, duration, distance) | 09 | External design recommended | Planned |
+| 09 | Training scheduling | Trainers schedule individual and group sessions against plans | 08 | Direct implementation (C53) | Complete (2026-12-02) ([spec](features/training-scheduling.md)) |
+| 10 | Individual workout logging | Trainers record what a client actually did per exercise (sets, reps, weight, duration, distance) | 09 | External design recommended | **Next** |
 | 11 | Group workout logging | Trainers record a group session efficiently, per participating client | 10 | External design strongly recommended | Planned |
 | 12 | Fitness progress reporting | Staff view individual and group progress (assessments and workout performance over time) | 02, 10, 11 | External design recommended | Planned |
 | 13 | Gym performance reporting | Managers see financial reports and operational KPIs (active/expiring/lapsed members, revenue, expenses, trainer activity) | 01, 03 (04–11 for training KPIs) | Design if needed | Planned |

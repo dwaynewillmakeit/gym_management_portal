@@ -89,15 +89,21 @@ class PermissionSeeder extends Seeder
         // user can already see.
         'view training plans',
         'manage training plans',
+
+        // MVP 09: training sessions (R39). Visibility follows the plan's client or group.
+        'view training sessions',
+        'manage training sessions',
     ];
 
-    /** Permissions the Trainer role starts with (R26, C41, R33, R36). Only applied when the role is first created. */
+    /** Permissions the Trainer role starts with (R26, C41, R33, R36, R39). Only applied when the role is first created. */
     public const TRAINER_ROLE_PERMISSIONS = [
         'view assigned clients',
         'view exercises',
         'manage routines',
         'view training plans',
         'manage training plans',
+        'view training sessions',
+        'manage training sessions',
     ];
 
     public function run()

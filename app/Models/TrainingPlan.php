@@ -52,6 +52,11 @@ class TrainingPlan extends Model
         return $this->hasMany(TrainingPlanWorkout::class)->orderBy('position')->orderBy('id');
     }
 
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(TrainingSession::class);
+    }
+
     public function isGroupPlan(): bool
     {
         return $this->training_group_id !== null;

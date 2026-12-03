@@ -46,8 +46,12 @@
       </div>
     </div>
 
-    {{-- Workouts --}}
+    {{-- Sessions + workouts --}}
     <div class="col-lg-8">
+      @can('viewForPlan', [App\Models\TrainingSession::class, $plan])
+        @livewire('training-session.plan-sessions', ['plan' => $plan], key('plan-sessions-'.$plan->id))
+      @endcan
+
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h5 class="mb-0">Workouts <span class="badge bg-label-primary ms-1">{{ $workouts->count() }}</span></h5>
         @if($canEdit && $workouts->count() < TrainingPlan::MAX_WORKOUTS)

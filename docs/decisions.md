@@ -59,6 +59,10 @@ Three kinds of entries, kept separate:
 | C47 | Adding a routine to a plan copies its exercises and set targets (snapshot); later routine edits don't change the plan and plan edits don't change the routine | Plans already given out stay stable | Product owner (2026-12-02, MVP 08) |
 | C48 | A plan has a start date, an optional end date and an ordered list of workouts (e.g. Day A, Day B); which days they happen is MVP 09 | Matches common programming without overlapping scheduling | Product owner (2026-12-02, MVP 08) |
 | C49 | Training plans are built directly from existing Sneat patterns, without an external design phase (see C18) | Same approach as routines | Product owner (2026-12-02, MVP 08) |
+| C50 | No trainer working hours or availability: sessions can be booked at any time of day. Resolves O7 | Small gym; availability can be added later | Product owner (2026-12-02, MVP 09) |
+| C51 | A session that overlaps another scheduled session of the same trainer, client or group shows a warning listing the clashes; staff can save anyway | Clashes are usually mistakes, but shared or back-to-back slots happen | Product owner (2026-12-02, MVP 09) |
+| C52 | Sessions can repeat weekly (same day and time for N weeks); each occurrence is its own session, changed one at a time | Covers regular bookings without a recurrence engine | Product owner (2026-12-02, MVP 09) |
+| C53 | The schedule is a Monday–Sunday week table built directly from existing Sneat patterns (no calendar library, no external design phase, see C18) | Fits the template; no new dependency | Product owner (2026-12-02, MVP 09) |
 | C29 | One `body_assessments` history holds the 11 current measurements (weight, BMI, body fat %, muscle, bone, water %, waist, thigh, leg, arm, bust), all optional; the client's initial measurements and progress reports are migrated into it | Single numeric history (review D2, D3) | Product owner (2026-12-02, MVP 02) |
 
 ## Recommendations and assumptions
@@ -103,12 +107,14 @@ Three kinds of entries, kept separate:
 | R36 | Plan permissions: `view training plans`, `manage training plans` (create, edit, delete, workouts). A plan is only visible to users who can see its client (`ClientPolicy::view`) or group (`TrainingGroupPolicy::view`), so trainers reach plans of their assigned clients, members of groups they lead, and those groups. Trainer role starts with both (only when the role is first created). Routines offered for copying are the user's own active ones (all with `manage all routines`) | Reuses the existing client / group visibility rules | Assumption (MVP 08) |
 | R37 | Plan status comes from the dates and `BusinessDate::today()`: Upcoming before the start, Current until the end date (or with none), Finished after it. Plans for the same client or group may overlap. Start not before 2000-01-01 and may be in the future; end not before start. Plans are ended by setting an end date | Simple; no extra status column to keep in sync | Assumption (MVP 08) |
 | R38 | Plan rules: new plans need an Active client or an active group; up to 14 workouts per plan, routine limits (R35) per workout; workouts and exercises always loaded through the plan; removed workouts / exercises soft-delete and the rest are renumbered; deleting a plan (for mistakes) soft-deletes it; client profiles list current and upcoming plans of the groups the client is currently in | Keeps history; delete only for mistakes | Assumption (MVP 08); rules in `Plans`, `PlanWorkouts`, `PlanExercises` |
+| R39 | Session permissions: `view training sessions` (plan Sessions card, Schedule page), `manage training sessions` (schedule, reschedule, cancel). A session is visible to users who can see its plan's client or group (as R36; `TrainingSession::scopeVisibleTo` matches the policy); sessions of a deleted plan disappear. Trainer role starts with both (only when the role is first created) | Reuses plan visibility | Assumption (MVP 09) |
+| R40 | Session rules: date not in the past and within the plan's dates; duration 15–240 minutes and the session must end by midnight; trainer must be assignable (active profile and login); workout optional but must belong to the plan; weekly repeat 1–26 weeks, dates after the plan's end skipped; overlaps checked against scheduled sessions only (touching end/start times don't clash); only scheduled sessions dated today or later can be rescheduled or cancelled; cancelling needs no reason but records reason, who and when; sessions are never deleted | Keeps history; simple, predictable rules | Assumption (MVP 09); rules in `PlanSessions`, `ScheduleSessions`, `SessionOverlaps` |
+| R41 | Session times are the gym's local time (`config('gym.timezone')`), stored as a `date` plus `HH:MM` start and end strings and a duration in minutes | No timezone conversion; simple same-day overlap checks | Assumption (MVP 09) |
 
 ## Open decisions
 
 | # | Question | Needed by |
 |---|---|---|
-| O7 | Trainer availability and scheduling rules (working hours, conflicts, capacity) | MVP 09 |
 | O10 | Client progress report delivery: on-screen only, PDF, email? | MVP 12 / 14 |
 | O11 | Refund policy for memberships (cancellation without refund is implemented, R15). Not built in MVP 03; membership payments stay immutable | Before MVP 13 (affects revenue figures) |
 | O14 | SMS and WhatsApp provider selection (and budget) | MVP 14 |
@@ -121,4 +127,4 @@ awaiting product owner confirmation: O1 → R21 (single-entry), O8 → R22 (no i
 O5 → C33. MVP 05 group rules decided by the product owner as C34–C37; O6 (shared or individual
 group prescriptions) stays open for MVP 08. MVP 06 catalogue rules decided by the product owner as
 C38–C41; MVP 07 routine rules as C42–C45. Resolved in MVP 08: O6 → C46 (one shared group plan);
-plan rules C47–C49.
+plan rules C47–C49. Resolved in MVP 09: O7 → C50 (no working hours); scheduling rules C51–C53.

@@ -32,6 +32,7 @@ class PageAccessTest extends TestCase
             'exercises' => ['/exercises', 'view exercises'],
             'exercise lists' => ['/exercises/lists', 'manage exercises'],
             'routines' => ['/routines', 'manage routines'],
+            'schedule' => ['/schedule', 'view training sessions'],
         ];
     }
 

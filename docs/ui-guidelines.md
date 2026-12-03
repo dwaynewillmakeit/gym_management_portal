@@ -212,6 +212,8 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Exercise + per-set targets editor shared by routines and plans (component supplies `$form`, `$selected`, `$choiceGroups`, `addSet`, `removeSet`) | `views/livewire/partials/exercise-sets-modal.blade.php` |
 | One nested card component used on two parent pages (client profile and group page) | `Livewire/TrainingPlan/Plans.php`, `views/livewire/training-plan/plans.blade.php` |
 | Detail page with a stack of child cards, each with its own ordered rows | `Livewire/TrainingPlan/Show.php`, `views/livewire/training-plan/show.blade.php` |
+| Week table (Monday–Sunday columns that stack on mobile, previous / this / next week, `#[Url]` filters, today highlighted); no calendar library | `Livewire/Schedule/Week.php`, `views/livewire/schedule/week.blade.php` |
+| Warn-then-confirm modal: validation passes but a soft rule fails, an `alert-warning` lists the problems with "Save anyway" next to the submit (now "Check again") | `Livewire/TrainingSession/PlanSessions.php`, `views/livewire/training-session/plan-sessions.blade.php` |
 
 ## Observations
 

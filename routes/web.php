@@ -69,6 +69,9 @@ Route::middleware('auth')->group(function () {
   // Plans are reached from the client profile or group page; visibility follows the client / group (TrainingPlanPolicy, R36).
   Route::get('/training-plans/{plan}', \App\Livewire\TrainingPlan\Show::class)->whereNumber('plan')->middleware('can:view,plan')->name('training-plans.show');
 
+  // The week schedule lists only sessions of clients / groups the user can see (TrainingSession::scopeVisibleTo, R39).
+  Route::get('/schedule', \App\Livewire\Schedule\Week::class)->middleware('can:viewAny,App\Models\TrainingSession')->name('schedule.week');
+
   Route::get('users',\App\Livewire\User\All::class)->middleware('can:view user accounts')->name('users.all');
   Route::get('roles', \App\Livewire\Role\All::class)->middleware('can:manage roles')->name('roles.all');
 

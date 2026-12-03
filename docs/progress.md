@@ -4,9 +4,9 @@ _Last updated: 2026-12-02_
 
 ## Current focus
 
-- **MVP:** 09 — Training scheduling (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 08 — Training plans ([spec](features/training-plans.md)), commit
-  `93a06ff`
+- **MVP:** 10 — Individual workout logging (next; **not started, awaiting authorization**)
+- **Last completed:** MVP 09 — Training scheduling ([spec](features/training-scheduling.md)),
+  not yet committed
 
 ## Completed
 
@@ -96,21 +96,35 @@ _Last updated: 2026-12-02_
   3. Plan page: details, delete, workouts copied from routines or empty (rename, move, remove),
      workout exercises via the routine builder's editor, now a shared partial.
   4. Route, tests, docs.
+- **MVP 09 — Training scheduling** (2026-12-02, not yet committed). Product owner rules: no
+  working hours (C50, resolves O7), overlaps warn but can be saved (C51), weekly repeat (C52), week
+  table from existing patterns (C53). Defaults R39–R41. Details in the
+  [spec](features/training-scheduling.md):
+  1. `training_sessions` (plan, optional plan workout, trainer, date, `HH:MM` start / end,
+     duration, notes, series id, cancel reason / who / when; never deleted); permissions `view
+     training sessions`, `manage training sessions`; Trainer role starts with both.
+  2. Plan page "Sessions" card: schedule (optionally weekly, skipping dates after the plan end),
+     reschedule, cancel with reason; overlap warning for the same trainer, client or group with
+     "Save anyway" (`Support\Scheduling\SessionOverlaps`).
+  3. Schedule page (`/schedule`): Monday–Sunday week table with navigation, trainer filter and
+     "Show cancelled"; lists only sessions the user can see.
+  4. Route, "Schedule" menu item, tests, docs.
 
-## Verification (MVP 08)
+## Verification (MVP 09)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php artisan test` | **336 passed, 0 failed** (1665 assertions) | In-memory SQLite. 321 at MVP 07 |
-| Manual UI check (built-in browser, scratch DB, Trainer) | Plan created from an assigned client's profile; workout copied from a routine; exercise editor shows copied sets; plan listed on the profile. No server errors | Group plans, rename/move/remove, delete, 403 cases tested automatically only. Mobile not checked |
+| `php artisan test` | **350 passed, 0 failed** (1769 assertions) | In-memory SQLite. 336 at MVP 08 |
+| Manual UI check (built-in browser, scratch DB, Trainer) | Weekly booking from the plan page (trainer defaulted); overlap warning with "Save anyway"; Schedule page week view, next-week navigation, mobile layout. No server errors | Reschedule / cancel, group sessions and 403 cases tested automatically only |
 | MySQL | Not verified | Staging in MVP 17 |
 | `npm run prod` | Not re-run | No files under `resources/assets` changed |
 | Template preserved | Existing Sneat components only | Code review + browser check |
 
-MVP 02–07 verification is recorded in their specs
+MVP 02–08 verification is recorded in their specs
 ([02](features/client-management-assessments.md), [03](features/financial-management.md),
 [04](features/trainer-management.md), [05](features/training-groups.md),
-[06](features/exercise-catalogue.md), [07](features/workout-routine-builder.md)).
+[06](features/exercise-catalogue.md), [07](features/workout-routine-builder.md),
+[08](features/training-plans.md)).
 
 ## Outstanding
 
@@ -154,25 +168,29 @@ MVP 02–07 verification is recorded in their specs
 20. Product owner to confirm MVP 08 assumptions R36 (plan permissions and visibility), R37 (status
     from dates, overlaps allowed) and R38 (plan rules, delete for mistakes). Trainer roles created
     before MVP 08 (dev only) need the plan permissions granted on the Roles page.
+21. Product owner to confirm MVP 09 assumptions R39 (session permissions and visibility), R40
+    (session rules: within plan dates, 15–240 min, ends by midnight, only future scheduled sessions
+    changeable, never deleted) and R41 (local date + `HH:MM` times). Trainer roles created before
+    MVP 09 (dev only) need the session permissions granted on the Roles page.
 
 ## Blockers
 
-- **O7** (trainer availability and scheduling rules: working hours, conflicts, capacity) must be
-  resolved before MVP 09. See [decisions.md](decisions.md).
+- None for MVP 10. Its open questions are listed in the next action.
 
 ## Next action
 
-1. When the user authorizes MVP 09: resolve O7 with the product owner and settle what a session
-   is (date, start time, duration; one plan workout; individual client or group; trainer; status
-   such as scheduled / done / cancelled), whether sessions repeat weekly, and how conflicts are
-   handled (same trainer or client double-booked). Remember attendance / check-ins are out of
-   scope. Then create `docs/features/training-scheduling.md`. The roadmap recommends an external
-   design phase (calendar view): settle behaviour first, then ask whether to do a design brief or
-   build from existing patterns (a list / week table), as C45 and C49 did.
+1. When the user authorizes MVP 10 (individual workout logging): settle with the product owner
+   what is logged per set (actual reps / weight / duration / distance against the plan workout's
+   targets, only the exercise's ticked measures), whether a log starts from a scheduled session
+   (MVP 09) or can also be recorded without one, whether logging marks the session completed (a
+   new session status), whether exercises can be added or skipped versus the plan, and who may
+   edit or delete a log later. Then create `docs/features/individual-workout-logging.md`. The
+   roadmap recommends an external design phase: settle behaviour first, then ask whether to do a
+   design brief or build from existing patterns, as C45, C49 and C53 did.
 
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 not yet committed. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
