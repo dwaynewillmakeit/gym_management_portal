@@ -56,9 +56,10 @@ class PlanSessions extends Component
   {
     $today = BusinessDate::today();
     $sessions = $this->plan->sessions()
-      ->with(['workout:id,name', 'trainer.user:id,name', 'canceller:id,name'])
+      ->with(['workout:id,name', 'trainer.user:id,name', 'canceller:id,name', 'log:id,training_session_id'])
       ->orderBy('session_date')->orderBy('start_time')
-      ->get();
+      ->get()
+      ->each->setRelation('plan', $this->plan);
 
     $upcoming = $sessions->filter(fn ($s) => $s->session_date->gte($today));
     $canManage = auth()->user()->can('manageForPlan', [TrainingSession::class, $this->plan]);
@@ -67,6 +68,10 @@ class PlanSessions extends Component
       'upcoming' => $upcoming,
       'past' => $sessions->reject(fn ($s) => $s->session_date->gte($today))->reverse(),
       'canManage' => $canManage,
+      'canLog' => ! $this->plan->isGroupPlan() && $this->plan->client
+        && auth()->user()->can('createForClient', [\App\Models\WorkoutLog::class, $this->plan->client]),
+      'canViewLogs' => ! $this->plan->isGroupPlan() && $this->plan->client
+        && auth()->user()->can('viewForClient', [\App\Models\WorkoutLog::class, $this->plan->client]),
       'workouts' => $canManage ? $this->plan->workouts()->get(['id', 'name']) : collect(),
       'trainers' => $canManage ? TrainerProfile::assignable()->with('user:id,name')->get()->sortBy('user.name') : collect(),
       'today' => $today,

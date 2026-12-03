@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * A scheduled training session against a plan (MVP 09, C50–C52, R39–R41).
@@ -20,6 +21,8 @@ class TrainingSession extends Model
 
     public const STATUS_SCHEDULED = 'scheduled';
     public const STATUS_CANCELLED = 'cancelled';
+    /** Set when a workout log is saved from the session (C55). */
+    public const STATUS_COMPLETED = 'completed';
 
     public const DURATION_MIN = 15;
     public const DURATION_MAX = 240;
@@ -61,20 +64,46 @@ class TrainingSession extends Model
         return $this->belongsTo(User::class, 'cancelled_by');
     }
 
+    /** The (not deleted) workout log saved from this session (C55). */
+    public function log(): HasOne
+    {
+        return $this->hasOne(WorkoutLog::class);
+    }
+
     public function isCancelled(): bool
     {
         return $this->status === self::STATUS_CANCELLED;
     }
 
+    public function isCompleted(): bool
+    {
+        return $this->status === self::STATUS_COMPLETED;
+    }
+
     /** Scheduled and not in the past: can still be rescheduled or cancelled (R40). */
     public function isChangeable(): bool
     {
-        return ! $this->isCancelled() && $this->session_date->gte(BusinessDate::today());
+        return $this->status === self::STATUS_SCHEDULED && $this->session_date->gte(BusinessDate::today());
+    }
+
+    /** Scheduled, not in the future, client plan: a workout log can be started from it (R43). */
+    public function isLoggable(): bool
+    {
+        return $this->status === self::STATUS_SCHEDULED
+            && $this->session_date->lte(BusinessDate::today())
+            && $this->plan !== null
+            && ! $this->plan->isGroupPlan();
     }
 
     public function scopeScheduled(Builder $q): Builder
     {
         return $q->where('status', self::STATUS_SCHEDULED);
+    }
+
+    /** Scheduled or completed (not cancelled): these occupy their slot. */
+    public function scopeNotCancelled(Builder $q): Builder
+    {
+        return $q->where('status', '!=', self::STATUS_CANCELLED);
     }
 
     /** Sessions on $date overlapping [$start, $end). Times are HH:MM strings. */

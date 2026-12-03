@@ -213,6 +213,9 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | One nested card component used on two parent pages (client profile and group page) | `Livewire/TrainingPlan/Plans.php`, `views/livewire/training-plan/plans.blade.php` |
 | Detail page with a stack of child cards, each with its own ordered rows | `Livewire/TrainingPlan/Show.php`, `views/livewire/training-plan/show.blade.php` |
 | Week table (Monday–Sunday columns that stack on mobile, previous / this / next week, `#[Url]` filters, today highlighted); no calendar library | `Livewire/Schedule/Week.php`, `views/livewire/schedule/week.blade.php` |
+| Full-page editor for a record with several child cards (one card per exercise, inline set table with "Target" hints, add-row select at the bottom); locked structure, editable values | `Livewire/WorkoutLog/Editor.php`, `views/livewire/workout-log/editor.blade.php` |
+| Read-only target vs actual table per child | `views/livewire/workout-log/show.blade.php` |
+| Card header dropdown that starts a record from one of several sources (links, no modal) | `views/livewire/workout-log/client-logs.blade.php` |
 | Warn-then-confirm modal: validation passes but a soft rule fails, an `alert-warning` lists the problems with "Save anyway" next to the submit (now "Check again") | `Livewire/TrainingSession/PlanSessions.php`, `views/livewire/training-session/plan-sessions.blade.php` |
 
 ## Observations

@@ -43,7 +43,7 @@ class Week extends Component
     $sessions = TrainingSession::query()
       ->visibleTo($user)
       ->whereBetween('session_date', [$monday->format('Y-m-d'), $sunday->format('Y-m-d')])
-      ->when(! $this->showCancelled, fn ($q) => $q->scheduled())
+      ->when(! $this->showCancelled, fn ($q) => $q->notCancelled())
       ->when($this->trainerFilter !== '', fn ($q) => $q->where('trainer_profile_id', (int) $this->trainerFilter))
       ->with(['plan.client:id,name', 'plan.group:id,name', 'workout:id,name', 'trainer.user:id,name'])
       ->orderBy('start_time')

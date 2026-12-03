@@ -69,6 +69,12 @@ Route::middleware('auth')->group(function () {
   // Plans are reached from the client profile or group page; visibility follows the client / group (TrainingPlanPolicy, R36).
   Route::get('/training-plans/{plan}', \App\Livewire\TrainingPlan\Show::class)->whereNumber('plan')->middleware('can:view,plan')->name('training-plans.show');
 
+  // Workout logs follow the client's visibility (WorkoutLogPolicy, R42); new logs may start from ?workout= or ?session= (C54).
+  Route::get('/clients/{client}/workout-logs/new', \App\Livewire\WorkoutLog\Editor::class)->whereNumber('client')
+    ->middleware('can:createForClient,App\Models\WorkoutLog,client')->name('workout-logs.create');
+  Route::get('/workout-logs/{log}', \App\Livewire\WorkoutLog\Show::class)->whereNumber('log')->middleware('can:view,log')->name('workout-logs.show');
+  Route::get('/workout-logs/{log}/edit', \App\Livewire\WorkoutLog\Editor::class)->whereNumber('log')->middleware('can:update,log')->name('workout-logs.edit');
+
   // The week schedule lists only sessions of clients / groups the user can see (TrainingSession::scopeVisibleTo, R39).
   Route::get('/schedule', \App\Livewire\Schedule\Week::class)->middleware('can:viewAny,App\Models\TrainingSession')->name('schedule.week');
 

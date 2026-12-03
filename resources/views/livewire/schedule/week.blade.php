@@ -40,7 +40,8 @@
               </div>
               @forelse($sessions->get($key, collect()) as $session)
                 <a href="{{ route('training-plans.show', ['plan' => $session->training_plan_id]) }}"
-                   class="d-block rounded p-2 mb-2 text-body {{ $session->isCancelled() ? 'bg-label-secondary text-decoration-line-through' : 'bg-label-primary' }}"
+                   class="d-block rounded p-2 mb-2 text-body {{ $session->isCancelled() ? 'bg-label-secondary text-decoration-line-through' : ($session->isCompleted() ? 'bg-label-success' : 'bg-label-primary') }}"
+                   @if($session->isCompleted()) title="Completed" @endif
                    wire:key="week-session-{{ $session->id }}">
                   <small class="d-block fw-semibold">{{ $session->timeRange() }}</small>
                   <small class="d-block">

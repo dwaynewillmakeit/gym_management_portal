@@ -69,6 +69,11 @@ class Client extends Model
         return $this->hasMany(ClientNote::class);
     }
 
+    public function workoutLogs(): HasMany
+    {
+        return $this->hasMany(WorkoutLog::class);
+    }
+
     public function trainerAssignments(): HasMany
     {
         return $this->hasMany(ClientTrainerAssignment::class);

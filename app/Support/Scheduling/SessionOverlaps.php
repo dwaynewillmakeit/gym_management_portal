@@ -27,7 +27,7 @@ class SessionOverlaps
         [$clientIds, $groupIds] = self::people($plan);
 
         $sessions = TrainingSession::query()
-            ->scheduled()
+            ->notCancelled()
             ->overlapping($date, $start, $end)
             ->when($ignoreSessionId, fn ($q) => $q->whereKeyNot($ignoreSessionId))
             ->whereHas('plan')

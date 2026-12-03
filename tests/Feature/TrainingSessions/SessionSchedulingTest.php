@@ -134,6 +134,21 @@ class SessionSchedulingTest extends TestCase
         $this->assertSame(4, TrainingSession::count());
     }
 
+    public function test_completed_sessions_still_occupy_their_slot(): void
+    {
+        $done = TrainingSession::factory()->at('09:00', '10:00')->create([
+            'training_plan_id' => $this->plan->id, 'trainer_profile_id' => $this->trainer->id,
+            'session_date' => $this->day(0), 'status' => TrainingSession::STATUS_COMPLETED,
+        ]);
+
+        $this->assertCount(1, $this->fill($this->card()->call('openScheduleModal'), ['sessionDate' => $this->day(0)])->call('save')->get('overlaps'));
+        $this->assertFalse($done->isChangeable());
+        $this->card()->call('openScheduleModal', $done->id)->assertHasErrors('sessions');
+
+        $week = Livewire::actingAs($this->adminUser())->test(\App\Livewire\Schedule\Week::class);
+        $this->assertSame([$done->id], $week->viewData('sessions')->flatten()->pluck('id')->all());
+    }
+
     public function test_client_and_group_overlaps(): void
     {
         $client = $this->plan->client;

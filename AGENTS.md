@@ -34,7 +34,7 @@ the supported dev environment.
   `->extends('layouts.app')`. The dashboard is a Blade view (`welcome.blade.php`) embedding
   `@livewire('dashboard')`.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
-  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Role`, `Routine`, `Schedule`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `TrainingSession`, `User`,
+  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Role`, `Routine`, `Schedule`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `TrainingSession`, `User`, `WorkoutLog`,
   plus `Dashboard`.
 - **Form objects** in `app/Livewire/Forms/` hold fields, `rules()` and a `FIELDS` constant used for
   `forceFill($form->only(Form::FIELDS))`. Models do not use `$fillable` broadly.
@@ -58,8 +58,12 @@ the supported dev environment.
   `TrainingPlanExercise` and `TrainingPlanExerciseSet` (copies of routine rows, C47; summary via
   `Concerns\HasSetTargets`, shared with `RoutineExercise`). Plan access follows the client / group
   policies (`TrainingPlanPolicy`). `TrainingSession` (belongs to a plan, optional plan workout,
-  trainer, local date + `HH:MM` start / end; Scheduled or Cancelled, never deleted; weekly repeats
-  share a `series_id`; `scopeVisibleTo` must stay in step with `TrainingSessionPolicy`), plus the legacy
+  trainer, local date + `HH:MM` start / end; Scheduled, Completed (a workout log was saved from it)
+  or Cancelled, never deleted; weekly repeats share a `series_id`; `scopeVisibleTo` must stay in
+  step with `TrainingSessionPolicy`). `WorkoutLog` (one client, one date, optional plan workout /
+  session; soft-deleted) with `WorkoutLogExercise` and `WorkoutLogSet` (actual values plus the
+  plan targets copied alongside; rows replaced on save, written only through
+  `Actions\WorkoutLogs\SaveWorkoutLog`); log access follows `ClientPolicy` (`WorkoutLogPolicy`), plus the legacy
   read-only `ProgressReport` (backfill source; the old client measurement columns are likewise no
   longer written). The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
   `deleted_by`. Payments, assessments and notes soft-delete. Memberships are never deleted

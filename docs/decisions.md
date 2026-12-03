@@ -63,6 +63,10 @@ Three kinds of entries, kept separate:
 | C51 | A session that overlaps another scheduled session of the same trainer, client or group shows a warning listing the clashes; staff can save anyway | Clashes are usually mistakes, but shared or back-to-back slots happen | Product owner (2026-12-02, MVP 09) |
 | C52 | Sessions can repeat weekly (same day and time for N weeks); each occurrence is its own session, changed one at a time | Covers regular bookings without a recurrence engine | Product owner (2026-12-02, MVP 09) |
 | C53 | The schedule is a Monday–Sunday week table built directly from existing Sneat patterns (no calendar library, no external design phase, see C18) | Fits the template; no new dependency | Product owner (2026-12-02, MVP 09) |
+| C54 | A workout log starts from a scheduled session, from one of the client's plan workouts, or blank | Covers booked and unbooked training | Product owner (2026-12-02, MVP 10) |
+| C55 | Saving a log from a session marks the session Completed (no attendance or no-show tracking) | Shows what was done on the plan page and schedule | Product owner (2026-12-02, MVP 10) |
+| C56 | The log is pre-filled from the plan workout and fully editable: change values, add / remove sets, skip exercises, add catalogue exercises | Real sessions rarely match the plan exactly | Product owner (2026-12-02, MVP 10) |
+| C57 | Workout logging is built directly from existing Sneat patterns, without an external design phase (see C18) | Same approach as MVP 07–09 | Product owner (2026-12-02, MVP 10) |
 | C29 | One `body_assessments` history holds the 11 current measurements (weight, BMI, body fat %, muscle, bone, water %, waist, thigh, leg, arm, bust), all optional; the client's initial measurements and progress reports are migrated into it | Single numeric history (review D2, D3) | Product owner (2026-12-02, MVP 02) |
 
 ## Recommendations and assumptions
@@ -110,7 +114,9 @@ Three kinds of entries, kept separate:
 | R39 | Session permissions: `view training sessions` (plan Sessions card, Schedule page), `manage training sessions` (schedule, reschedule, cancel). A session is visible to users who can see its plan's client or group (as R36; `TrainingSession::scopeVisibleTo` matches the policy); sessions of a deleted plan disappear. Trainer role starts with both (only when the role is first created) | Reuses plan visibility | Assumption (MVP 09) |
 | R40 | Session rules: date not in the past and within the plan's dates; duration 15–240 minutes and the session must end by midnight; trainer must be assignable (active profile and login); workout optional but must belong to the plan; weekly repeat 1–26 weeks, dates after the plan's end skipped; overlaps checked against scheduled sessions only (touching end/start times don't clash); only scheduled sessions dated today or later can be rescheduled or cancelled; cancelling needs no reason but records reason, who and when; sessions are never deleted | Keeps history; simple, predictable rules | Assumption (MVP 09); rules in `PlanSessions`, `ScheduleSessions`, `SessionOverlaps` |
 | R41 | Session times are the gym's local time (`config('gym.timezone')`), stored as a `date` plus `HH:MM` start and end strings and a duration in minutes | No timezone conversion; simple same-day overlap checks | Assumption (MVP 09) |
-
+| R42 | Log permissions: `view workout logs`, `manage workout logs` (create, edit, delete any visible log). A log is visible to users who can see its client (`ClientPolicy::view`). Trainer role starts with both (only when the role is first created) | Reuses client visibility; no author-only rule yet | Assumption (MVP 10) |
+| R43 | Log rules: new logs need an Active client; date not in the future or before 2000-01-01 (fixed to the session date when from a session); name ≤ 100, notes ≤ 2000; 1–50 exercises, 1–20 sets each; each set needs a value for a tracked measure; untracked values cleared; ranges as R34 but reps may be 0; only the client's own plan workouts and scheduled, not-future sessions of the client's plans start a log; one log per session; group plans / sessions wait for MVP 11 | Catches empty or impossible entries | Assumption (MVP 10); rules in `WorkoutLog\Editor`, `SaveWorkoutLog` |
+| R44 | Exercise and set rows are replaced when a log is saved; plan targets are copied onto the set rows; logs soft-delete, and deleting a session's log puts the session back to Scheduled; the trainer is the user who logged it (`created_by`); completed sessions still count in overlap checks and the week view | Keeps the comparison stable if the plan changes later | Assumption (MVP 10) |
 ## Open decisions
 
 | # | Question | Needed by |
@@ -127,4 +133,4 @@ awaiting product owner confirmation: O1 → R21 (single-entry), O8 → R22 (no i
 O5 → C33. MVP 05 group rules decided by the product owner as C34–C37; O6 (shared or individual
 group prescriptions) stays open for MVP 08. MVP 06 catalogue rules decided by the product owner as
 C38–C41; MVP 07 routine rules as C42–C45. Resolved in MVP 08: O6 → C46 (one shared group plan);
-plan rules C47–C49. Resolved in MVP 09: O7 → C50 (no working hours); scheduling rules C51–C53.
+plan rules C47–C49. Resolved in MVP 09: O7 → C50 (no working hours); scheduling rules C51–C53. MVP 10 logging rules decided by the product owner as C54–C57.

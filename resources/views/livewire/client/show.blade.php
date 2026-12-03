@@ -154,6 +154,9 @@
     @can('viewForClient', [App\Models\TrainingPlan::class, $client])
       @livewire('training-plan.plans', ['client' => $client], key('client-plans-'.$client->id))
     @endcan
+    @can('viewForClient', [App\Models\WorkoutLog::class, $client])
+      @livewire('workout-log.client-logs', ['client' => $client], key('client-logs-'.$client->id))
+    @endcan
     @livewire('client.assessments',['client'=>$client])
     @livewire('client.notes',['client'=>$client])
     @livewire('client.payment',['client'=>$client])

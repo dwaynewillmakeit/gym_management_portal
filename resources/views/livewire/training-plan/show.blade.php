@@ -71,8 +71,14 @@
                 <small class="text-muted">Copied from {{ $workout->sourceRoutine->name }}</small>
               @endif
             </div>
+            <div class="text-nowrap">
+              @if($canLog)
+                <a href="{{ route('workout-logs.create', ['client' => $plan->client_id, 'workout' => $workout->id]) }}"
+                   class="btn btn-sm btn-primary" title="Record what the client did">
+                  <span class="tf-icons bx bx-edit"></span> Log
+                </a>
+              @endif
             @if($canEdit)
-              <div class="text-nowrap">
                 <button type="button" class="btn btn-icon btn-sm btn-outline-secondary" title="Move workout up" aria-label="Move workout up"
                         wire:click="moveWorkout({{ $workout->id }}, -1)" @disabled($loop->first)>
                   <span class="tf-icons bx bx-chevron-up"></span>
@@ -89,8 +95,8 @@
                         wire:click="openExerciseModal({{ $workout->id }})">
                   <span class="tf-icons bx bx-plus"></span> Exercise
                 </button>
-              </div>
             @endif
+            </div>
           </div>
           <div class="card-body">
             <div class="table-responsive">
