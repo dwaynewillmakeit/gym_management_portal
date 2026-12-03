@@ -21,6 +21,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/create', Create::class)->middleware('can:add clients')->name("clients.create");
     // Trainers with only "view assigned clients" may open their own clients (ClientPolicy, C32).
     Route::get('/{client}', Show::class)->middleware('can:view,client')->name('clients.show');
+    // Progress: assessments and/or workouts, each section with its own permission (R47).
+    Route::get('/{client}/progress', \App\Livewire\Progress\ClientProgress::class)->whereNumber('client')
+      ->middleware('can:viewProgress,client')->name('clients.progress');
     Route::get('/{client}/edit', Create::class)->middleware('can:edit clients')->name("clients.edit");
     Route::get('/', All::class)->middleware('can:viewAny,App\Models\Client')->name('clients.all');
   });
@@ -51,6 +54,8 @@ Route::middleware('auth')->group(function () {
   // Trainers with only "view assigned clients" may open the groups they lead (TrainingGroupPolicy, C35).
   Route::prefix('training-groups')->group(function () {
     Route::get('/{group}', \App\Livewire\TrainingGroup\Show::class)->whereNumber('group')->middleware('can:view,group')->name('training-groups.show');
+    Route::get('/{group}/progress', \App\Livewire\Progress\GroupProgress::class)->whereNumber('group')
+      ->middleware('can:viewProgress,group')->name('training-groups.progress');
     Route::get('/', \App\Livewire\TrainingGroup\All::class)->middleware('can:viewAny,App\Models\TrainingGroup')->name('training-groups.all');
   });
 

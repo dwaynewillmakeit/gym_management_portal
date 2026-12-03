@@ -34,7 +34,7 @@ the supported dev environment.
   `->extends('layouts.app')`. The dashboard is a Blade view (`welcome.blade.php`) embedding
   `@livewire('dashboard')`.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
-  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Role`, `Routine`, `Schedule`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `TrainingSession`, `User`, `WorkoutLog`,
+  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Progress`, `Role`, `Routine`, `Schedule`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `TrainingSession`, `User`, `WorkoutLog`,
   plus `Dashboard`.
 - **Form objects** in `app/Livewire/Forms/` hold fields, `rules()` and a `FIELDS` constant used for
   `forceFill($form->only(Form::FIELDS))`. Models do not use `$fillable` broadly.
@@ -84,7 +84,8 @@ the supported dev environment.
   `MembershipStatusResolver` (derived status; keep in step with the `Membership` / `Client` scopes),
   `Duration` (durations stored as seconds; parses `90`, `1:30`, `1:02:03`; reuse for logging),
   `Scheduling\SessionOverlaps` (the only place session clashes for trainer / client / group are
-  found).
+  found), `Progress\{Period, AssessmentProgress, ExerciseProgress}` (the only place progress
+  figures are calculated: periods, first vs latest measurement, best set, volume, targets met).
 - **Dates**: use the `App\Casts\DateOnly` cast for pure date columns (stores `Y-m-d`, so SQLite
   string comparisons work). Show timestamps with `->copy()->setTimezone(config('gym.timezone'))`.
 - **Menu** comes from `resources/menu/verticalMenu.json` via `MenuServiceProvider`. Items may carry

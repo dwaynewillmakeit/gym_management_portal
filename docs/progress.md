@@ -4,9 +4,9 @@ _Last updated: 2026-12-02_
 
 ## Current focus
 
-- **MVP:** 12 — Fitness progress reporting (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 11 — Group workout logging
-  ([spec](features/group-workout-logging.md)), commit `437e65f`
+- **MVP:** 13 — Gym performance reporting (next; **not started, awaiting authorization**)
+- **Last completed:** MVP 12 — Fitness progress reporting
+  ([spec](features/fitness-progress-reporting.md)), not yet committed
 
 ## Completed
 
@@ -133,23 +133,34 @@ _Last updated: 2026-12-02_
   3. Session `logs()` / `isGroupLoggable()`; deleting a member's log reschedules the session only
      after the last one; plan page links ("Log group workout", "Log missed members", logged names).
   4. Route, `WorkoutLogPolicy::createForGroup`, tests, docs. No migration, no new permission.
+- **MVP 12 — Fitness progress reporting** (2026-12-02, not yet committed). Product owner rules:
+  on screen with a print layout, PDF and email moved to MVP 14 (C62, resolves O10), best set +
+  volume per exercise (C63), group member comparison table (C64), built from existing patterns
+  (C65). Defaults R47–R48. Details in the [spec](features/fitness-progress-reporting.md):
+  1. `Support\Progress\{Period, AssessmentProgress, ExerciseProgress}` (the only place progress
+     figures are calculated).
+  2. Client progress page (`/clients/{client}/progress`): period filter, assessment first vs
+     latest with chart, workouts per exercise with chart and table, print layout.
+  3. Group progress page (`/training-groups/{group}/progress`): member comparison table.
+  4. "Progress" buttons on the client profile and group page; `viewProgress` on the client and
+     group policies; routes; tests; docs. No migration, no new permission, no new package.
 
-## Verification (MVP 11)
+## Verification (MVP 12)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php artisan test` | **377 passed, 0 failed** (1960 assertions) | In-memory SQLite. 366 at MVP 10 |
-| Manual UI check (built-in browser, scratch DB, Trainer) | Logged today's group session: unticked an absentee (tab removed), inactive member shown disabled, edited a set, "Copy to all present", saved 2 logs; session Completed with logged names; reopened ("Log missed members") on mobile, logged members linked, saved the third; member log page target vs actual. No server errors | Plan-workout start and member-log delete tested automatically only |
+| `php artisan test` | **382 passed, 0 failed** (2012 assertions) | In-memory SQLite. 377 at MVP 11 |
+| Manual UI check (built-in browser, scratch DB, Trainer with `view progress reports` granted) | Client page: assessment table and weight chart, chart switched to body fat (rebuilt), workout chart with two axes and table (group logs included); group page member table; client page on mobile (date layout fixed after the check); print stylesheet present. No server or console errors | Actual printing not tried (no print preview in the browser pane) |
 | MySQL | Not verified | Staging in MVP 17 |
-| `npm run prod` | Not re-run | No files under `resources/assets` changed |
-| Template preserved | Existing Sneat components (nav pills new to the app, part of Sneat) | Code review + browser check |
+| `npm run prod` | Not re-run | No files under `resources/assets` changed; ApexCharts is the existing vendor copy |
+| Template preserved | Existing Sneat components and ApexCharts | Code review + browser check |
 
-MVP 02–10 verification is recorded in their specs
+MVP 02–11 verification is recorded in their specs
 ([02](features/client-management-assessments.md), [03](features/financial-management.md),
 [04](features/trainer-management.md), [05](features/training-groups.md),
 [06](features/exercise-catalogue.md), [07](features/workout-routine-builder.md),
 [08](features/training-plans.md), [09](features/training-scheduling.md),
-[10](features/individual-workout-logging.md)).
+[10](features/individual-workout-logging.md), [11](features/group-workout-logging.md)).
 
 ## Outstanding
 
@@ -204,29 +215,33 @@ MVP 02–10 verification is recorded in their specs
 23. Product owner to confirm MVP 11 assumptions R45 (group logging permissions) and R46 (current
     members only, all start ticked, shared exercises with per-member sets, no duplicate member
     logs per session).
+24. Product owner to confirm MVP 12 assumptions R47 (progress access via existing permissions;
+    Trainer role lacks `view progress reports`, so trainers see workouts only until it's granted)
+    and R48 (periods and figure definitions). Generated PDF progress reports need a PDF package
+    (e.g. `barryvdh/laravel-dompdf`) installed by the user from their terminal before MVP 14.
 
 ## Blockers
 
-- MVP 12 depends on open decision O10 (progress report delivery: on-screen, PDF, email); settle it
-  before starting. Other questions are listed in the next action.
+- MVP 13 depends on open decision O11 (membership refund policy, affects revenue figures); settle
+  it before starting. Other questions are listed in the next action.
 
 ## Next action
 
-1. When the user authorizes MVP 12 (fitness progress reporting): settle with the product owner
-   O10 (delivery: on-screen only now, PDF / email later with MVP 14 recommended), where progress
-   lives (a "Progress" card or tab on the client profile, plus a group view), which figures to
-   show (body assessment trends from `body_assessments` via `Support\Assessments\Metrics`;
-   workout performance per exercise from `workout_log_sets`: best weight, total volume, reps,
-   duration, distance over time), the date ranges offered, and what a group report summarises
-   (per-member latest vs first, attendance excluded as out of scope). Charts use the installed
-   ApexCharts. Individual and group logs are both plain `workout_logs` rows per client (C58). Then
-   create `docs/features/fitness-progress-reporting.md`. The roadmap recommends an external design
-   phase: settle behaviour first, then ask whether to do a design brief or build from existing
-   patterns.
+1. When the user authorizes MVP 13 (gym performance reporting): settle with the product owner
+   O11 (membership refunds: keep "cancel without refund" and report gross revenue, recommended, or
+   add refunds that reduce revenue), which reports and KPIs to show (revenue by period and plan
+   from `payment_records` / memberships, other income and expenses by category via
+   `Support\Finance\FinanceSummary`, profit; active / expiring / lapsed members via
+   `MembershipStatusResolver`; new and inactive clients; trainer activity from completed sessions
+   and workout logs), the periods (month / quarter / year, custom range), who sees it (new
+   permission such as `view reports`, managers and Admin), and exports (CSV only, no new package;
+   PDF waits for MVP 14). Reuse `Support\Progress\Period` style filters and ApexCharts. Then create
+   `docs/features/gym-performance-reporting.md`. Design if needed: settle behaviour first, then ask
+   whether to do a design brief or build from existing patterns.
 
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 not yet committed. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).

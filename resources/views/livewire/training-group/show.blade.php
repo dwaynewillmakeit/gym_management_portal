@@ -20,7 +20,14 @@
                 <span class="badge bg-label-warning mb-3">Full</span>
               @endif
             </div>
-            <a href="{{ route('training-groups.all') }}" class="btn btn-sm btn-outline-secondary">All groups</a>
+            <div class="text-nowrap">
+              @can('viewProgress', $group)
+                <a href="{{ route('training-groups.progress', ['group' => $group->id]) }}" class="btn btn-sm btn-outline-primary">
+                  <span class="tf-icons bx bx-line-chart"></span> Progress
+                </a>
+              @endcan
+              <a href="{{ route('training-groups.all') }}" class="btn btn-sm btn-outline-secondary">All groups</a>
+            </div>
           </div>
           @unless($group->is_active)
             <div class="alert alert-secondary py-2 small">This group is inactive: no one can be added, and its trainers don't see its members.</div>

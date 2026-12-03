@@ -130,10 +130,20 @@ Content sits in `div.container-xxl.flex-grow-1.container-p-y`. Layouts expose
 
 ## Charts
 
-ApexCharts is the installed chart library (`assets/vendor/libs/apex-charts`). Load it through
-`@section('vendor-style')` / `@section('vendor-script')`, take colours from `config.colors`, and
-initialise in a page script. Re-initialise after Livewire updates (or wrap the chart element in
-`wire:ignore` and push data via a dispatched browser event).
+ApexCharts is the installed chart library (`assets/vendor/libs/apex-charts`). In full-page
+Livewire components (MVP 12) include `livewire/progress/partials/assets` (loads ApexCharts with
+`@assets`, plus the print layout) and render each chart with `livewire/progress/partials/chart`:
+build the ApexCharts options in PHP, pass a `key` that changes with the data, and the
+`wire:ignore` + Alpine `x-init` element is replaced and redrawn when filters change. Colours:
+primary `#696cff`, info `#03c3ec`; font Public Sans. Blade pages (the dashboard) load it through
+`@section('vendor-style')` / `@section('vendor-script')`.
+
+## Print
+
+Report pages hide the menu, navbar, footer, flash alerts and anything with `d-print-none` when
+printed (rules in `livewire/progress/partials/assets`), with a "Print" button calling
+`window.print()`. Filters and action buttons get `d-print-none`; show the chosen filter values as
+text in the header so the printout says what it covers.
 
 ## Icons
 
@@ -215,6 +225,8 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Week table (Monday–Sunday columns that stack on mobile, previous / this / next week, `#[Url]` filters, today highlighted); no calendar library | `Livewire/Schedule/Week.php`, `views/livewire/schedule/week.blade.php` |
 | Full-page editor for a record with several child cards (one card per exercise, inline set table with "Target" hints, add-row select at the bottom); locked structure, editable values | `Livewire/WorkoutLog/Editor.php`, `views/livewire/workout-log/editor.blade.php` |
 | Read-only target vs actual table per child | `views/livewire/workout-log/show.blade.php` |
+| Report page: header card with period select (`#[Url]`), Print and Back; section cards with a first / latest / change table, a chart selector and an ApexCharts line chart | `Livewire/Progress/ClientProgress.php`, `views/livewire/progress/client-progress.blade.php` |
+| Comparison table, one row per person, "first → latest (change)" cells | `views/livewire/progress/group-progress.blade.php` |
 | Several people on one screen: checkbox attendance list (disabled with a reason when not allowed), then Sneat `nav nav-pills` (one pill per person, error icon on pills with problems, switched by `wire:click`), one shared Save; "Copy to all present" per child card | `Livewire/WorkoutLog/GroupEditor.php`, `views/livewire/workout-log/group-editor.blade.php` |
 | Card header dropdown that starts a record from one of several sources (links, no modal) | `views/livewire/workout-log/client-logs.blade.php` |
 | Warn-then-confirm modal: validation passes but a soft rule fails, an `alert-warning` lists the problems with "Save anyway" next to the submit (now "Check again") | `Livewire/TrainingSession/PlanSessions.php`, `views/livewire/training-session/plan-sessions.blade.php` |

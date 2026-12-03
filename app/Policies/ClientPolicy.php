@@ -37,4 +37,14 @@ class ClientPolicy
     {
         return $user->can('edit clients');
     }
+
+    /**
+     * Progress page (R47): the client must be visible, plus assessments
+     * (`view progress reports`) or workout logs (`view workout logs`).
+     */
+    public function viewProgress(User $user, Client $client): bool
+    {
+        return ($user->can('view progress reports') || $user->can('view workout logs'))
+            && $this->view($user, $client);
+    }
 }

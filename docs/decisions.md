@@ -71,6 +71,10 @@ Three kinds of entries, kept separate:
 | C59 | A group log starts from a group session (date fixed; marks the session Completed) or from a workout of a group plan (no session) | Matches individual logging (C54) | Product owner (2026-12-02, MVP 11) |
 | C60 | After saving, each member's log is edited or deleted on its own (MVP 10 editor); the group screen can be reopened from a completed session to log missed members; the session stays Completed until every log from it is deleted | Corrections stay per client; late entries are possible | Product owner (2026-12-02, MVP 11) |
 | C61 | Group logging is built directly from existing Sneat patterns, without an external design phase, despite the roadmap's recommendation | Reuses the MVP 10 editor; keeps the UI consistent | Product owner (2026-12-02, MVP 11) |
+| C62 | Progress reports are on screen with a print layout (browser print / Save as PDF) in MVP 12; a generated PDF (needs a Composer package such as dompdf, installed by the user) and email move to MVP 14 | Product owner chose PDF, then deferred it because the package can't be installed from the agent sandbox; no new dependency now | Product owner (2026-12-02, MVP 12; resolves O10) |
+| C63 | Workout progress per exercise shows, per workout: heaviest weight, most reps, total volume (reps × weight), longest duration and distance (tracked measures only), sets that met their target, with a chart | Covers strength and cardio without estimated maxes | Product owner (2026-12-02, MVP 12) |
+| C64 | The group report is a member comparison table: first vs latest weight, body fat and waist in the period with change, workouts logged, last workout, link to each member's page; no group averages | Averages mislead when members join or skip assessments | Product owner (2026-12-02, MVP 12) |
+| C65 | Progress reporting is built from existing Sneat patterns and the installed ApexCharts, without an external design phase | Consistent with MVP 07–11 | Product owner (2026-12-02, MVP 12) |
 | C29 | One `body_assessments` history holds the 11 current measurements (weight, BMI, body fat %, muscle, bone, water %, waist, thigh, leg, arm, bust), all optional; the client's initial measurements and progress reports are migrated into it | Single numeric history (review D2, D3) | Product owner (2026-12-02, MVP 02) |
 
 ## Recommendations and assumptions
@@ -123,11 +127,12 @@ Three kinds of entries, kept separate:
 | R44 | Exercise and set rows are replaced when a log is saved; plan targets are copied onto the set rows; logs soft-delete, and deleting a session's log puts the session back to Scheduled; the trainer is the user who logged it (`created_by`); completed sessions still count in overlap checks and the week view | Keeps the comparison stable if the plan changes later | Assumption (MVP 10) |
 | R45 | Group logging needs `view workout logs` + `manage workout logs`, an active group visible to the user (trainers: groups they lead), and `createForClient` for every member saved; no new permission | Reuses the MVP 10 permissions and group visibility | Assumption (MVP 11); `WorkoutLogPolicy::createForGroup` |
 | R46 | The group screen lists the group's current members (former members are not offered; their existing logs are still shown); inactive or not-visible clients are shown but can't be ticked; all eligible members start ticked; at least one must be present; exercises are shared across members, sets are per member; a member already logged for the session can't be logged again (checked under a session row lock); member notes go on that member's log; validation per set as R43 | Simple attendance without a record; avoids duplicate logs | Assumption (MVP 11); rules in `WorkoutLog\GroupEditor`, `SaveGroupWorkoutLogs` |
+| R47 | Progress access uses existing permissions: client page = `view` on the client plus `view progress reports` (assessment section) or `view workout logs` (workout section); group page = `view` on the group plus either, listing only members the user can see. The Trainer role does not get `view progress reports` by default, so trainers see the workout sections only until it's granted | No new permission; sections follow the data they show | Assumption (MVP 12); `ClientPolicy::viewProgress`, `TrainingGroupPolicy::viewProgress` |
+| R48 | Periods: last 30 / 90 (default) / 180 / 365 days or all time, ending today in the gym timezone. First / latest = earliest / latest assessment in the period with a value; change in hundredths. Volume = Σ reps × weight. A set meets its target when every target it has is reached; sets without targets aren't counted. Individual and group logs count alike; deleted logs don't | Simple, explainable figures | Assumption (MVP 12); `Support\Progress\*` |
 ## Open decisions
 
 | # | Question | Needed by |
 |---|---|---|
-| O10 | Client progress report delivery: on-screen only, PDF, email? | MVP 12 / 14 |
 | O11 | Refund policy for memberships (cancellation without refund is implemented, R15). Not built in MVP 03; membership payments stay immutable | Before MVP 13 (affects revenue figures) |
 | O14 | SMS and WhatsApp provider selection (and budget) | MVP 14 |
 
@@ -139,4 +144,4 @@ awaiting product owner confirmation: O1 → R21 (single-entry), O8 → R22 (no i
 O5 → C33. MVP 05 group rules decided by the product owner as C34–C37; O6 (shared or individual
 group prescriptions) stays open for MVP 08. MVP 06 catalogue rules decided by the product owner as
 C38–C41; MVP 07 routine rules as C42–C45. Resolved in MVP 08: O6 → C46 (one shared group plan);
-plan rules C47–C49. Resolved in MVP 09: O7 → C50 (no working hours); scheduling rules C51–C53. MVP 10 logging rules decided by the product owner as C54–C57; MVP 11 group logging rules as C58–C61.
+plan rules C47–C49. Resolved in MVP 09: O7 → C50 (no working hours); scheduling rules C51–C53. MVP 10 logging rules decided by the product owner as C54–C57; MVP 11 group logging rules as C58–C61. Resolved in MVP 12: O10 → C62 (on screen and print now; PDF and email in MVP 14); progress rules C63–C65.

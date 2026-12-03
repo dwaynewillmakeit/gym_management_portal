@@ -9,13 +9,17 @@
                 <h5 class="card-title mb-1">{{$client->name}}</h5>
                 <span class="badge {{ $client->status->badgeClass() }} mb-4">{{ $client->status->label() }}</span>
               </div>
-              @can('edit clients')
-                <div class="col">
+              <div class="col text-end">
+                @can('viewProgress', $client)
+                  <a href="{{ route('clients.progress', ['client' => $client->id]) }}" class="btn btn-sm btn-outline-primary mb-1">
+                    <span class="tf-icons bx bx-line-chart"></span> Progress
+                  </a>
+                @endcan
+                @can('edit clients')
                   <a href="{{route('clients.edit',['client'=>$client->id])}}"
-                     class="btn btn-sm btn-outline-primary float-end">Edit</a>
-
-                </div>
-              @endcan
+                     class="btn btn-sm btn-outline-primary mb-1">Edit</a>
+                @endcan
+              </div>
             </div>
 
             @if(! $client->isActive())

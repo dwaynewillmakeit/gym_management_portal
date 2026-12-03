@@ -42,4 +42,11 @@ class TrainingGroupPolicy
     {
         return $this->create($user);
     }
+
+    /** Group progress page (R47): visible group plus assessments or workout logs. */
+    public function viewProgress(User $user, TrainingGroup $group): bool
+    {
+        return ($user->can('view progress reports') || $user->can('view workout logs'))
+            && $this->view($user, $group);
+    }
 }
