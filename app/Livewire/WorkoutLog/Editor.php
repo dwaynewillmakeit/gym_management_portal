@@ -3,7 +3,6 @@
 namespace App\Livewire\WorkoutLog;
 
 use App\Actions\WorkoutLogs\SaveWorkoutLog;
-use App\Livewire\Forms\RoutineExerciseForm;
 use App\Models\Client;
 use App\Models\Exercise;
 use App\Models\TrainingPlanWorkout;
@@ -11,7 +10,7 @@ use App\Models\TrainingSession;
 use App\Models\WorkoutLog;
 use App\Models\WorkoutLogExercise;
 use App\Support\BusinessDate;
-use App\Support\Duration;
+use App\Support\WorkoutLogs\SetEntries;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -27,8 +26,6 @@ use Livewire\Component;
 class Editor extends Component
 {
   use AuthorizesRequests;
-
-  private const BLANK_SET = ['reps' => '', 'weight' => '', 'duration' => '', 'distance' => ''];
 
   #[Locked]
   public int $clientId;
@@ -143,7 +140,7 @@ class Editor extends Component
     }
 
     $this->rows[] = ['exercise_id' => (int) $this->addExerciseId, 'plan_exercise_id' => null, 'targets' => []];
-    $this->entries[] = ['notes' => '', 'sets' => [self::BLANK_SET]];
+    $this->entries[] = ['notes' => '', 'sets' => [SetEntries::BLANK_SET]];
     $this->addExerciseId = '';
   }
 
@@ -167,7 +164,7 @@ class Editor extends Component
     if (count($sets) >= WorkoutLogExercise::MAX_SETS) {
       return;
     }
-    $sets[] = $sets ? end($sets) : self::BLANK_SET;
+    $sets[] = $sets ? end($sets) : SetEntries::BLANK_SET;
     $this->entries[$index]['sets'] = $sets;
   }
 
@@ -231,19 +228,7 @@ class Editor extends Component
       $rules['performedOn'] = ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:' . $today];
     }
     foreach (array_keys($this->rows) as $i) {
-      $rules["entries.$i.notes"] = ['nullable', 'string', 'max:' . WorkoutLogExercise::NOTES_MAX];
-      $rules["entries.$i.sets"] = ['required', 'array', 'min:1', 'max:' . WorkoutLogExercise::MAX_SETS];
-      $rules["entries.$i.sets.*.reps"] = ['nullable', 'integer', 'min:0', 'max:1000'];
-      $rules["entries.$i.sets.*.weight"] = ['nullable', 'numeric', 'min:0', 'max:2000', 'decimal:0,2'];
-      $rules["entries.$i.sets.*.duration"] = ['nullable', 'string', function ($attribute, $value, $fail) {
-        $seconds = Duration::parse($value);
-        if ($seconds === null) {
-          $fail('Use seconds, m:ss or h:mm:ss.');
-        } elseif ($seconds < 1 || $seconds > RoutineExerciseForm::DURATION_MAX) {
-          $fail('Between 1 second and 6 hours.');
-        }
-      }];
-      $rules["entries.$i.sets.*.distance"] = ['nullable', 'integer', 'min:1', 'max:100000'];
+      $rules += SetEntries::rules("entries.$i", WorkoutLogExercise::MAX_SETS, WorkoutLogExercise::NOTES_MAX);
     }
 
     $errors = [];
@@ -252,11 +237,7 @@ class Editor extends Component
         'name.required' => 'Give the workout a name.',
         'performedOn.before_or_equal' => 'The date can\'t be in the future.',
         'performedOn.after_or_equal' => 'The date can\'t be before 2000.',
-        'entries.*.sets.*.reps.*' => 'Whole number, 0–1000.',
-        'entries.*.sets.*.weight.*' => '0–2000 lb, up to 2 decimals.',
-        'entries.*.sets.*.distance.*' => 'Whole metres, 1–100,000.',
-        'entries.*.sets.max' => 'At most ' . WorkoutLogExercise::MAX_SETS . ' sets.',
-      ]);
+      ] + SetEntries::messages('entries.*', WorkoutLogExercise::MAX_SETS));
     } catch (ValidationException $e) {
       $errors = $e->errors();
     }
@@ -267,13 +248,7 @@ class Editor extends Component
 
     // Each set needs a value for at least one measure the exercise tracks.
     foreach ($this->rows as $i => $row) {
-      $exercise = $exercises->get($row['exercise_id']);
-      foreach (array_values($this->entries[$i]['sets'] ?? []) as $j => $set) {
-        $filled = collect(self::INPUTS)->contains(fn ($input, $flag) => $exercise?->{$flag} && trim((string) ($set[$input] ?? '')) !== '');
-        if (! $filled && ! isset($errors["entries.$i.sets.$j"])) {
-          $errors["entries.$i.sets.$j"] = ['Enter a value or remove the set.'];
-        }
-      }
+      $errors += SetEntries::emptySetErrors($exercises->get($row['exercise_id']), $this->entries[$i]['sets'] ?? [], "entries.$i");
     }
 
     if ($errors) {
@@ -281,40 +256,17 @@ class Editor extends Component
     }
   }
 
-  /** Measure flag => input key. */
-  private const INPUTS = [
-    'tracks_reps' => 'reps',
-    'tracks_weight' => 'weight',
-    'tracks_duration' => 'duration',
-    'tracks_distance' => 'distance',
-  ];
-
   private function exerciseValues($exercises): array
   {
     $out = [];
     foreach ($this->rows as $i => $row) {
       $exercise = $exercises->get($row['exercise_id']);
       $notes = trim((string) ($this->entries[$i]['notes'] ?? ''));
-      $sets = [];
-      foreach (array_values($this->entries[$i]['sets']) as $j => $set) {
-        $target = $row['targets'][$j] ?? [];
-        $sets[] = [
-          'reps' => $exercise->tracks_reps ? $this->intOrNull($set['reps'] ?? null) : null,
-          'weight' => $exercise->tracks_weight && trim((string) ($set['weight'] ?? '')) !== ''
-            ? number_format((float) $set['weight'], 2, '.', '') : null,
-          'duration_seconds' => $exercise->tracks_duration ? Duration::parse($set['duration'] ?? null) : null,
-          'distance_m' => $exercise->tracks_distance ? $this->intOrNull($set['distance'] ?? null) : null,
-          'target_reps' => $target['target_reps'] ?? null,
-          'target_weight' => $target['target_weight'] ?? null,
-          'target_duration_seconds' => $target['target_duration_seconds'] ?? null,
-          'target_distance_m' => $target['target_distance_m'] ?? null,
-        ];
-      }
       $out[] = [
         'exercise_id' => $exercise->id,
         'training_plan_exercise_id' => $row['plan_exercise_id'],
         'notes' => $notes === '' ? null : $notes,
-        'sets' => $sets,
+        'sets' => SetEntries::values($exercise, $this->entries[$i]['sets'], $row['targets']),
       ];
     }
 
@@ -356,7 +308,7 @@ class Editor extends Component
       ];
       $this->entries[] = [
         'notes' => '',
-        'sets' => array_map(fn ($t) => $this->inputs($t, 'target_'), $targets) ?: [self::BLANK_SET],
+        'sets' => SetEntries::fromTargets($targets),
       ];
     }
   }
@@ -385,28 +337,8 @@ class Editor extends Component
       ];
       $this->entries[] = [
         'notes' => (string) $row->notes,
-        'sets' => $row->sets->map(fn ($s) => $this->inputs($s->toArray(), ''))->values()->all() ?: [self::BLANK_SET],
+        'sets' => $row->sets->map(fn ($s) => SetEntries::inputs($s->toArray(), ''))->values()->all() ?: [SetEntries::BLANK_SET],
       ];
     }
-  }
-
-  /** Stored values (with an optional column prefix) as input strings. */
-  private function inputs(array $values, string $prefix): array
-  {
-    $reps = $values[$prefix . 'reps'] ?? null;
-    $weight = $values[$prefix . 'weight'] ?? null;
-    $distance = $values[$prefix . 'distance_m'] ?? null;
-
-    return [
-      'reps' => $reps === null ? '' : (string) $reps,
-      'weight' => $weight === null ? '' : rtrim(rtrim((string) $weight, '0'), '.'),
-      'duration' => Duration::forInput($values[$prefix . 'duration_seconds'] ?? null),
-      'distance' => $distance === null ? '' : (string) $distance,
-    ];
-  }
-
-  private function intOrNull($value): ?int
-  {
-    return ($value === null || trim((string) $value) === '') ? null : (int) $value;
   }
 }

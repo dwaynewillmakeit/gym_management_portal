@@ -215,6 +215,7 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Week table (Monday–Sunday columns that stack on mobile, previous / this / next week, `#[Url]` filters, today highlighted); no calendar library | `Livewire/Schedule/Week.php`, `views/livewire/schedule/week.blade.php` |
 | Full-page editor for a record with several child cards (one card per exercise, inline set table with "Target" hints, add-row select at the bottom); locked structure, editable values | `Livewire/WorkoutLog/Editor.php`, `views/livewire/workout-log/editor.blade.php` |
 | Read-only target vs actual table per child | `views/livewire/workout-log/show.blade.php` |
+| Several people on one screen: checkbox attendance list (disabled with a reason when not allowed), then Sneat `nav nav-pills` (one pill per person, error icon on pills with problems, switched by `wire:click`), one shared Save; "Copy to all present" per child card | `Livewire/WorkoutLog/GroupEditor.php`, `views/livewire/workout-log/group-editor.blade.php` |
 | Card header dropdown that starts a record from one of several sources (links, no modal) | `views/livewire/workout-log/client-logs.blade.php` |
 | Warn-then-confirm modal: validation passes but a soft rule fails, an `alert-warning` lists the problems with "Save anyway" next to the submit (now "Check again") | `Livewire/TrainingSession/PlanSessions.php`, `views/livewire/training-session/plan-sessions.blade.php` |
 

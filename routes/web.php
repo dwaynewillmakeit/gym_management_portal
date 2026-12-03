@@ -72,6 +72,9 @@ Route::middleware('auth')->group(function () {
   // Workout logs follow the client's visibility (WorkoutLogPolicy, R42); new logs may start from ?workout= or ?session= (C54).
   Route::get('/clients/{client}/workout-logs/new', \App\Livewire\WorkoutLog\Editor::class)->whereNumber('client')
     ->middleware('can:createForClient,App\Models\WorkoutLog,client')->name('workout-logs.create');
+  // Group logging: one log per member present, from ?session= or ?workout= of the group's plans (C58–C60, R45).
+  Route::get('/training-groups/{group}/workout-logs/new', \App\Livewire\WorkoutLog\GroupEditor::class)->whereNumber('group')
+    ->middleware('can:createForGroup,App\Models\WorkoutLog,group')->name('workout-logs.group-create');
   Route::get('/workout-logs/{log}', \App\Livewire\WorkoutLog\Show::class)->whereNumber('log')->middleware('can:view,log')->name('workout-logs.show');
   Route::get('/workout-logs/{log}/edit', \App\Livewire\WorkoutLog\Editor::class)->whereNumber('log')->middleware('can:update,log')->name('workout-logs.edit');
 

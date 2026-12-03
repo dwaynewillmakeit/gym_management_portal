@@ -72,19 +72,22 @@ class SaveWorkoutLog
         });
     }
 
-    /** Soft-deletes the log; its session (if any) goes back to scheduled. */
+    /**
+     * Soft-deletes the log. Its session (if any) goes back to scheduled once no
+     * other log from it remains (group sessions keep one log per member, C60).
+     */
     public function delete(WorkoutLog $log): void
     {
         DB::transaction(function () use ($log) {
-            if ($log->training_session_id) {
-                TrainingSession::whereKey($log->training_session_id)
-                    ->where('status', TrainingSession::STATUS_COMPLETED)
-                    ->lockForUpdate()
-                    ->first()
-                    ?->forceFill(['status' => TrainingSession::STATUS_SCHEDULED])
-                    ->save();
-            }
+            $session = $log->training_session_id
+                ? TrainingSession::whereKey($log->training_session_id)->lockForUpdate()->first()
+                : null;
+
             $log->delete();
+
+            if ($session?->isCompleted() && ! WorkoutLog::where('training_session_id', $session->id)->exists()) {
+                $session->forceFill(['status' => TrainingSession::STATUS_SCHEDULED])->save();
+            }
         });
     }
 }

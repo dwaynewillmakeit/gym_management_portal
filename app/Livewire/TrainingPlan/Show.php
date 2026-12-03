@@ -79,9 +79,10 @@ class Show extends Component
     return view('livewire.training-plan.show', [
       'workouts' => $workouts,
       'canEdit' => $canEdit,
-      // Individual logging is for client plans only; group logging is MVP 11.
-      'canLog' => ! $this->plan->isGroupPlan() && $this->plan->client
-        && $user->can('createForClient', [\App\Models\WorkoutLog::class, $this->plan->client]),
+      // Client plans log one client (MVP 10); group plans open the group log screen (MVP 11).
+      'canLog' => $this->plan->isGroupPlan()
+        ? $this->plan->group && $user->can('createForGroup', [\App\Models\WorkoutLog::class, $this->plan->group])
+        : $this->plan->client && $user->can('createForClient', [\App\Models\WorkoutLog::class, $this->plan->client]),
       'status' => $this->plan->status(BusinessDate::today()),
       'choiceGroups' => Exercise::groupByCategory($choices),
       'selected' => $choices->firstWhere('id', (int) $this->form->exercise_id),

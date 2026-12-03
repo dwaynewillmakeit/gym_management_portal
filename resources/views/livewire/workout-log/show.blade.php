@@ -20,7 +20,7 @@
         <div class="text-nowrap">
           <a href="{{ route('workout-logs.edit', ['log' => $log->id]) }}" class="btn btn-sm btn-warning">Edit</a>
           <button type="button" class="btn btn-sm btn-outline-danger" wire:click="deleteLog"
-                  wire:confirm="Delete this workout log?{{ $log->training_session_id ? ' The session will be scheduled again.' : '' }}">Delete</button>
+                  wire:confirm="Delete this workout log?{{ $reschedulesSession ? ' The session will be scheduled again.' : '' }}">Delete</button>
         </div>
       @endif
     </div>

@@ -55,23 +55,28 @@ class PlanSessions extends Component
   public function render()
   {
     $today = BusinessDate::today();
+    $group = $this->plan->isGroupPlan();
     $sessions = $this->plan->sessions()
-      ->with(['workout:id,name', 'trainer.user:id,name', 'canceller:id,name', 'log:id,training_session_id'])
+      ->with(['workout:id,name', 'trainer.user:id,name', 'canceller:id,name', $group ? 'logs.client' : 'log:id,training_session_id'])
       ->orderBy('session_date')->orderBy('start_time')
       ->get()
       ->each->setRelation('plan', $this->plan);
 
     $upcoming = $sessions->filter(fn ($s) => $s->session_date->gte($today));
-    $canManage = auth()->user()->can('manageForPlan', [TrainingSession::class, $this->plan]);
+    $user = auth()->user();
+    $canManage = $user->can('manageForPlan', [TrainingSession::class, $this->plan]);
 
     return view('livewire.training-session.plan-sessions', [
       'upcoming' => $upcoming,
       'past' => $sessions->reject(fn ($s) => $s->session_date->gte($today))->reverse(),
       'canManage' => $canManage,
-      'canLog' => ! $this->plan->isGroupPlan() && $this->plan->client
-        && auth()->user()->can('createForClient', [\App\Models\WorkoutLog::class, $this->plan->client]),
-      'canViewLogs' => ! $this->plan->isGroupPlan() && $this->plan->client
-        && auth()->user()->can('viewForClient', [\App\Models\WorkoutLog::class, $this->plan->client]),
+      'canLog' => $group
+        ? $this->plan->group && $user->can('createForGroup', [\App\Models\WorkoutLog::class, $this->plan->group])
+        : $this->plan->client && $user->can('createForClient', [\App\Models\WorkoutLog::class, $this->plan->client]),
+      // Group sessions: each member's log link is checked on its own (WorkoutLogPolicy::view).
+      'canViewLogs' => $group
+        ? $user->can('view workout logs')
+        : $this->plan->client && $user->can('viewForClient', [\App\Models\WorkoutLog::class, $this->plan->client]),
       'workouts' => $canManage ? $this->plan->workouts()->get(['id', 'name']) : collect(),
       'trainers' => $canManage ? TrainerProfile::assignable()->with('user:id,name')->get()->sortBy('user.name') : collect(),
       'today' => $today,

@@ -73,8 +73,10 @@
             </div>
             <div class="text-nowrap">
               @if($canLog)
-                <a href="{{ route('workout-logs.create', ['client' => $plan->client_id, 'workout' => $workout->id]) }}"
-                   class="btn btn-sm btn-primary" title="Record what the client did">
+                <a href="{{ $plan->isGroupPlan()
+                      ? route('workout-logs.group-create', ['group' => $plan->training_group_id, 'workout' => $workout->id])
+                      : route('workout-logs.create', ['client' => $plan->client_id, 'workout' => $workout->id]) }}"
+                   class="btn btn-sm btn-primary" title="{{ $plan->isGroupPlan() ? 'Record what each member did' : 'Record what the client did' }}">
                   <span class="tf-icons bx bx-edit"></span> Log
                 </a>
               @endif

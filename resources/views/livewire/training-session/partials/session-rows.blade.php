@@ -1,4 +1,5 @@
-{{-- Session list for the plan page. Expects $rows, $emptyText, $changeable, $canManage, $canLog, $canViewLogs, $cancellingId. --}}
+{{-- Session list for the plan page. Expects $rows, $emptyText, $changeable, $canManage, $canLog, $canViewLogs, $cancellingId.
+     Client plans load `log`; group plans load `logs.client` (one log per member, C58). --}}
 <ul class="list-unstyled mb-0">
   @forelse($rows as $session)
     <li class="border-bottom pb-2 mb-2" wire:key="session-{{ $session->id }}">
@@ -21,9 +22,28 @@
               Cancelled{{ $session->canceller ? ' by '.$session->canceller->name : '' }}{{ $session->cancel_reason ? ': '.$session->cancel_reason : '' }}
             </small>
           @endif
+          @if($session->plan->isGroupPlan() && $canViewLogs && $session->logs->isNotEmpty())
+            <small class="d-block">
+              Logged:
+              @foreach($session->logs->sortBy('client.name') as $memberLog)
+                @can('view', $memberLog)
+                  <a href="{{ route('workout-logs.show', ['log' => $memberLog->id]) }}">{{ $memberLog->client?->name }}</a>{{ $loop->last ? '' : ',' }}
+                @else
+                  <span class="text-muted">{{ $memberLog->client?->name }}</span>{{ $loop->last ? '' : ',' }}
+                @endcan
+              @endforeach
+            </small>
+          @endif
         </div>
         <div class="text-nowrap">
-          @if($session->isCompleted() && $session->log && $canViewLogs)
+          @if($session->plan->isGroupPlan())
+            @if($canLog && $session->isGroupLoggable() && $cancellingId !== $session->id)
+              <a href="{{ route('workout-logs.group-create', ['group' => $session->plan->training_group_id, 'session' => $session->id]) }}"
+                 class="btn btn-sm {{ $session->isCompleted() ? 'btn-outline-primary' : 'btn-primary' }}">
+                {{ $session->isCompleted() ? 'Log missed members' : 'Log group workout' }}
+              </a>
+            @endif
+          @elseif($session->isCompleted() && $session->log && $canViewLogs)
             <a href="{{ route('workout-logs.show', ['log' => $session->log->id]) }}" class="btn btn-sm btn-outline-success">View log</a>
           @elseif($canLog && $session->isLoggable() && $cancellingId !== $session->id)
             <a href="{{ route('workout-logs.create', ['client' => $session->plan->client_id, 'session' => $session->id]) }}"

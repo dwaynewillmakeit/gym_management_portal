@@ -81,8 +81,10 @@ class WorkoutLogAccessTest extends TestCase
             ->assertSee(route('workout-logs.create', ['client' => $plan->client_id, 'session' => $session->id]), false);
 
         $groupPlan = TrainingPlan::factory()->forGroup()->create();
-        TrainingPlanWorkout::factory()->create(['training_plan_id' => $groupPlan->id]);
-        $this->actingAs($this->adminUser())->get("/training-plans/{$groupPlan->id}")->assertOk()->assertDontSee('workout-logs/new');
+        $groupWorkout = TrainingPlanWorkout::factory()->create(['training_plan_id' => $groupPlan->id]);
+        // Group plans link to the group log screen (MVP 11), never the individual editor.
+        $this->actingAs($this->adminUser())->get("/training-plans/{$groupPlan->id}")->assertOk()
+            ->assertSee(route('workout-logs.group-create', ['group' => $groupPlan->training_group_id, 'workout' => $groupWorkout->id]), false);
     }
 
     public function test_trainer_role_permissions(): void

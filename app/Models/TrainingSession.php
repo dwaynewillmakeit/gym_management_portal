@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -70,6 +71,12 @@ class TrainingSession extends Model
         return $this->hasOne(WorkoutLog::class);
     }
 
+    /** The (not deleted) member logs saved from a group session (C58). */
+    public function logs(): HasMany
+    {
+        return $this->hasMany(WorkoutLog::class);
+    }
+
     public function isCancelled(): bool
     {
         return $this->status === self::STATUS_CANCELLED;
@@ -93,6 +100,18 @@ class TrainingSession extends Model
             && $this->session_date->lte(BusinessDate::today())
             && $this->plan !== null
             && ! $this->plan->isGroupPlan();
+    }
+
+    /**
+     * Not cancelled, not in the future, group plan: the group log screen can be
+     * opened from it, also once completed to log missed members (C59, C60).
+     */
+    public function isGroupLoggable(): bool
+    {
+        return $this->status !== self::STATUS_CANCELLED
+            && $this->session_date->lte(BusinessDate::today())
+            && $this->plan !== null
+            && $this->plan->isGroupPlan();
     }
 
     public function scopeScheduled(Builder $q): Builder

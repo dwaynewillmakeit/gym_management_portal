@@ -63,7 +63,10 @@ the supported dev environment.
   step with `TrainingSessionPolicy`). `WorkoutLog` (one client, one date, optional plan workout /
   session; soft-deleted) with `WorkoutLogExercise` and `WorkoutLogSet` (actual values plus the
   plan targets copied alongside; rows replaced on save, written only through
-  `Actions\WorkoutLogs\SaveWorkoutLog`); log access follows `ClientPolicy` (`WorkoutLogPolicy`), plus the legacy
+  `Actions\WorkoutLogs\SaveWorkoutLog`; group workouts save one ordinary log per member present via
+  `SaveGroupWorkoutLogs`, a group session has many logs (`TrainingSession::logs()`) and stays
+  Completed until its last log is deleted; set input rules shared in
+  `Support\WorkoutLogs\SetEntries`); log access follows `ClientPolicy` (`WorkoutLogPolicy`), plus the legacy
   read-only `ProgressReport` (backfill source; the old client measurement columns are likewise no
   longer written). The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
   `deleted_by`. Payments, assessments and notes soft-delete. Memberships are never deleted
