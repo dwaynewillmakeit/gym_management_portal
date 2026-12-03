@@ -49,6 +49,12 @@ class Money
         return '$' . number_format(intdiv($cents, 100)) . '.' . str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
     }
 
+    /** Like formatCents() but allows negatives: -150 -> "−$1.50" (refunds can push revenue below zero). */
+    public static function formatSignedCents(int $cents): string
+    {
+        return ($cents < 0 ? '−' : '') . self::formatCents(abs($cents));
+    }
+
     /**
      * Cents from a database SUM() of decimal(10,2) values. Drivers return
      * strings, ints, floats or null; a float sum is exact to the cent at

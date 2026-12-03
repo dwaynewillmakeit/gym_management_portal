@@ -38,6 +38,14 @@ class MembershipPolicy
         return $user->can('cancel memberships');
     }
 
+    /** Refund while cancelling (C66): also needs cancel and the payment records it changes. */
+    public function refund(User $user, Membership $membership): bool
+    {
+        return $user->can('refund memberships')
+            && $this->cancel($user, $membership)
+            && $user->can('view payment records');
+    }
+
     public function overridePrice(User $user): bool
     {
         return $user->can('override membership prices');

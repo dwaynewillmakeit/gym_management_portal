@@ -44,6 +44,9 @@ class PermissionSeeder extends Seeder
         'purchase memberships',
         'renew memberships',
         'cancel memberships',
+        // MVP 13: refund on cancellation (C66) and the gym performance reports (C68, R49)
+        'refund memberships',
+        'view reports',
         'override membership prices',
         'backdate memberships',
 

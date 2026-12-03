@@ -46,6 +46,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/categories', \App\Livewire\Finance\Categories::class)->middleware('can:manage finance categories')->name('finance.categories');
   });
 
+  Route::prefix('reports')->group(function () {
+    Route::get('/financial', \App\Livewire\Reports\Financial::class)->middleware('can:view-financial-report')->name('reports.financial');
+    Route::get('/memberships', \App\Livewire\Reports\Memberships::class)->middleware('can:view-membership-report')->name('reports.memberships');
+    Route::get('/training', \App\Livewire\Reports\Training::class)->middleware('can:view-training-report')->name('reports.training');
+  });
+
   Route::prefix('trainers')->group(function () {
     Route::get('/{trainer}', \App\Livewire\Trainer\Show::class)->whereNumber('trainer')->middleware('can:view trainers')->name('trainers.show');
     Route::get('/', \App\Livewire\Trainer\All::class)->middleware('can:view trainers')->name('trainers.all');

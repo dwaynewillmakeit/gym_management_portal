@@ -87,5 +87,11 @@ class AuthServiceProvider extends ServiceProvider
         Gate::before(function (User $user) {
             return $user->isAdmin() ? true : null;
         });
+
+        // Gym performance reports (C68, R49): "view reports" plus access to the
+        // underlying area. Not model-bound, so plain abilities.
+        Gate::define('view-financial-report', fn (User $user) => $user->can('view reports') && $user->can('view finance summary'));
+        Gate::define('view-membership-report', fn (User $user) => $user->can('view reports') && $user->can('view memberships'));
+        Gate::define('view-training-report', fn (User $user) => $user->can('view reports') && $user->can('view trainers'));
     }
 }

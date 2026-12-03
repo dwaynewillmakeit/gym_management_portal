@@ -5,6 +5,7 @@ namespace App\Support\Finance;
 use App\Enums\FinanceType;
 use App\Models\FinanceCategory;
 use App\Models\FinanceTransaction;
+use App\Models\MembershipRefund;
 use App\Models\PaymentRecord;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
@@ -13,16 +14,21 @@ use Carbon\CarbonImmutable;
  * Income and expense totals for a date range (inclusive, Y-m-d), in cents.
  *
  * Income = membership payments (payment_records by date_paid, including
- * legacy payments) + other income entries. Expenses = expense entries.
- * Soft-deleted rows are excluded by the models' SoftDeletes scope.
+ * legacy payments) − membership refunds (by refunded_on, C67) + other income
+ * entries. Expenses = expense entries. Soft-deleted rows are excluded by the
+ * models' SoftDeletes scope.
  */
 class FinanceSummary
 {
     public static function forPeriod(string $from, string $to): array
     {
-        $membershipCents = Money::sumToCents(
+        $membershipGrossCents = Money::sumToCents(
             PaymentRecord::whereBetween('date_paid', [$from, $to])->sum('amount')
         );
+        $refundCents = Money::sumToCents(
+            MembershipRefund::whereBetween('refunded_on', [$from, $to])->sum('amount')
+        );
+        $membershipCents = $membershipGrossCents - $refundCents;
 
         $income = self::byCategory(FinanceType::Income, $from, $to);
         $expenses = self::byCategory(FinanceType::Expense, $from, $to);
@@ -32,6 +38,8 @@ class FinanceSummary
         $expenseCents = array_sum(array_column($expenses, 'cents'));
 
         return [
+            'membershipGrossCents' => $membershipGrossCents,
+            'refundCents' => $refundCents,
             'membershipCents' => $membershipCents,
             'income' => $income,
             'otherIncomeCents' => $otherIncomeCents,

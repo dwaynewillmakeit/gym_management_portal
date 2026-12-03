@@ -135,7 +135,9 @@ Livewire components (MVP 12) include `livewire/progress/partials/assets` (loads 
 `@assets`, plus the print layout) and render each chart with `livewire/progress/partials/chart`:
 build the ApexCharts options in PHP, pass a `key` that changes with the data, and the
 `wire:ignore` + Alpine `x-init` element is replaced and redrawn when filters change. Colours:
-primary `#696cff`, info `#03c3ec`; font Public Sans. Blade pages (the dashboard) load it through
+primary `#696cff`, info `#03c3ec`, then danger `#ff3e1d` and success `#71dd37` for further
+series; font Public Sans. Column charts for period reports come from
+`Reports\Concerns\WithReportPeriod::barChart()` (MVP 13). Blade pages (the dashboard) load it through
 `@section('vendor-style')` / `@section('vendor-script')`.
 
 ## Print
@@ -144,6 +146,12 @@ Report pages hide the menu, navbar, footer, flash alerts and anything with `d-pr
 printed (rules in `livewire/progress/partials/assets`), with a "Print" button calling
 `window.print()`. Filters and action buttons get `d-print-none`; show the chosen filter values as
 text in the header so the printout says what it covers.
+
+## CSV downloads
+
+Report pages offer a "CSV" button (`bx-download`, `btn-outline-primary`, next to Print) that calls
+a Livewire action returning `Support\Reports\Csv::download()` (UTF-8 with BOM for Excel, amounts as
+plain decimals, formula-like text escaped). File name: `<report>-report-<from>-to-<to>.csv`.
 
 ## Icons
 
@@ -227,6 +235,8 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Read-only target vs actual table per child | `views/livewire/workout-log/show.blade.php` |
 | Report page: header card with period select (`#[Url]`), Print and Back; section cards with a first / latest / change table, a chart selector and an ApexCharts line chart | `Livewire/Progress/ClientProgress.php`, `views/livewire/progress/client-progress.blade.php` |
 | Comparison table, one row per person, "first → latest (change)" cells | `views/livewire/progress/group-progress.blade.php` |
+| Period report page: shared header (title with dates, buttons to sibling reports, period preset select with custom From / To, CSV, Print), rows of stat tiles, a card with a column chart above its table, `tfoot` totals | `Livewire/Reports/Financial.php`, `views/livewire/reports/partials/header.blade.php`, `views/livewire/reports/financial.blade.php` |
+| Optional extra fields inside a confirmation modal, revealed by a `wire:model.live` checkbox and pre-filled when ticked (refund on cancel) | `views/livewire/membership/show.blade.php` |
 | Several people on one screen: checkbox attendance list (disabled with a reason when not allowed), then Sneat `nav nav-pills` (one pill per person, error icon on pills with problems, switched by `wire:click`), one shared Save; "Copy to all present" per child card | `Livewire/WorkoutLog/GroupEditor.php`, `views/livewire/workout-log/group-editor.blade.php` |
 | Card header dropdown that starts a record from one of several sources (links, no modal) | `views/livewire/workout-log/client-logs.blade.php` |
 | Warn-then-confirm modal: validation passes but a soft rule fails, an `alert-warning` lists the problems with "Save anyway" next to the submit (now "Check again") | `Livewire/TrainingSession/PlanSessions.php`, `views/livewire/training-session/plan-sessions.blade.php` |

@@ -41,9 +41,10 @@
       <div class="card h-100">
         <div class="card-body">
           <span class="d-block">Total income</span>
-          <h3 class="mb-1 text-success">{{ Money::formatCents($totals['incomeCents']) }}</h3>
+          <h3 class="mb-1 text-success">{{ Money::formatSignedCents($totals['incomeCents']) }}</h3>
           <small class="text-muted">
-            Membership payments {{ Money::formatCents($totals['membershipCents']) }}
+            Membership payments {{ Money::formatCents($totals['membershipGrossCents']) }}
+            @if($totals['refundCents'] > 0) − refunds {{ Money::formatCents($totals['refundCents']) }} @endif
             + other income {{ Money::formatCents($totals['otherIncomeCents']) }}
           </small>
         </div>
@@ -85,10 +86,17 @@
             <thead><tr><th>Source</th><th class="text-end">Amount (JMD)</th><th class="text-end">Share</th></tr></thead>
             <tbody>
             <tr>
-              <td>Membership payments</td>
-              <td class="text-end">{{ Money::formatCents($totals['membershipCents']) }}</td>
+              <td>Membership payments{{ $totals['refundCents'] > 0 ? ' (after refunds)' : '' }}</td>
+              <td class="text-end">{{ Money::formatSignedCents($totals['membershipCents']) }}</td>
               <td class="text-end">{{ $share($totals['membershipCents'], $totals['incomeCents']) }}%</td>
             </tr>
+            @if($totals['refundCents'] > 0)
+              <tr>
+                <td class="text-muted ps-4">of which refunds</td>
+                <td class="text-end text-muted">−{{ Money::formatCents($totals['refundCents']) }}</td>
+                <td></td>
+              </tr>
+            @endif
             @foreach($totals['income'] as $row)
               <tr wire:key="inc-{{ $row['id'] }}">
                 <td>
@@ -106,7 +114,7 @@
             <tfoot>
             <tr class="fw-semibold">
               <td>Total</td>
-              <td class="text-end">{{ Money::formatCents($totals['incomeCents']) }}</td>
+              <td class="text-end">{{ Money::formatSignedCents($totals['incomeCents']) }}</td>
               <td></td>
             </tr>
             </tfoot>
@@ -169,7 +177,7 @@
         @foreach($monthly as $row)
           <tr wire:key="month-{{ $row['month']->format('Y-m') }}">
             <td>{{ $row['month']->format('M Y') }}</td>
-            <td class="text-end">{{ Money::formatCents($row['incomeCents']) }}</td>
+            <td class="text-end">{{ Money::formatSignedCents($row['incomeCents']) }}</td>
             <td class="text-end">{{ Money::formatCents($row['expenseCents']) }}</td>
             <td class="text-end {{ $row['netCents'] < 0 ? 'text-danger' : '' }}">
               {{ $row['netCents'] < 0 ? '−' : '' }}{{ Money::formatCents(abs($row['netCents'])) }}

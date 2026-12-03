@@ -115,6 +115,31 @@
       ]
     },
     {
+      "name": "Reports",
+      "icon": "menu-icon tf-icons bx bx-bar-chart-alt-2",
+      "slug": "reports",
+      "submenu": [
+        {
+          "url": "/reports/financial",
+          "name": "Financial",
+          "slug": "reports.financial",
+          "permission": "view-financial-report"
+        },
+        {
+          "url": "/reports/memberships",
+          "name": "Memberships",
+          "slug": "reports.memberships",
+          "permission": "view-membership-report"
+        },
+        {
+          "url": "/reports/training",
+          "name": "Training",
+          "slug": "reports.training",
+          "permission": "view-training-report"
+        }
+      ]
+    },
+    {
       "name": "User Management",
       "icon": "menu-icon tf-icons bx bxs-user",
       "slug": "user-management",

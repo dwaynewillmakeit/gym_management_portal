@@ -34,7 +34,7 @@ the supported dev environment.
   `->extends('layouts.app')`. The dashboard is a Blade view (`welcome.blade.php`) embedding
   `@livewire('dashboard')`.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
-  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Progress`, `Role`, `Routine`, `Schedule`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `TrainingSession`, `User`, `WorkoutLog`,
+  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Progress`, `Reports`, `Role`, `Routine`, `Schedule`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `TrainingSession`, `User`, `WorkoutLog`,
   plus `Dashboard`.
 - **Form objects** in `app/Livewire/Forms/` hold fields, `rules()` and a `FIELDS` constant used for
   `forceFill($form->only(Form::FIELDS))`. Models do not use `$fillable` broadly.
@@ -70,7 +70,9 @@ the supported dev environment.
   read-only `ProgressReport` (backfill source; the old client measurement columns are likewise no
   longer written). The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
   `deleted_by`. Payments, assessments and notes soft-delete. Memberships are never deleted
-  (cancelled instead); plans are deactivated, never deleted.
+  (cancelled instead); plans are deactivated, never deleted. `MembershipRefund` (at most one per
+  membership, recorded only by `CancelMembership` with the cancellation, up to the amount paid;
+  never edited or deleted; reduces membership revenue on `refunded_on`, cash basis, C66–C67).
 - **Measurements**: defined once in `App\Support\Assessments\Metrics` (column, label, unit, sanity
   range). Fixed units: lb, inches, %. Don't hard-code measurement lists elsewhere.
 - **Actions** (`app/Actions/<Area>/`): multi-step or financial writes that must be atomic, e.g.
@@ -78,8 +80,13 @@ the supported dev environment.
   `CancelMembership`. Components validate input shape, authorize, then call the action.
 - **Support** (`app/Support`): shared rules. `BusinessDate` (today in `config('gym.timezone')`),
   `Money` (integer cents; `format()` takes a decimal amount, `formatCents()` takes cents,
-  `sumToCents()` takes a database `SUM()`), `Finance\FinanceSummary` (the only place income /
-  expense totals are calculated),
+  `sumToCents()` takes a database `SUM()`, `formatSignedCents()` for amounts that can be
+  negative), `Finance\FinanceSummary` (the only place income / expense totals are calculated;
+  membership revenue is payments minus refunds),
+  `Reports\{ReportPeriod, FinancialReport, MembershipReport, TrainingReport, Csv}` (report periods,
+  gym KPI definitions R51, CSV downloads; report pages are authorized by the Gate abilities
+  `view-financial-report` / `view-membership-report` / `view-training-report` in
+  `AuthServiceProvider`),
   `Memberships\MembershipPeriod` (the only place membership end dates are calculated),
   `MembershipStatusResolver` (derived status; keep in step with the `Membership` / `Client` scopes),
   `Duration` (durations stored as seconds; parses `90`, `1:30`, `1:02:03`; reuse for logging),
@@ -91,7 +98,8 @@ the supported dev environment.
 - **Menu** comes from `resources/menu/verticalMenu.json` via `MenuServiceProvider`. Items may carry
   a `permission` key (a name, or a list meaning "any of"); the menu Blade skips items the user can't
   access and hides empty groups.
-- **Gym settings** live in `config/gym.php` (timezone, currency, payment methods, legacy warning days).
+- **Gym settings** live in `config/gym.php` (timezone, currency, payment methods, legacy warning days,
+  renewal grace days for the membership report).
 - No scheduler tasks, no queued jobs, no mail sending yet.
 
 ## Authorization requirements (mandatory)

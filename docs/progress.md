@@ -4,9 +4,9 @@ _Last updated: 2026-12-02_
 
 ## Current focus
 
-- **MVP:** 13 — Gym performance reporting (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 12 — Fitness progress reporting
-  ([spec](features/fitness-progress-reporting.md)), commit `7f2699e`
+- **MVP:** 14 — Client communication (next; **not started, awaiting authorization**)
+- **Last completed:** MVP 13 — Gym performance reporting
+  ([spec](features/gym-performance-reporting.md)), not yet committed
 
 ## Completed
 
@@ -144,23 +144,38 @@ _Last updated: 2026-12-02_
   3. Group progress page (`/training-groups/{group}/progress`): member comparison table.
   4. "Progress" buttons on the client profile and group page; `viewProgress` on the client and
      group policies; routes; tests; docs. No migration, no new permission, no new package.
+- **MVP 13 — Gym performance reporting** (2026-12-02, not yet committed). Product owner rules:
+  refunds only when cancelling, one per membership, up to the amount paid (C66, resolves O11);
+  cash basis (C67); separate report pages with a new `view reports` permission (C68); CSV
+  download (C69); built from existing patterns (C70). Defaults R49–R51. Details in the
+  [spec](features/gym-performance-reporting.md):
+  1. Refunds: `membership_refunds` table and `MembershipRefund` model; `refund memberships`
+     permission; refund fields in the cancel modal (`CancelMembership` records it under the
+     membership row lock); refund shown on the membership page.
+  2. Revenue net of refunds: `FinanceSummary` (Finance summary page, reports) and the Membership
+     Overview income tile; `Money::formatSignedCents`.
+  3. `Support\Reports\{ReportPeriod, FinancialReport, MembershipReport, TrainingReport, Csv}`.
+  4. Report pages `/reports/financial`, `/reports/memberships`, `/reports/training` with period
+     filter, stat tiles, charts, tables, CSV and print; Gate abilities; "Reports" menu group;
+     `gym.renewal_grace_days` setting; tests; docs. No new package.
 
-## Verification (MVP 12)
+## Verification (MVP 13)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php artisan test` | **382 passed, 0 failed** (2012 assertions) | In-memory SQLite. 377 at MVP 11 |
-| Manual UI check (built-in browser, scratch DB, Trainer with `view progress reports` granted) | Client page: assessment table and weight chart, chart switched to body fat (rebuilt), workout chart with two axes and table (group logs included); group page member table; client page on mobile (date layout fixed after the check); print stylesheet present. No server or console errors | Actual printing not tried (no print preview in the browser pane) |
-| MySQL | Not verified | Staging in MVP 17 |
-| `npm run prod` | Not re-run | No files under `resources/assets` changed; ApexCharts is the existing vendor copy |
+| `php artisan test` | **396 passed, 0 failed** (2152 assertions) | In-memory SQLite. 382 at MVP 12; new `MembershipRefundTest` (5) and `GymReportsTest` (9) |
+| Manual UI check (built-in browser, scratch DB with 6 months of sample sales, Admin) | Financial report (quarter: tiles, monthly chart and table with a refund, plan / method / category tables); Membership report (last 12 months; tile layout fixed after the check); Training report; period switch to custom range fills the dates and updates the URL; cancel modal with a partial refund saved and shown on the membership page; financial report on mobile. No server errors | The CSV button wasn't clicked in the pane (it would save a file); CSV content is covered by the tests. Printing not tried |
+| MySQL | Not verified | The report queries use portable SQL (`coalesce`, `case`, `count(distinct)`); staging in MVP 17 |
+| `npm run prod` | Not re-run | No files under `resources/assets` changed |
 | Template preserved | Existing Sneat components and ApexCharts | Code review + browser check |
 
-MVP 02–11 verification is recorded in their specs
+MVP 02–12 verification is recorded in their specs
 ([02](features/client-management-assessments.md), [03](features/financial-management.md),
 [04](features/trainer-management.md), [05](features/training-groups.md),
 [06](features/exercise-catalogue.md), [07](features/workout-routine-builder.md),
 [08](features/training-plans.md), [09](features/training-scheduling.md),
-[10](features/individual-workout-logging.md), [11](features/group-workout-logging.md)).
+[10](features/individual-workout-logging.md), [11](features/group-workout-logging.md),
+[12](features/fitness-progress-reporting.md)).
 
 ## Outstanding
 
@@ -187,7 +202,7 @@ MVP 02–11 verification is recorded in their specs
     `progress_reports` table (R9), after confirming the backfill.
 13. Deferred client clean-up: body type value `ecotomorph` typo, `target_areas` CSV, first/last name.
 14. Product owner to confirm MVP 03 assumptions R21 (single-entry), R22 (no inventory), R23 (pay as
-    expense), R24, R25 and the starter category list; O11 (refunds) still open, needed before MVP 13.
+    expense), R24, R25 and the starter category list. (O11 refunds resolved in MVP 13: C66, C67.)
 15. Trainer scoping (C32) covers the client list and profile only. Pages listing clients
     elsewhere (All Memberships, Membership Overview, dashboard widgets) aren't limited to assigned
     clients, so don't grant `view memberships` to the Trainer role without reviewing this (MVP 15).
@@ -219,29 +234,35 @@ MVP 02–11 verification is recorded in their specs
     Trainer role lacks `view progress reports`, so trainers see workouts only until it's granted)
     and R48 (periods and figure definitions). Generated PDF progress reports need a PDF package
     (e.g. `barryvdh/laravel-dompdf`) installed by the user from their terminal before MVP 14.
+25. Product owner to confirm MVP 13 assumptions R49 (`refund memberships` and `view reports`, not
+    given to the Trainer role; refund amounts on the membership report need `view payment
+    records`), R50 (report periods) and R51 (KPI definitions, 14-day renewal grace). After release,
+    grant `view reports` / `refund memberships` to manager roles on the Roles page.
+26. `Money::formatCents()` prints negative amounts wrongly (pre-existing); refund-affected totals use
+    `Money::formatSignedCents()`. Fix `formatCents` only with approval.
 
 ## Blockers
 
-- MVP 13 depends on open decision O11 (membership refund policy, affects revenue figures); settle
-  it before starting. Other questions are listed in the next action.
+- MVP 14 needs a PDF package (e.g. `barryvdh/laravel-dompdf`, pure PHP) installed by the user from
+  their terminal (the agent sandbox can't change `vendor/` or `composer.json`), and SMTP settings in
+  `.env` for real sends (tests use the `array` mailer). O14 (SMS / WhatsApp provider) only blocks
+  SMS / WhatsApp sending, not email.
 
 ## Next action
 
-1. When the user authorizes MVP 13 (gym performance reporting): settle with the product owner
-   O11 (membership refunds: keep "cancel without refund" and report gross revenue, recommended, or
-   add refunds that reduce revenue), which reports and KPIs to show (revenue by period and plan
-   from `payment_records` / memberships, other income and expenses by category via
-   `Support\Finance\FinanceSummary`, profit; active / expiring / lapsed members via
-   `MembershipStatusResolver`; new and inactive clients; trainer activity from completed sessions
-   and workout logs), the periods (month / quarter / year, custom range), who sees it (new
-   permission such as `view reports`, managers and Admin), and exports (CSV only, no new package;
-   PDF waits for MVP 14). Reuse `Support\Progress\Period` style filters and ApexCharts. Then create
-   `docs/features/gym-performance-reporting.md`. Design if needed: settle behaviour first, then ask
-   whether to do a design brief or build from existing patterns.
+1. When the user authorizes MVP 14 (client communication): settle with the product owner which
+   messages go out (PDF membership receipts from MVP 01, PDF progress reports from MVP 12 / C62,
+   expiry reminders, free-text messages), by email only now or also SMS / WhatsApp (O14: provider
+   and budget, or keep a pluggable channel and defer), automatic reminders from the scheduler
+   (`php artisan schedule:run` cron; how many days before expiry; opt-out per client) versus manual
+   sends, a send log, and permissions (e.g. `send client messages`). Confirm the PDF package is
+   installed (record it in decisions.md). Clients need an email address (optional since MVP 02).
+   Then create `docs/features/client-communication.md`. Design if needed: settle behaviour first,
+   then ask whether to do a design brief or build from existing patterns.
 
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 not yet committed. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).

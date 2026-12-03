@@ -57,6 +57,12 @@ class Membership extends Model
         return $this->hasOne(PaymentRecord::class)->withTrashed();
     }
 
+    /** Refund made when the membership was cancelled (C66), if any. */
+    public function refund(): HasOne
+    {
+        return $this->hasOne(MembershipRefund::class);
+    }
+
     public function canceller(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cancelled_by');

@@ -41,7 +41,7 @@
         <div class="card">
           <div class="card-body">
             <span class="d-block">Membership income this month</span>
-            <h3 class="mb-0">{{ Money::format($income) }}</h3>
+            <h3 class="mb-0">{{ $income }}</h3>
             <small class="text-muted">Payments for memberships sold through this system (legacy payments excluded)</small>
           </div>
         </div>

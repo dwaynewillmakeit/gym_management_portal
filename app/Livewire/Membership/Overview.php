@@ -5,7 +5,9 @@ namespace App\Livewire\Membership;
 use App\Enums\ClientMembershipStatus;
 use App\Models\Client;
 use App\Models\Membership;
+use App\Models\MembershipRefund;
 use App\Models\PaymentRecord;
+use App\Support\Money;
 use App\Support\BusinessDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -24,7 +26,8 @@ use Livewire\Component;
  * - Purchases / renewals this month = membership records sold (created) in the
  *   current calendar month, excluding cancelled ones and legacy imports.
  * - Membership income this month (needs "view payment records") = payments linked
- *   to those non-legacy memberships with a payment date in the current month.
+ *   to those non-legacy memberships with a payment date in the current month,
+ *   minus refunds on them dated in the current month (C67).
  */
 class Overview extends Component
 {
@@ -54,10 +57,12 @@ class Overview extends Component
     $canSeeMoney = auth()->user()->can('viewAny', PaymentRecord::class);
     $income = null;
     if ($canSeeMoney) {
-      $income = (string) PaymentRecord::query()
-        ->whereHas('membership', fn ($m) => $m->where('source', '!=', Membership::SOURCE_LEGACY))
-        ->whereBetween('date_paid', [$today->startOfMonth()->format('Y-m-d'), $today->endOfMonth()->format('Y-m-d')])
-        ->sum('amount');
+      $month = [$today->startOfMonth()->format('Y-m-d'), $today->endOfMonth()->format('Y-m-d')];
+      $nonLegacy = fn ($m) => $m->where('source', '!=', Membership::SOURCE_LEGACY);
+      // Refunds paid out this month reduce it (C67).
+      $incomeCents = Money::sumToCents(PaymentRecord::query()->whereHas('membership', $nonLegacy)->whereBetween('date_paid', $month)->sum('amount'))
+        - Money::sumToCents(MembershipRefund::query()->whereHas('membership', $nonLegacy)->whereBetween('refunded_on', $month)->sum('amount'));
+      $income = Money::formatSignedCents($incomeCents);
     }
 
     return view('livewire.membership.overview', [

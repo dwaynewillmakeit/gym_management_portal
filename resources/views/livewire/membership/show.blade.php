@@ -94,6 +94,14 @@
                 <div class="col-12"><small class="text-muted d-block">Notes</small>{{ $membership->payment->notes }}</div>
               @endif
             </div>
+            @if($membership->refund)
+              @php $refundRow = $membership->refund; @endphp
+              <div class="alert alert-warning mt-3 mb-0">
+                <strong>Refunded {{ Money::format($refundRow->amount) }}</strong>
+                on {{ $refundRow->refunded_on->format('M d, Y') }}{{ $refundRow->methodLabel() ? ' by '.$refundRow->methodLabel() : '' }}{{ $refundRow->reference ? ' (ref. '.$refundRow->reference.')' : '' }}.
+                Recorded by {{ $refundRow->creator?->name ?? '—' }}. Membership revenue is reduced on the refund date.
+              </div>
+            @endif
           @else
             <p class="text-muted mb-0">No payment is linked to this membership.</p>
           @endif
@@ -135,12 +143,52 @@
               <p class="mb-1">{{ $membership->start_date->format('M d, Y') }} to {{ $membership->end_date->format('M d, Y') }}
                 <span class="badge {{ $status->badgeClass() }}">{{ $status->label() }}</span></p>
               <div class="alert alert-warning my-3">
-                The membership stops counting as active immediately. Its payment record is kept and
-                <strong>no refund is made</strong>. This cannot be undone.
+                The membership stops counting as active immediately. Its payment record is kept
+                @if($canRefund) and a refund is recorded only if you tick "Refund" below @else and <strong>no refund is made</strong>@endif.
+                This cannot be undone.
               </div>
               <label for="cancellation-reason" class="form-label">Reason</label>
               <textarea id="cancellation-reason" class="form-control" rows="2" wire:model="cancellationReason" maxlength="500"></textarea>
               @error('cancellationReason') <span class="text-danger">{{ $message }}</span> @enderror
+
+              @if($canRefund)
+                <div class="form-check mt-3">
+                  <input class="form-check-input" type="checkbox" id="refund" wire:model.live="refund">
+                  <label class="form-check-label" for="refund">
+                    Refund (paid {{ Money::format($membership->payment->amount) }} on {{ \Carbon\Carbon::parse($membership->payment->date_paid)->format('M d, Y') }})
+                  </label>
+                </div>
+                @if($refund)
+                  <div class="row mt-2">
+                    <div class="col-sm-6 mb-2">
+                      <label for="refund-amount" class="form-label">Amount refunded</label>
+                      <input type="text" inputmode="decimal" id="refund-amount" class="form-control" wire:model="refundAmount">
+                      @error('refundAmount') <span class="text-danger">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="col-sm-6 mb-2">
+                      <label for="refund-date" class="form-label">Refund date</label>
+                      <input type="date" id="refund-date" class="form-control" wire:model="refundedOn" max="{{ $today }}">
+                      @error('refundedOn') <span class="text-danger">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="col-sm-6 mb-2">
+                      <label for="refund-method" class="form-label">Method (optional)</label>
+                      <select id="refund-method" class="form-select" wire:model="refundMethod">
+                        <option value="">—</option>
+                        @foreach($paymentMethods as $key => $label)
+                          <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                      </select>
+                      @error('refundMethod') <span class="text-danger">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="col-sm-6 mb-2">
+                      <label for="refund-reference" class="form-label">Reference (optional)</label>
+                      <input type="text" id="refund-reference" class="form-control" wire:model="refundReference" maxlength="{{ App\Models\MembershipRefund::REFERENCE_MAX }}">
+                      @error('refundReference') <span class="text-danger">{{ $message }}</span> @enderror
+                    </div>
+                  </div>
+                  <small class="text-muted">The refund lowers membership revenue on the refund date. It can't be changed later.</small>
+                @endif
+              @endif
             </div>
             <div class="modal-footer">
               <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep membership</button>

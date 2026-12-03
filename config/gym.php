@@ -18,4 +18,8 @@ return [
 
     // Expiry warning used for legacy memberships, which have no plan.
     'legacy_expiry_warning_days' => 7,
+
+    // Membership report (R51): a membership counts as renewed when the client's
+    // next membership starts no more than this many days after it ends.
+    'renewal_grace_days' => 14,
 ];
