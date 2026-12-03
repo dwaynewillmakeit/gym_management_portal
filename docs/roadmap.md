@@ -77,8 +77,8 @@ output is adapted to Sneat, never imported as code.
 | 12 | Fitness progress reporting | Staff view individual and group progress (assessments and workout performance over time) on screen and print it | 02, 10, 11 | Direct implementation (C65) | Complete (2026-12-02) ([spec](features/fitness-progress-reporting.md)) |
 | 13 | Gym performance reporting | Managers see financial reports and operational KPIs (active/expiring/lapsed members, revenue, expenses, trainer activity) | 01, 03 (04–11 for training KPIs) | Direct implementation (C70) | Complete (2026-12-02) ([spec](features/gym-performance-reporting.md)) |
 | 14 | Client communication | Staff generate PDF membership receipts (deferred from MVP 01) and PDF progress reports (deferred from MVP 12, C62), and send receipts, progress reports, expiry reminders and messages by email or open them in WhatsApp (click-to-chat), all logged on the client; reminders are manual (C71–C73) | 01, 12 (dompdf installed by the user, C75) | Direct implementation (C74) | Complete (2026-12-03) ([spec](features/client-communication.md)) |
-| 15 | Operational dashboard | Each role sees a dashboard and menu filtered to its permissions | 01, 03, 13 | External design recommended | **Next** |
-| 16 | Administration and audit | Admins browse an audit history of who changed what, and manage settings | 01–15 (can start earlier) | Direct implementation | Planned |
+| 15 | Operational dashboard | Each staff member sees one dashboard whose cards (today's schedule, membership snapshot, this month's money, my clients & recent logs, quick actions) and menu are filtered to their permissions (C76–C79) | 01, 03, 13 | Direct implementation (C79) | Complete (2026-12-03) ([spec](features/operational-dashboard.md)) |
+| 16 | Administration and audit | Admins browse an audit history of who changed what, and manage settings | 01–15 (can start earlier) | Direct implementation | **Next** |
 | 17 | Release readiness | Data migration rehearsal on a production copy, staging deploy, Hostinger PHP 8.2+, cron, backups, full regression, combined production release | All | No external design | Planned |
 
 ```mermaid

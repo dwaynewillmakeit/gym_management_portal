@@ -4,7 +4,7 @@
       "url": "/",
       "name": "Dashboard",
       "icon": "menu-icon tf-icons bx bx-home-circle",
-      "slug": "dashboard-analytics"
+      "slug": "dashboard"
     },
     {
       "name": "Client Management",
@@ -14,12 +14,14 @@
         {
           "url": "/clients/create",
           "name": "Add Client",
-          "slug": "add-client"
+          "slug": "clients.create",
+          "permission": "add clients"
         },
         {
           "url": "/clients",
           "name": "View Clients",
-          "slug": "clients"
+          "slug": "clients.all",
+          "permission": ["view clients", "view assigned clients"]
         }
       ]
     },
@@ -142,26 +144,27 @@
     {
       "name": "User Management",
       "icon": "menu-icon tf-icons bx bxs-user",
-      "slug": "user-management",
+      "slug": ["users", "roles"],
       "submenu": [
         {
           "url": "/users",
           "name": "Users",
-          "slug": "users"
+          "slug": "users.all",
+          "permission": "view user accounts"
         },
         {
           "url": "/roles",
           "name": "Roles",
-          "slug": "roles"
+          "slug": "roles.all",
+          "permission": "manage roles"
         }
       ]
     },
     {
       "url": "/change-password",
-      "name": "Change You Password",
+      "name": "Change Your Password",
       "icon": "menu-icon tf-icons bx bxs-lock-alt",
-      "slug": "dashboard-analytics"
+      "slug": "change-password"
     }
-
   ]
 }

@@ -2,46 +2,163 @@
 
 namespace App\Livewire;
 
+use App\Enums\ClientMembershipStatus;
 use App\Models\Client;
-use App\Models\PaymentRecord;
-use Carbon\Carbon;
+use App\Models\Membership;
+use App\Models\TrainingGroup;
+use App\Models\TrainingSession;
+use App\Models\WorkoutLog;
+use App\Support\BusinessDate;
+use App\Support\Finance\FinanceSummary;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Livewire\Component;
 
+/**
+ * Operational dashboard (MVP 15, C76–C78, R55). Open to every logged-in staff
+ * member; each card is built only when the user holds the permission behind it.
+ * The component has no actions: all figures are view data, not public properties.
+ */
 class Dashboard extends Component
 {
-  public int $totalClients = 0;
-  public int $totalClientsThisMonth = 0;
-
-  public function mount(): void
-  {
-    $now = Carbon::now();
-
-    $this->totalClients = Client::count();
-
-    $this->totalClientsThisMonth = Client::whereMonth('start_date', $now->month)
-      ->whereYear('start_date', $now->year)->count();
-  }
-
   public function render()
   {
-    // Payment figures are passed as view data, not public properties, so they
-    // are never serialized into the page for users who may not see them.
-    $numberOfPaymentsThisMonth = 0;
-    $totalPaymentAmountThisMonth = 0.0;
+    $user = auth()->user();
+    $today = BusinessDate::today();
 
-    if (auth()->user()->can('viewAny', PaymentRecord::class)) {
-      $now = Carbon::now();
+    $quickActions = collect([
+      ['Add client', 'bx-user-plus', route('clients.create'), $user->can('create', Client::class)],
+      ['Sell membership', 'bx-id-card', route('memberships.purchase'), $user->can('purchase', Membership::class)],
+      ['View clients', 'bx-group', route('clients.all'), $user->can('viewAny', Client::class)],
+      ['Schedule', 'bx-calendar', route('schedule.week'), $user->can('viewAny', TrainingSession::class)],
+      ['Record expense', 'bx-receipt', route('finance.expenses'), $user->can('add expenses')],
+      ['Record other income', 'bx-money', route('finance.income'), $user->can('add income')],
+    ])->filter(fn ($action) => $action[3])->values();
 
-      $thisMonth = PaymentRecord::whereMonth('date_paid', $now->month)
-        ->whereYear('date_paid', $now->year);
-
-      $numberOfPaymentsThisMonth = (clone $thisMonth)->count();
-      $totalPaymentAmountThisMonth = (float) (clone $thisMonth)->sum('amount');
-    }
+    $cards = [
+      'schedule' => $user->can('viewAny', TrainingSession::class) ? $this->schedule($today) : null,
+      'memberships' => $user->can('viewAny', Membership::class) ? $this->memberships($today) : null,
+      'money' => $user->can('view finance summary') ? $this->money($today) : null,
+      'clients' => $this->clients(),
+    ];
 
     return view('livewire.dashboard', [
-      'numberOfPaymentsThisMonth' => $numberOfPaymentsThisMonth,
-      'totalPaymentAmountThisMonth' => $totalPaymentAmountThisMonth,
+      'today' => $today,
+      'quickActions' => $quickActions,
+      'cards' => $cards,
+      'hasCards' => collect($cards)->filter()->isNotEmpty(),
     ]);
+  }
+
+  /** Today's sessions (R55): the user's own first; others only for users who see every client or group. */
+  private function schedule(CarbonImmutable $today): array
+  {
+    $user = auth()->user();
+    $sessions = TrainingSession::query()
+      ->visibleTo($user)
+      ->whereDate('session_date', $today->format('Y-m-d'))
+      ->with(['plan.client:id,name,status', 'plan.group:id,name,is_active', 'workout:id,name', 'trainer.user:id,name', 'log:id,training_session_id'])
+      ->orderBy('start_time')
+      ->get();
+
+    [$mine, $others] = $sessions->partition(fn ($s) => $s->trainer?->user_id === $user->id);
+    $seesAll = $user->can('view clients') || $user->can('view training groups');
+
+    return [
+      'mine' => $this->withLogActions($mine->values()),
+      'others' => $seesAll ? $this->withLogActions($others->values()) : collect(),
+      'hasProfile' => $user->trainerProfile()->exists(),
+    ];
+  }
+
+  /** Pairs each session with the log action the plan page would offer (label, url, primary?) or null. */
+  private function withLogActions(Collection $sessions): Collection
+  {
+    $user = auth()->user();
+
+    return $sessions->map(function (TrainingSession $session) use ($user) {
+      $plan = $session->plan;
+      $action = null;
+      if ($plan?->isGroupPlan()) {
+        if ($session->isGroupLoggable() && $plan->group && $user->can('createForGroup', [WorkoutLog::class, $plan->group])) {
+          $action = [
+            $session->isCompleted() ? 'Log missed members' : 'Log group workout',
+            route('workout-logs.group-create', ['group' => $plan->training_group_id, 'session' => $session->id]),
+            ! $session->isCompleted(),
+          ];
+        }
+      } elseif ($plan?->client) {
+        if ($session->isCompleted() && $session->log && $user->can('viewForClient', [WorkoutLog::class, $plan->client])) {
+          $action = ['View log', route('workout-logs.show', ['log' => $session->log->id]), false];
+        } elseif ($session->isLoggable() && $user->can('createForClient', [WorkoutLog::class, $plan->client])) {
+          $action = ['Log workout', route('workout-logs.create', ['client' => $plan->client_id, 'session' => $session->id]), true];
+        }
+      }
+
+      return ['session' => $session, 'action' => $action];
+    });
+  }
+
+  /** Same client-status definitions as the Membership Overview. */
+  private function memberships(CarbonImmutable $today): array
+  {
+    $count = fn (ClientMembershipStatus $s) => Client::withMembershipStatus($s, $today)->count();
+    $expiring = $count(ClientMembershipStatus::ExpiringSoon);
+
+    return [
+      'active' => $count(ClientMembershipStatus::Active) + $expiring,
+      'expiring' => $expiring,
+      'expired' => $count(ClientMembershipStatus::Expired),
+      'expiringSoon' => Membership::with('client:id,name')->expiringSoonOn($today)
+        ->orderBy('end_date')->orderBy('id')->limit(5)->get(),
+    ];
+  }
+
+  private function money(CarbonImmutable $today): array
+  {
+    $month = FinanceSummary::forPeriod($today->startOfMonth()->format('Y-m-d'), $today->endOfMonth()->format('Y-m-d'));
+    $monthly = FinanceSummary::monthly($today, 6);
+
+    return [
+      'month' => $month,
+      'chart' => [
+        'chart' => ['type' => 'bar', 'height' => 220, 'toolbar' => ['show' => false], 'animations' => ['enabled' => false], 'fontFamily' => 'Public Sans, sans-serif'],
+        'series' => [
+          ['name' => 'Income', 'data' => array_map(fn ($r) => round($r['incomeCents'] / 100, 2), $monthly)],
+          ['name' => 'Expenses', 'data' => array_map(fn ($r) => round($r['expenseCents'] / 100, 2), $monthly)],
+        ],
+        'xaxis' => ['categories' => array_map(fn ($r) => $r['month']->format('M'), $monthly)],
+        'yaxis' => ['decimalsInFloat' => 0],
+        'plotOptions' => ['bar' => ['columnWidth' => '55%', 'borderRadius' => 2]],
+        'colors' => ['#696cff', '#ff3e1d'],
+        'dataLabels' => ['enabled' => false],
+      ],
+    ];
+  }
+
+  /** Trainer counts plus recent logs of visible clients (R55); null when neither applies. */
+  private function clients(): ?array
+  {
+    $user = auth()->user();
+    $profile = $user->trainerProfile;
+    $canLogs = $user->can('view workout logs') && $user->can('viewAny', Client::class);
+
+    if (! $profile && ! $canLogs) {
+      return null;
+    }
+
+    return [
+      'counts' => $profile ? [
+        'clients' => Client::withCurrentTrainer($profile->id)->count(),
+        'groups' => TrainingGroup::ledBy($user)->count(),
+      ] : null,
+      'logs' => $canLogs
+        ? WorkoutLog::query()
+          ->when(! $user->can('viewAll', Client::class), fn ($q) => $q->whereHas('client', fn ($c) => $c->assignedTo($user)))
+          ->with('client:id,name')->withCount('exercises')
+          ->orderByDesc('performed_on')->orderByDesc('id')
+          ->limit(5)->get()
+        : null,
+    ];
   }
 }

@@ -123,10 +123,16 @@ Content sits in `div.container-xxl.flex-grow-1.container-p-y`. Layouts expose
 
 ## Dashboard
 
-- Greeting card with `h5.card-title.text-primary`, statistic tiles as nested `div.col.card` with
-  `h2` value and caption, permission-gated with `@can`, followed by the embedded `payment.all` table.
-- No charts are rendered yet. `welcome.blade.php` loads ApexCharts and Sneat's demo
-  `dashboards-analytics.js` (its chart code is guarded by element checks).
+- MVP 15 (C76–C79): greeting card (`h5.card-title.text-primary`, business date) with quick-action
+  buttons (first `btn-primary`, the rest `btn-outline-primary`, Boxicon + label), then a
+  `row` of `col-lg-6` cards, each built only when the user has its permission: card header with
+  title and an outline "go to page" button, compact centred figures (`h3` + `small` caption),
+  and short `list-unstyled` lists with `border-bottom` rows. Empty state: centred muted text with
+  a Boxicon when no card applies.
+- Session rows: `livewire/dashboard/session-rows` (time, target link, status badge, trainer /
+  workout line, one log button). Money chart via `livewire/progress/partials/chart`;
+  `welcome.blade.php` loads ApexCharts in its vendor sections (the Sneat demo script is no longer
+  loaded).
 
 ## Charts
 
@@ -221,7 +227,8 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Detail page with nested child tables | `Livewire/Client/Show.php`, `views/livewire/client/show.blade.php` |
 | Child table + add/edit modal + record scoping | `Livewire/Client/Payment.php`, `views/livewire/client/payment.blade.php` |
 | Delete confirmation modal | `views/livewire/client/assessments.blade.php` |
-| Statistic tiles | `views/livewire/dashboard.blade.php`, `views/livewire/membership/overview.blade.php` |
+| Statistic tiles | `views/livewire/membership/overview.blade.php` (full tiles), `views/livewire/dashboard.blade.php` (compact figures inside a card) |
+| Permission-gated summary cards + quick actions | `Livewire/Dashboard.php`, `views/livewire/dashboard.blade.php` |
 | Filterable list with URL-bound filters | `Livewire/Membership/All.php` (`#[Url]` properties, clear filters, empty state) |
 | Transaction form with live summary card | `Livewire/Membership/Purchase.php`, `views/livewire/membership/purchase.blade.php` |
 | Detail page with cancel modal (reason required) | `Livewire/Membership/Show.php`, `views/livewire/membership/show.blade.php` |
@@ -267,11 +274,10 @@ Existing inconsistencies, recorded only (not fixed in MVP 00):
 8. Empty states only on child tables; permission messages vary in heading size.
 9. Dates formatted in Blade with `date()/strtotime()` on some screens, raw on the client profile.
    Amounts shown as `$` + raw number without thousands separators.
-10. Menu `slug`s do not match route names (Dashboard and Change Password share
-    `dashboard-analytics`), so active highlighting is approximate. Menu label typo
-    "Change You Password".
+10. Fixed in MVP 15: menu slugs match route names, every link has a `permission` key, label
+    "Change Your Password".
 11. `client/all.blade.php` opens `@can` inside one `div` and closes it in another (works, fragile).
 12. Duplicate `for="name"` labels in the payment modal.
 13. Viewport meta disables zoom (`user-scalable=no`).
-14. Dashboard loads ApexCharts and the Sneat demo analytics script without rendering a chart.
+14. Fixed in MVP 15: the dashboard renders a chart and no longer loads the Sneat demo script.
 15. Sass build prints 6 deprecation warnings from Sneat SCSS (build still succeeds).

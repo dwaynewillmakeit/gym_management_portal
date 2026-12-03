@@ -33,7 +33,10 @@ the supported dev environment.
 
 - **Pages are full-page Livewire components** routed directly in `routes/web.php`, rendered with
   `->extends('layouts.app')`. The dashboard is a Blade view (`welcome.blade.php`) embedding
-  `@livewire('dashboard')`.
+  `@livewire('dashboard')`; it is open to all staff, and each card is built only when the user
+  holds its permission (MVP 15, C76–C78, R55). New dashboard figures must reuse the shared
+  calculations (`FinanceSummary`, `Client::withMembershipStatus`, `TrainingSession::scopeVisibleTo`,
+  `Client::scopeAssignedTo`) and stay in view data.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
   Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Progress`, `Reports`, `Communication`, `Role`, `Routine`, `Schedule`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `TrainingSession`, `User`, `WorkoutLog`,
   plus `Dashboard`.
@@ -98,7 +101,9 @@ the supported dev environment.
   string comparisons work). Show timestamps with `->copy()->setTimezone(config('gym.timezone'))`.
 - **Menu** comes from `resources/menu/verticalMenu.json` via `MenuServiceProvider`. Items may carry
   a `permission` key (a name, or a list meaning "any of"); the menu Blade skips items the user can't
-  access and hides empty groups.
+  access and hides empty groups. Every link except Dashboard and Change Your Password has a
+  `permission` matching its route middleware, and `slug` is the route name (a group's slug is the
+  route-name prefix, or a list of prefixes) so the active item is highlighted.
 - **Gym settings** live in `config/gym.php` (timezone, currency, payment methods, legacy warning days,
   renewal grace days for the membership report, gym details `GYM_*` for PDFs and emails, WhatsApp
   country / area codes).

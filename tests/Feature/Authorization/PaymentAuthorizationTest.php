@@ -112,14 +112,15 @@ class PaymentAuthorizationTest extends TestCase
         $this->assertSame($editor->id, (int) $payment->updated_by);
     }
 
+    /** The dashboard's payment list was removed in MVP 15 (C78); money figures need `view finance summary` (DashboardTest). */
     public function test_dashboard_does_not_leak_payment_totals(): void
     {
         PaymentRecord::factory()->create(['amount' => 12345.67, 'date_paid' => now()->format('Y-m-d')]);
 
         $clerk = $this->userWithPermissions('view clients');
-        $this->actingAs($clerk)->get('/')->assertOk()->assertDontSee('12345.67');
+        $this->actingAs($clerk)->get('/')->assertOk()->assertDontSee('12345.67')->assertDontSee('12,345.67');
 
         $cashier = $this->userWithPermissions('view payment records');
-        $this->actingAs($cashier)->get('/')->assertOk()->assertSee('12345.67');
+        $this->actingAs($cashier)->get('/')->assertOk()->assertDontSee('12345.67')->assertDontSee('12,345.67');
     }
 }

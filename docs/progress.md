@@ -1,12 +1,12 @@
 # Implementation Progress
 
-_Last updated: 2026-12-02_
+_Last updated: 2026-12-03_
 
 ## Current focus
 
-- **MVP:** 15 — Operational dashboard (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 14 — Client communication
-  ([spec](features/client-communication.md)), commit `7030d1f`
+- **MVP:** 16 — Administration and audit (next; **not started, awaiting authorization**)
+- **Last completed:** MVP 15 — Operational dashboard
+  ([spec](features/operational-dashboard.md)), not yet committed
 
 ## Completed
 
@@ -172,34 +172,45 @@ _Last updated: 2026-12-02_
      (message); `Communication\ClientMessages` history card; error flash in `layouts/app`.
   4. `config/gym.php` gym details (`GYM_*`) and WhatsApp codes; deployment notes for SMTP; tests;
      docs.
+- **MVP 15 — Operational dashboard** (2026-12-03, not yet committed). Product owner rules: one
+  dashboard with cards by permission (C76); today's schedule, membership snapshot, this month's
+  money, my clients & recent logs, quick actions (C77); open to all staff, payment list and client
+  totals removed (C78); existing patterns plus the menu clean-up (C79). Defaults R55. Details in
+  the [spec](features/operational-dashboard.md):
+  1. `Livewire\Dashboard` rewritten: every card built only with its permission, figures as view
+     data; session rows with the plan page's log actions (`livewire/dashboard/session-rows`);
+     money chart through the progress chart partial; demo `dashboards-analytics.js` dropped from
+     `welcome.blade.php`; unused `Livewire\Payment\All` removed.
+  2. Menu: permission keys on Client Management and User Management links, route-name slugs (active
+     item highlighted), "Change Your Password".
+  3. Tests (`DashboardTest`, 8) and docs.
 
-## Verification (MVP 14)
+## Verification (MVP 15)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php artisan test` | **407 passed, 0 failed** | In-memory SQLite, `Mail::fake`. 396 at MVP 13; new `ClientCommunicationTest` (11) |
-| PDFs rendered from the scratch DB and inspected | Receipt (A5, with refund note) and progress report (assessment and workout tables) laid out correctly; font subsetting cut each to about 25 KB (from 850 KB) | Viewed as files, not printed |
-| Manual UI check (built-in browser, scratch DB, Admin, `array` mailer) | Membership page buttons (Receipt PDF, Email receipt, Send reminder); reminder modal prefilled, sent, flash shown, "Reminder emailed" note; client profile Messages card (table tightened after the check); free-text message → WhatsApp (link built with `wa.me/1876…`, fallback link shown, logged as opened; `window.open` stubbed so no external site was opened); greeting skips titles (fixed after the check); progress page PDF link and email attachment follow the period; membership page on mobile. No server errors | No real SMTP send (no credentials used); WhatsApp itself not opened |
+| `php artisan test` | **415 passed, 0 failed** | In-memory SQLite. 407 at MVP 14; new `DashboardTest` (8); the old dashboard payment test now asserts no payment totals |
+| Manual UI check (built-in browser, scratch DB) | Admin: quick actions, today's sessions with Log workout / Log group workout, membership counts and expiring list, money tiles and 6-month chart (tiles moved to a 2×2 grid below xxl after the check: the net figure wrapped at 1280 px), recent logs. Trainer: filtered menu (no Memberships, Finance, Users), own sessions, assigned clients / groups counts, logs of own clients only; mobile layout. Menu active item on Change Your Password and View Clients. No server errors | One ApexCharts console warning (`translate(NaN, 0)`) seen once after a viewport change; the chart rendered correctly |
 | MySQL | Not verified | Staging in MVP 17 |
 | `npm run prod` | Not re-run | No files under `resources/assets` changed |
 | Template preserved | Existing Sneat components | Code review + browser check |
 
-MVP 02–13 verification is recorded in their specs
+MVP 02–14 verification is recorded in their specs
 ([02](features/client-management-assessments.md), [03](features/financial-management.md),
 [04](features/trainer-management.md), [05](features/training-groups.md),
 [06](features/exercise-catalogue.md), [07](features/workout-routine-builder.md),
 [08](features/training-plans.md), [09](features/training-scheduling.md),
 [10](features/individual-workout-logging.md), [11](features/group-workout-logging.md),
-[12](features/fitness-progress-reporting.md), [13](features/gym-performance-reporting.md)).
+[12](features/fitness-progress-reporting.md), [13](features/gym-performance-reporting.md),
+[14](features/client-communication.md)).
 
 ## Outstanding
 
 1. **Logo filename case**: views use `logo.jpg`, tracked file is `logo.JPG`; 404 on Linux hosting.
    Small fix, needs approval (by MVP 17).
-2. Older menu items have no `permission` key; slugs don't match route names; label typo
-   "Change You Password". MVP 15.
-3. Dashboard (`/`) has no permission of its own; its `Payment\All` widget lists all payments and its
-   client totals include inactive clients. MVP 15.
+2. Resolved in MVP 15: every menu link has a `permission` key, slugs match route names, label fixed.
+3. Resolved in MVP 15: the dashboard stays open to all staff (C78), but every card checks its own
+   permission; the payment list and client totals were removed.
 4. UI inconsistencies on older screens (hard-coded `<title>`, "Admin" in navbar, two shells, mixed
    validation markup, `span.error` on the client form). Address only when the screen is touched.
 5. `docs/01..03` are historical; `deployment.md` calls the scheduler cron "Phase 3".
@@ -218,9 +229,10 @@ MVP 02–13 verification is recorded in their specs
 13. Deferred client clean-up: body type value `ecotomorph` typo, `target_areas` CSV, first/last name.
 14. Product owner to confirm MVP 03 assumptions R21 (single-entry), R22 (no inventory), R23 (pay as
     expense), R24, R25 and the starter category list. (O11 refunds resolved in MVP 13: C66, C67.)
-15. Trainer scoping (C32) covers the client list and profile only. Pages listing clients
-    elsewhere (All Memberships, Membership Overview, dashboard widgets) aren't limited to assigned
-    clients, so don't grant `view memberships` to the Trainer role without reviewing this (MVP 15).
+15. Trainer scoping (C32) covers the client list and profile, and the dashboard's schedule and
+    log cards (MVP 15). All Memberships, the Membership Overview and the dashboard's membership
+    card aren't limited to assigned clients, so don't grant `view memberships` to the Trainer role
+    without reviewing this.
 16. Product owner to confirm MVP 04 assumptions R26 (onboard from existing staff account), R27
     (permissions), R28 (assignment rules, deactivation ends assignments).
 17. Product owner to confirm MVP 05 assumptions R29 (group permissions) and R30 (group rules,
@@ -260,27 +272,26 @@ MVP 02–13 verification is recorded in their specs
     release: real SMTP settings in `.env` and a test send (deployment checklist); optional `GYM_*`
     details for receipts. The Membership Overview "Approaching expiry" list doesn't show who was
     already reminded (the membership page does).
+28. Product owner to confirm MVP 15 assumption R55 (which permission shows each dashboard card,
+    "My sessions" vs "Other sessions", 5-row lists, quick action set).
 
 ## Blockers
 
-- None for MVP 15. Real email sending needs SMTP settings in `.env` before the release (MVP 17).
+- None for MVP 16. Real email sending needs SMTP settings in `.env` before the release (MVP 17).
 
 ## Next action
 
-1. When the user authorizes MVP 15 (operational dashboard): settle with the product owner what each
-   role sees on `/` (Admin / manager: membership counts, this month's income vs expenses, expiring
-   memberships, today's sessions; trainers: their sessions today, assigned clients, recent logs;
-   front desk: expiring memberships, quick links), whether the dashboard gets its own permission
-   (Outstanding 3: today it has none and its payment widget lists all payments), the menu clean-up
-   (Outstanding 2: missing `permission` keys, slugs, "Change You Password" typo), and trainer
-   scoping of client lists (Outstanding 15). Reuse `Support\Reports\*`, `FinanceSummary` and the
-   MVP 13 stat tiles / charts. The roadmap recommends an external design phase for this MVP: settle
-   behaviour first, then ask whether to do a design brief or build from existing patterns. Then
-   create `docs/features/operational-dashboard.md`.
+1. When the user authorizes MVP 16 (administration and audit): settle with the product owner what
+   the audit history records (which models and fields, value changes or only who / when, logins,
+   retention), whether to use a package (`spatie/laravel-activitylog`, R8; must be recorded in
+   decisions.md and installed by the user) or an own `audit_logs` table written from
+   `HasAuditColumns` models, who may view it (new permission, Admin only by default?), and which
+   settings move from `config/gym.php` / `.env` into an admin screen (gym details, warning and
+   grace days, payment methods). Then create `docs/features/administration-audit.md`.
 
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 not yet committed. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
