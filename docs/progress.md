@@ -4,7 +4,7 @@ _Last updated: 2026-12-03_
 
 ## Current focus
 
-- **MVP:** 17 — Release readiness: repository side complete, commit `e0b094d`; **server steps
+- **MVP:** 17 — Release readiness: repository side complete, commits `e0b094d` and `ab7a02f` (starter exercises); **server steps
   next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
   ([spec](features/release-readiness.md))
 - **Last completed:** MVP 16 — Administration and audit
@@ -209,7 +209,7 @@ _Last updated: 2026-12-03_
   2. `logo.JPG` → `logo.jpg`; `app/Livewire/Expense/` removed.
   3. `docs/deployment.md` rewritten as the release runbook; `SmokeTest` covers every top-level
      page; `ReleaseCheckTest` (5).
-  4. Starter exercises (C88, after `e0b094d`, not yet committed): 53 catalogue exercises added by
+  4. Starter exercises (C88, commit `ab7a02f`): 53 catalogue exercises added by
      migration `2026_12_03_000021_add_starter_exercises` (skips existing names).
 
 ## Verification (MVP 17, repository side)
@@ -329,6 +329,6 @@ MVP 02–16 verification is recorded in their specs
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 as `96f37dc`. MVP 16 as `d7a74c2`. MVP 17 (repository side) as `e0b094d`; starter exercises (C88) not yet committed. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 as `96f37dc`. MVP 16 as `d7a74c2`. MVP 17 (repository side) as `e0b094d`; starter exercises (C88) as `ab7a02f`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), compiled assets in `public/assets`
   (git-ignored).
