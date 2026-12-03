@@ -6,7 +6,7 @@ _Last updated: 2026-12-03_
 
 - **MVP:** 17 — Release readiness (next; **not started, awaiting authorization**)
 - **Last completed:** MVP 16 — Administration and audit
-  ([spec](features/administration-audit.md)), not yet committed
+  ([spec](features/administration-audit.md)), commit `d7a74c2`
 
 ## Completed
 
@@ -184,7 +184,7 @@ _Last updated: 2026-12-03_
   2. Menu: permission keys on Client Management and User Management links, route-name slugs (active
      item highlighted), "Change Your Password".
   3. Tests (`DashboardTest`, 8) and docs.
-- **MVP 16 — Administration and audit** (2026-12-03, not yet committed). Product owner rules: own
+- **MVP 16 — Administration and audit** (2026-12-03, commit `d7a74c2`). Product owner rules: own
   `audit_logs` table, no package (C80); record changes, logins, role / permission and account
   changes (C81); gym details and payment methods on a Settings page (C82); `view audit log`
   permission, entries kept forever (C83). Defaults R56–R57. Details in the
@@ -313,6 +313,6 @@ MVP 02–15 verification is recorded in their specs
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 as `96f37dc`. MVP 16 not yet committed. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 as `96f37dc`. MVP 16 as `d7a74c2`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
