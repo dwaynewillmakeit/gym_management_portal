@@ -6,7 +6,7 @@ _Last updated: 2026-12-02_
 
 - **MVP:** 10 — Individual workout logging (next; **not started, awaiting authorization**)
 - **Last completed:** MVP 09 — Training scheduling ([spec](features/training-scheduling.md)),
-  not yet committed
+  commit `10a28e5`
 
 ## Completed
 
@@ -96,7 +96,7 @@ _Last updated: 2026-12-02_
   3. Plan page: details, delete, workouts copied from routines or empty (rename, move, remove),
      workout exercises via the routine builder's editor, now a shared partial.
   4. Route, tests, docs.
-- **MVP 09 — Training scheduling** (2026-12-02, not yet committed). Product owner rules: no
+- **MVP 09 — Training scheduling** (2026-12-02, commit `10a28e5`). Product owner rules: no
   working hours (C50, resolves O7), overlaps warn but can be saved (C51), weekly repeat (C52), week
   table from existing patterns (C53). Defaults R39–R41. Details in the
   [spec](features/training-scheduling.md):
@@ -191,6 +191,6 @@ MVP 02–08 verification is recorded in their specs
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 not yet committed. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
