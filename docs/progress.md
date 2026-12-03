@@ -6,7 +6,7 @@ _Last updated: 2026-12-02_
 
 - **MVP:** 12 — Fitness progress reporting (next; **not started, awaiting authorization**)
 - **Last completed:** MVP 11 — Group workout logging
-  ([spec](features/group-workout-logging.md)), not yet committed
+  ([spec](features/group-workout-logging.md)), commit `437e65f`
 
 ## Completed
 
@@ -122,7 +122,7 @@ _Last updated: 2026-12-02_
   3. Log page (target vs actual, edit, delete reopens the session), client profile "Workout Logs"
      card with a Log Workout menu, "Log" on plan workouts, "Log workout" / "View log" on sessions.
   4. Routes, tests, docs.
-- **MVP 11 — Group workout logging** (2026-12-02, not yet committed). Product owner rules: one
+- **MVP 11 — Group workout logging** (2026-12-02, commit `437e65f`). Product owner rules: one
   screen with attendance and a tab per member, one log per member present (C58), start from a
   group session or group plan workout (C59), edit per member and reopen to log missed members
   (C60), built from existing patterns (C61). Defaults R45–R46. Details in the
@@ -227,6 +227,6 @@ MVP 02–10 verification is recorded in their specs
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 not yet committed. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
