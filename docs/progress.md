@@ -6,7 +6,7 @@ _Last updated: 2026-12-02_
 
 - **MVP:** 11 — Group workout logging (next; **not started, awaiting authorization**)
 - **Last completed:** MVP 10 — Individual workout logging
-  ([spec](features/individual-workout-logging.md)), not yet committed
+  ([spec](features/individual-workout-logging.md)), commit `04ef3f0`
 
 ## Completed
 
@@ -109,7 +109,7 @@ _Last updated: 2026-12-02_
   3. Schedule page (`/schedule`): Monday–Sunday week table with navigation, trainer filter and
      "Show cancelled"; lists only sessions the user can see.
   4. Route, "Schedule" menu item, tests, docs.
-- **MVP 10 — Individual workout logging** (2026-12-02, not yet committed). Product owner rules:
+- **MVP 10 — Individual workout logging** (2026-12-02, commit `04ef3f0`). Product owner rules:
   start from a session, a plan workout or blank (C54), logging a session marks it Completed (C55),
   pre-filled and fully editable (C56), built from existing patterns (C57). Defaults R42–R44.
   Details in the [spec](features/individual-workout-logging.md):
@@ -210,6 +210,6 @@ MVP 02–09 verification is recorded in their specs
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 not yet committed. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
