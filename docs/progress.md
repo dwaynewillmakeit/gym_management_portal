@@ -6,7 +6,7 @@ _Last updated: 2026-12-02_
 
 - **MVP:** 15 — Operational dashboard (next; **not started, awaiting authorization**)
 - **Last completed:** MVP 14 — Client communication
-  ([spec](features/client-communication.md)), not yet committed
+  ([spec](features/client-communication.md)), commit `7030d1f`
 
 ## Completed
 
@@ -158,7 +158,7 @@ _Last updated: 2026-12-02_
   4. Report pages `/reports/financial`, `/reports/memberships`, `/reports/training` with period
      filter, stat tiles, charts, tables, CSV and print; Gate abilities; "Reports" menu group;
      `gym.renewal_grace_days` setting; tests; docs. No new package.
-- **MVP 14 — Client communication** (2026-12-03, not yet committed). Product owner rules: receipts,
+- **MVP 14 — Client communication** (2026-12-03, commit `7030d1f`). Product owner rules: receipts,
   progress reports, reminders and free-text messages (C71); email plus WhatsApp click-to-chat
   links, no SMS provider (C72); manual reminders (C73); existing patterns (C74); dompdf added
   (C75). Defaults R52–R54. Details in the [spec](features/client-communication.md):
@@ -281,6 +281,6 @@ MVP 02–13 verification is recorded in their specs
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 not yet committed. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
