@@ -6,7 +6,7 @@ _Last updated: 2026-12-02_
 
 - **MVP:** 14 — Client communication (next; **not started, awaiting authorization**)
 - **Last completed:** MVP 13 — Gym performance reporting
-  ([spec](features/gym-performance-reporting.md)), not yet committed
+  ([spec](features/gym-performance-reporting.md)), commit `d94544f`
 
 ## Completed
 
@@ -144,7 +144,7 @@ _Last updated: 2026-12-02_
   3. Group progress page (`/training-groups/{group}/progress`): member comparison table.
   4. "Progress" buttons on the client profile and group page; `viewProgress` on the client and
      group policies; routes; tests; docs. No migration, no new permission, no new package.
-- **MVP 13 — Gym performance reporting** (2026-12-02, not yet committed). Product owner rules:
+- **MVP 13 — Gym performance reporting** (2026-12-02, commit `d94544f`). Product owner rules:
   refunds only when cancelling, one per membership, up to the amount paid (C66, resolves O11);
   cash basis (C67); separate report pages with a new `view reports` permission (C68); CSV
   download (C69); built from existing patterns (C70). Defaults R49–R51. Details in the
@@ -263,6 +263,6 @@ MVP 02–12 verification is recorded in their specs
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 not yet committed. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
