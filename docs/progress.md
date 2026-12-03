@@ -6,7 +6,7 @@ _Last updated: 2026-12-03_
 
 - **MVP:** 16 — Administration and audit (next; **not started, awaiting authorization**)
 - **Last completed:** MVP 15 — Operational dashboard
-  ([spec](features/operational-dashboard.md)), not yet committed
+  ([spec](features/operational-dashboard.md)), commit `96f37dc`
 
 ## Completed
 
@@ -172,7 +172,7 @@ _Last updated: 2026-12-03_
      (message); `Communication\ClientMessages` history card; error flash in `layouts/app`.
   4. `config/gym.php` gym details (`GYM_*`) and WhatsApp codes; deployment notes for SMTP; tests;
      docs.
-- **MVP 15 — Operational dashboard** (2026-12-03, not yet committed). Product owner rules: one
+- **MVP 15 — Operational dashboard** (2026-12-03, commit `96f37dc`). Product owner rules: one
   dashboard with cards by permission (C76); today's schedule, membership snapshot, this month's
   money, my clients & recent logs, quick actions (C77); open to all staff, payment list and client
   totals removed (C78); existing patterns plus the menu clean-up (C79). Defaults R55. Details in
@@ -292,6 +292,6 @@ MVP 02–14 verification is recorded in their specs
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 not yet committed. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 as `96f37dc`. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).
