@@ -110,9 +110,9 @@ Content sits in `div.container-xxl.flex-grow-1.container-p-y`. Layouts expose
 
 ## Alerts and notifications
 
-- Flash `success` alert in `layouts/app` only. No toasts are wired up (Sneat `ui-toasts.js` is
-  compiled but unused). No error/info flash types yet; if needed, add them beside the success alert
-  in the same style.
+- Flash `success` and `error` alerts in `layouts/app` (`alert-success` / `alert-danger`,
+  dismissible); use `error` for an action that ran but failed (e.g. an email the mail server
+  refused, MVP 14). No toasts are wired up (Sneat `ui-toasts.js` is compiled but unused).
 
 ## Loading states
 
@@ -152,6 +152,17 @@ text in the header so the printout says what it covers.
 Report pages offer a "CSV" button (`bx-download`, `btn-outline-primary`, next to Print) that calls
 a Livewire action returning `Support\Reports\Csv::download()` (UTF-8 with BOM for Excel, amounts as
 plain decimals, formula-like text escaped). File name: `<report>-report-<from>-to-<to>.csv`.
+
+## PDFs and messages
+
+- PDF downloads are plain links (`btn-outline-secondary`, `bx-receipt` / `bxs-file-pdf`) to a
+  controller route, never Livewire actions. PDF views (`resources/views/documents/`) extend
+  `documents/layout` (gym name in primary `#696cff`, DejaVu Sans, simple bordered tables); no
+  charts or images (dompdf runs no JavaScript).
+- Contacting a client always goes through `@livewire('communication.compose', [...])`: a button
+  plus a `modal-lg` with subject, message, attachment note, "WhatsApp" (`btn-outline-success`,
+  `bxl-whatsapp`, only for messages / reminders with a usable phone) and "Send email". Give each
+  instance a `key()` that includes whatever changes its content (e.g. the progress period).
 
 ## Icons
 
@@ -237,6 +248,7 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Comparison table, one row per person, "first → latest (change)" cells | `views/livewire/progress/group-progress.blade.php` |
 | Period report page: shared header (title with dates, buttons to sibling reports, period preset select with custom From / To, CSV, Print), rows of stat tiles, a card with a column chart above its table, `tfoot` totals | `Livewire/Reports/Financial.php`, `views/livewire/reports/partials/header.blade.php`, `views/livewire/reports/financial.blade.php` |
 | Optional extra fields inside a confirmation modal, revealed by a `wire:model.live` checkbox and pre-filled when ticked (refund on cancel) | `views/livewire/membership/show.blade.php` |
+| Reusable button + modal component embedded in several pages (compose message) and a log card with icon per channel and status badges | `Livewire/Communication/Compose.php`, `views/livewire/communication/compose.blade.php`, `views/livewire/communication/client-messages.blade.php` |
 | Several people on one screen: checkbox attendance list (disabled with a reason when not allowed), then Sneat `nav nav-pills` (one pill per person, error icon on pills with problems, switched by `wire:click`), one shared Save; "Copy to all present" per child card | `Livewire/WorkoutLog/GroupEditor.php`, `views/livewire/workout-log/group-editor.blade.php` |
 | Card header dropdown that starts a record from one of several sources (links, no modal) | `views/livewire/workout-log/client-logs.blade.php` |
 | Warn-then-confirm modal: validation passes but a soft rule fails, an `alert-warning` lists the problems with "Save anyway" next to the submit (now "Check again") | `Livewire/TrainingSession/PlanSessions.php`, `views/livewire/training-session/plan-sessions.blade.php` |

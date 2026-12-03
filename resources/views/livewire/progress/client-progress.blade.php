@@ -20,6 +20,12 @@
         <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">
           <span class="tf-icons bx bx-printer"></span> Print
         </button>
+        <a href="{{ route('clients.progress.pdf', ['client' => $client->id, 'range' => $range]) }}" class="btn btn-sm btn-outline-secondary">
+          <span class="tf-icons bx bxs-file-pdf"></span> PDF
+        </a>
+        @if($canEmail)
+          @livewire('communication.compose', ['client' => $client, 'type' => 'progress', 'range' => $range, 'label' => 'Email report'], key('compose-progress-' . $client->id . '-' . $range))
+        @endif
         <a href="{{ route('clients.show', ['client' => $client->id]) }}" class="btn btn-sm btn-outline-secondary">Back to client</a>
       </div>
     </div>

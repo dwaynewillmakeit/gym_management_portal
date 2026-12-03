@@ -46,6 +46,14 @@ class MembershipPolicy
             && $user->can('view payment records');
     }
 
+    /** PDF receipt (MVP 14, R54). Callers also check Membership::hasReceipt() (holds for admins). */
+    public function viewReceipt(User $user, Membership $membership): bool
+    {
+        return $this->view($user, $membership)
+            && $user->can('view payment records')
+            && $membership->hasReceipt();
+    }
+
     public function overridePrice(User $user): bool
     {
         return $user->can('override membership prices');

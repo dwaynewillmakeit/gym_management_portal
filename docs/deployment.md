@@ -59,6 +59,19 @@
    ADMIN_NAME="Your Name"
    ADMIN_EMAIL=you@example.com
    ADMIN_PASSWORD=          # leave empty to get a random one printed once
+   # Client emails (MVP 14): the gym's SMTP account (Hostinger email works)
+   MAIL_MAILER=smtp
+   MAIL_HOST=...
+   MAIL_PORT=465
+   MAIL_USERNAME=...
+   MAIL_PASSWORD=...
+   MAIL_ENCRYPTION=ssl
+   MAIL_FROM_ADDRESS=...
+   MAIL_FROM_NAME="Cutz & Curvz Fitness"
+   # Optional gym details printed on receipts, reports and emails
+   GYM_ADDRESS="..."
+   GYM_PHONE="..."
+   GYM_EMAIL=...
    ```
 4. **Install and initialise**:
    ```bash
@@ -168,5 +181,8 @@ Then upload those three folders to `public_html/public/assets/` with hPanel File
   https://<your-domain>/.git/config
   ```
 - [ ] `ADMIN_PASSWORD` removed from `.env` after first login
+- [ ] SMTP settings in `.env`; send a test message to a staff address from a client profile and
+      confirm it arrives (failures show on the client's Messages card)
+- [ ] `composer install` brought in `barryvdh/laravel-dompdf`; download one receipt PDF
 - [ ] Backups enabled in hPanel
 - [ ] (Phase 3) Cron job for the scheduler: `* * * * * cd ~/domains/<your-domain>/public_html && php artisan schedule:run >> /dev/null 2>&1`

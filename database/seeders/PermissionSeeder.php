@@ -47,6 +47,9 @@ class PermissionSeeder extends Seeder
         // MVP 13: refund on cancellation (C66) and the gym performance reports (C68, R49)
         'refund memberships',
         'view reports',
+        // MVP 14: client message history and sending (R52)
+        'view client messages',
+        'send client messages',
         'override membership prices',
         'backdate memberships',
 

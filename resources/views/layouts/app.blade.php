@@ -39,6 +39,12 @@
             </button>
           </div>
         @endif
+        @if (session()->has('error'))
+          <div class="alert alert-danger alert-dismissible m-3" role="alert">
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        @endif
 
 
 

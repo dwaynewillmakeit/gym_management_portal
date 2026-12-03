@@ -57,6 +57,15 @@ class Show extends Component
         && $membership->payment && ! $membership->payment->trashed() && ! $membership->refund,
       'paymentMethods' => config('gym.payment_methods'),
       'today' => BusinessDate::today()->format('Y-m-d'),
+      // MVP 14: receipt PDF, emailed receipt and expiry reminder.
+      'canReceipt' => $membership->hasReceipt() && auth()->user()->can('viewReceipt', $membership),
+      'canEmailReceipt' => $membership->hasReceipt() && auth()->user()->can('send',[\App\Models\ClientMessage::class, $membership->client, 'receipt', $membership]),
+      'canRemind' => $membership->status() === MembershipStatus::Active
+        && auth()->user()->can('send', [\App\Models\ClientMessage::class, $membership->client, 'reminder', $membership]),
+      'lastReminder' => auth()->user()->can('viewAny', \App\Models\ClientMessage::class)
+        ? \App\Models\ClientMessage::where('membership_id', $membership->id)->where('type', 'reminder')
+          ->whereIn('status', [\App\Models\ClientMessage::STATUS_SENT, \App\Models\ClientMessage::STATUS_OPENED])->latest()->latest('id')->first()
+        : null,
     ])->extends('layouts.app');
   }
 

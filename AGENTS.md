@@ -19,6 +19,7 @@ its architecture or reimplement working functionality.
 | PHP | ^8.2 (local CLI 8.2.12) |
 | Framework | Laravel 12 (12.75.0), classic skeleton kept (`app/Http/Kernel.php`, `app/Console/Kernel.php`, `RouteServiceProvider`) |
 | UI | Livewire 3 (3.8.12) with Livewire Form objects, Blade, Sneat Bootstrap 5 admin theme, jQuery, ApexCharts |
+| PDF | barryvdh/laravel-dompdf ^3.1 (pure PHP, MVP 14) |
 | Authorization | spatie/laravel-permission 6 (6.25.0) + Laravel Policies |
 | Database | MySQL in production; in-memory SQLite in tests |
 | Assets | Laravel Mix 6 (`webpack.mix.js`), compiled locally, compiled output not in git |
@@ -34,7 +35,7 @@ the supported dev environment.
   `->extends('layouts.app')`. The dashboard is a Blade view (`welcome.blade.php`) embedding
   `@livewire('dashboard')`.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
-  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Progress`, `Reports`, `Role`, `Routine`, `Schedule`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `TrainingSession`, `User`, `WorkoutLog`,
+  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Progress`, `Reports`, `Communication`, `Role`, `Routine`, `Schedule`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `TrainingSession`, `User`, `WorkoutLog`,
   plus `Dashboard`.
 - **Form objects** in `app/Livewire/Forms/` hold fields, `rules()` and a `FIELDS` constant used for
   `forceFill($form->only(Form::FIELDS))`. Models do not use `$fillable` broadly.
@@ -99,8 +100,21 @@ the supported dev environment.
   a `permission` key (a name, or a list meaning "any of"); the menu Blade skips items the user can't
   access and hides empty groups.
 - **Gym settings** live in `config/gym.php` (timezone, currency, payment methods, legacy warning days,
-  renewal grace days for the membership report).
-- No scheduler tasks, no queued jobs, no mail sending yet.
+  renewal grace days for the membership report, gym details `GYM_*` for PDFs and emails, WhatsApp
+  country / area codes).
+- **Client communication** (MVP 14): `ClientMessage` log (every email sent / failed and every
+  WhatsApp link opened; never edited or deleted), written only by
+  `Actions\Communication\SendClientMessage`; emails are `Mail\ClientMessageMail`, sent immediately
+  over SMTP (no queue). The shared `Livewire\Communication\Compose` button + modal handles the
+  types in `ClientMessage::TYPES` (authorize with `ClientMessagePolicy::send`; embed it only
+  where the user can send, its mount authorizes). WhatsApp is click-to-chat only
+  (`Support\Communication\WhatsApp`), no provider. PDFs (dompdf) come from
+  `Support\Documents\{ReceiptPdf, ProgressPdf}` with views in `resources/views/documents/`
+  (plain HTML + inline CSS, DejaVu Sans, font subsetting on); downloads go through
+  `Http\Controllers\DocumentController`. Data rules such as "receipt needs a non-deleted payment"
+  (`Membership::hasReceipt()`) are checked outside policies too, because `Gate::before` passes
+  admins through every policy.
+- No scheduler tasks and no queued jobs yet.
 
 ## Authorization requirements (mandatory)
 

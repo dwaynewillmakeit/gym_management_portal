@@ -62,6 +62,7 @@ class ClientProgress extends Component
       'canAssessments' => $user->can('viewAny', BodyAssessment::class),
       'canWorkouts' => $user->can('viewForClient', [WorkoutLog::class, $client]),
       'metrics' => Metrics::ALL,
+      'canEmail' => $user->can('send', [\App\Models\ClientMessage::class, $client, 'progress']), // MVP 14
     ];
 
     if ($data['canAssessments']) {

@@ -2,8 +2,19 @@
 <div>
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <h4 class="py-2 mb-0">Membership #{{ $membership->id }}</h4>
-    <div>
+    <div class="d-flex flex-wrap gap-1">
       <a href="{{ route('memberships.all') }}" class="btn btn-sm btn-outline-secondary">All memberships</a>
+      @if($canReceipt)
+        <a href="{{ route('memberships.receipt', ['membership' => $membership->id]) }}" class="btn btn-sm btn-outline-secondary">
+          <span class="tf-icons bx bx-receipt"></span> Receipt PDF
+        </a>
+      @endif
+      @if($canEmailReceipt)
+        @livewire('communication.compose', ['client' => $membership->client, 'type' => 'receipt', 'membership' => $membership, 'buttonClass' => 'btn btn-sm btn-outline-primary'], key('compose-receipt-' . $membership->id))
+      @endif
+      @if($canRemind)
+        @livewire('communication.compose', ['client' => $membership->client, 'type' => 'reminder', 'membership' => $membership, 'label' => 'Send reminder', 'buttonClass' => 'btn btn-sm btn-outline-warning'], key('compose-reminder-' . $membership->id))
+      @endif
       @if($canRenew)
         <a href="{{ route('memberships.renew', ['client' => $membership->client_id]) }}" class="btn btn-sm btn-primary">Renew</a>
       @endif
@@ -36,6 +47,11 @@
               <span class="badge {{ $status->badgeClass() }}">{{ $status->label() }}</span>
               @if($membership->isExpiringSoon())
                 <span class="badge bg-label-warning">Expiring soon</span>
+              @endif
+              @if($lastReminder)
+                <small class="d-block text-muted text-end mt-1">
+                  Reminder {{ $lastReminder->channel === 'whatsapp' ? 'opened in WhatsApp' : 'emailed' }} {{ $lastReminder->created_at->copy()->setTimezone(config('gym.timezone'))->format('M d, Y') }}
+                </small>
               @endif
             </div>
           </div>

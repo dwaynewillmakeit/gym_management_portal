@@ -4,9 +4,9 @@ _Last updated: 2026-12-02_
 
 ## Current focus
 
-- **MVP:** 14 — Client communication (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 13 — Gym performance reporting
-  ([spec](features/gym-performance-reporting.md)), commit `d94544f`
+- **MVP:** 15 — Operational dashboard (next; **not started, awaiting authorization**)
+- **Last completed:** MVP 14 — Client communication
+  ([spec](features/client-communication.md)), not yet committed
 
 ## Completed
 
@@ -158,24 +158,39 @@ _Last updated: 2026-12-02_
   4. Report pages `/reports/financial`, `/reports/memberships`, `/reports/training` with period
      filter, stat tiles, charts, tables, CSV and print; Gate abilities; "Reports" menu group;
      `gym.renewal_grace_days` setting; tests; docs. No new package.
+- **MVP 14 — Client communication** (2026-12-03, not yet committed). Product owner rules: receipts,
+  progress reports, reminders and free-text messages (C71); email plus WhatsApp click-to-chat
+  links, no SMS provider (C72); manual reminders (C73); existing patterns (C74); dompdf added
+  (C75). Defaults R52–R54. Details in the [spec](features/client-communication.md):
+  1. `client_messages` log and `ClientMessage` model; `view client messages` / `send client
+     messages` permissions; `ClientMessagePolicy`; `MembershipPolicy::viewReceipt`.
+  2. PDFs: `Support\Documents\{ReceiptPdf, ProgressPdf}`, `views/documents/*`,
+     `DocumentController` (`memberships.receipt`, `clients.progress.pdf`).
+  3. Email and WhatsApp: `Actions\Communication\SendClientMessage`, `Mail\ClientMessageMail`,
+     `Support\Communication\{WhatsApp, Templates}`; `Livewire\Communication\Compose` (button +
+     modal) on the membership page (receipt, reminder), progress page (report) and client profile
+     (message); `Communication\ClientMessages` history card; error flash in `layouts/app`.
+  4. `config/gym.php` gym details (`GYM_*`) and WhatsApp codes; deployment notes for SMTP; tests;
+     docs.
 
-## Verification (MVP 13)
+## Verification (MVP 14)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php artisan test` | **396 passed, 0 failed** (2152 assertions) | In-memory SQLite. 382 at MVP 12; new `MembershipRefundTest` (5) and `GymReportsTest` (9) |
-| Manual UI check (built-in browser, scratch DB with 6 months of sample sales, Admin) | Financial report (quarter: tiles, monthly chart and table with a refund, plan / method / category tables); Membership report (last 12 months; tile layout fixed after the check); Training report; period switch to custom range fills the dates and updates the URL; cancel modal with a partial refund saved and shown on the membership page; financial report on mobile. No server errors | The CSV button wasn't clicked in the pane (it would save a file); CSV content is covered by the tests. Printing not tried |
-| MySQL | Not verified | The report queries use portable SQL (`coalesce`, `case`, `count(distinct)`); staging in MVP 17 |
+| `php artisan test` | **407 passed, 0 failed** | In-memory SQLite, `Mail::fake`. 396 at MVP 13; new `ClientCommunicationTest` (11) |
+| PDFs rendered from the scratch DB and inspected | Receipt (A5, with refund note) and progress report (assessment and workout tables) laid out correctly; font subsetting cut each to about 25 KB (from 850 KB) | Viewed as files, not printed |
+| Manual UI check (built-in browser, scratch DB, Admin, `array` mailer) | Membership page buttons (Receipt PDF, Email receipt, Send reminder); reminder modal prefilled, sent, flash shown, "Reminder emailed" note; client profile Messages card (table tightened after the check); free-text message → WhatsApp (link built with `wa.me/1876…`, fallback link shown, logged as opened; `window.open` stubbed so no external site was opened); greeting skips titles (fixed after the check); progress page PDF link and email attachment follow the period; membership page on mobile. No server errors | No real SMTP send (no credentials used); WhatsApp itself not opened |
+| MySQL | Not verified | Staging in MVP 17 |
 | `npm run prod` | Not re-run | No files under `resources/assets` changed |
-| Template preserved | Existing Sneat components and ApexCharts | Code review + browser check |
+| Template preserved | Existing Sneat components | Code review + browser check |
 
-MVP 02–12 verification is recorded in their specs
+MVP 02–13 verification is recorded in their specs
 ([02](features/client-management-assessments.md), [03](features/financial-management.md),
 [04](features/trainer-management.md), [05](features/training-groups.md),
 [06](features/exercise-catalogue.md), [07](features/workout-routine-builder.md),
 [08](features/training-plans.md), [09](features/training-scheduling.md),
 [10](features/individual-workout-logging.md), [11](features/group-workout-logging.md),
-[12](features/fitness-progress-reporting.md)).
+[12](features/fitness-progress-reporting.md), [13](features/gym-performance-reporting.md)).
 
 ## Outstanding
 
@@ -232,37 +247,40 @@ MVP 02–12 verification is recorded in their specs
     logs per session).
 24. Product owner to confirm MVP 12 assumptions R47 (progress access via existing permissions;
     Trainer role lacks `view progress reports`, so trainers see workouts only until it's granted)
-    and R48 (periods and figure definitions). Generated PDF progress reports need a PDF package
-    (e.g. `barryvdh/laravel-dompdf`) installed by the user from their terminal before MVP 14.
+    and R48 (periods and figure definitions). (PDF progress reports added in MVP 14, C75.)
 25. Product owner to confirm MVP 13 assumptions R49 (`refund memberships` and `view reports`, not
     given to the Trainer role; refund amounts on the membership report need `view payment
     records`), R50 (report periods) and R51 (KPI definitions, 14-day renewal grace). After release,
     grant `view reports` / `refund memberships` to manager roles on the Roles page.
 26. `Money::formatCents()` prints negative amounts wrongly (pre-existing); refund-affected totals use
     `Money::formatSignedCents()`. Fix `formatCents` only with approval.
+27. Product owner to confirm MVP 14 assumptions R52 (message permissions, not given to the Trainer
+    role), R53 (log every email / WhatsApp opening, no automatic retry) and R54 (receipt numbering,
+    WhatsApp number rules, reminders for active memberships only, template wording). Before the
+    release: real SMTP settings in `.env` and a test send (deployment checklist); optional `GYM_*`
+    details for receipts. The Membership Overview "Approaching expiry" list doesn't show who was
+    already reminded (the membership page does).
 
 ## Blockers
 
-- MVP 14 needs a PDF package (e.g. `barryvdh/laravel-dompdf`, pure PHP) installed by the user from
-  their terminal (the agent sandbox can't change `vendor/` or `composer.json`), and SMTP settings in
-  `.env` for real sends (tests use the `array` mailer). O14 (SMS / WhatsApp provider) only blocks
-  SMS / WhatsApp sending, not email.
+- None for MVP 15. Real email sending needs SMTP settings in `.env` before the release (MVP 17).
 
 ## Next action
 
-1. When the user authorizes MVP 14 (client communication): settle with the product owner which
-   messages go out (PDF membership receipts from MVP 01, PDF progress reports from MVP 12 / C62,
-   expiry reminders, free-text messages), by email only now or also SMS / WhatsApp (O14: provider
-   and budget, or keep a pluggable channel and defer), automatic reminders from the scheduler
-   (`php artisan schedule:run` cron; how many days before expiry; opt-out per client) versus manual
-   sends, a send log, and permissions (e.g. `send client messages`). Confirm the PDF package is
-   installed (record it in decisions.md). Clients need an email address (optional since MVP 02).
-   Then create `docs/features/client-communication.md`. Design if needed: settle behaviour first,
-   then ask whether to do a design brief or build from existing patterns.
+1. When the user authorizes MVP 15 (operational dashboard): settle with the product owner what each
+   role sees on `/` (Admin / manager: membership counts, this month's income vs expenses, expiring
+   memberships, today's sessions; trainers: their sessions today, assigned clients, recent logs;
+   front desk: expiring memberships, quick links), whether the dashboard gets its own permission
+   (Outstanding 3: today it has none and its payment widget lists all payments), the menu clean-up
+   (Outstanding 2: missing `permission` keys, slugs, "Change You Password" typo), and trainer
+   scoping of client lists (Outstanding 15). Reuse `Support\Reports\*`, `FinanceSummary` and the
+   MVP 13 stat tiles / charts. The roadmap recommends an external design phase for this MVP: settle
+   behaviour first, then ask whether to do a design brief or build from existing patterns. Then
+   create `docs/features/operational-dashboard.md`.
 
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 not yet committed. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).

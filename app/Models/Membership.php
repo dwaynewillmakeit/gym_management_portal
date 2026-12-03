@@ -85,6 +85,12 @@ class Membership extends Model
         return $this->cancelled_at !== null;
     }
 
+    /** A receipt needs a payment that wasn't deleted (MVP 14). Checked outside the policy so it holds for admins too. */
+    public function hasReceipt(): bool
+    {
+        return $this->payment !== null && ! $this->payment->trashed();
+    }
+
     public function isLegacy(): bool
     {
         return $this->source === self::SOURCE_LEGACY;

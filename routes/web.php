@@ -24,6 +24,8 @@ Route::middleware('auth')->group(function () {
     // Progress: assessments and/or workouts, each section with its own permission (R47).
     Route::get('/{client}/progress', \App\Livewire\Progress\ClientProgress::class)->whereNumber('client')
       ->middleware('can:viewProgress,client')->name('clients.progress');
+    Route::get('/{client}/progress/pdf', [\App\Http\Controllers\DocumentController::class, 'progress'])->whereNumber('client')
+      ->middleware('can:viewProgress,client')->name('clients.progress.pdf');
     Route::get('/{client}/edit', Create::class)->middleware('can:edit clients')->name("clients.edit");
     Route::get('/', All::class)->middleware('can:viewAny,App\Models\Client')->name('clients.all');
   });
@@ -33,6 +35,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/overview', \App\Livewire\Membership\Overview::class)->middleware('can:view memberships')->name('memberships.overview');
     Route::get('/purchase', \App\Livewire\Membership\Purchase::class)->middleware('can:purchase memberships')->name('memberships.purchase');
     Route::get('/{membership}', \App\Livewire\Membership\Show::class)->whereNumber('membership')->middleware('can:view memberships')->name('memberships.show');
+    Route::get('/{membership}/receipt', [\App\Http\Controllers\DocumentController::class, 'receipt'])->whereNumber('membership')
+      ->middleware('can:viewReceipt,membership')->name('memberships.receipt');
     Route::get('/', \App\Livewire\Membership\All::class)->middleware('can:view memberships')->name('memberships.all');
   });
 

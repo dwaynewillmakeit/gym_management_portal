@@ -163,6 +163,7 @@
     @endcan
     @livewire('client.assessments',['client'=>$client])
     @livewire('client.notes',['client'=>$client])
+    @livewire('communication.client-messages', ['client' => $client], key('client-messages-'.$client->id))
     @livewire('client.payment',['client'=>$client])
   @else
     <h4 class="text-center text-secondary">You done have permission to view Client's records</h4>
