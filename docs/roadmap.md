@@ -79,7 +79,7 @@ output is adapted to Sneat, never imported as code.
 | 14 | Client communication | Staff generate PDF membership receipts (deferred from MVP 01) and PDF progress reports (deferred from MVP 12, C62), and send receipts, progress reports, expiry reminders and messages by email or open them in WhatsApp (click-to-chat), all logged on the client; reminders are manual (C71–C73) | 01, 12 (dompdf installed by the user, C75) | Direct implementation (C74) | Complete (2026-12-03) ([spec](features/client-communication.md)) |
 | 15 | Operational dashboard | Each staff member sees one dashboard whose cards (today's schedule, membership snapshot, this month's money, my clients & recent logs, quick actions) and menu are filtered to their permissions (C76–C79) | 01, 03, 13 | Direct implementation (C79) | Complete (2026-12-03) ([spec](features/operational-dashboard.md)) |
 | 16 | Administration and audit | Admins browse an audit history (record changes old → new, logins, role / permission and account changes) and edit the gym details and payment methods on a Settings page (C80–C83) | 01–15 (can start earlier) | Direct implementation | Complete (2026-12-03) ([spec](features/administration-audit.md)) |
-| 17 | Release readiness | Data migration rehearsal on a production copy, staging deploy, Hostinger PHP 8.2+, cron, backups, full regression, combined production release | All | No external design | **Next** |
+| 17 | Release readiness | Data migration rehearsal on a production copy, staging deploy, Hostinger PHP 8.2+, backups, full regression, combined production release; repository side: `release:check` preflight, logo fix, release runbook (C84–C87) | All | No external design | Repository side complete (2026-12-03); **server steps next (owner)** ([spec](features/release-readiness.md)) |
 
 ```mermaid
 flowchart LR
@@ -107,4 +107,5 @@ flowchart LR
 - One production release after MVP 17: merge to `main`, deploy to a staging subdomain with a copy of
   production data, verify data migrations and smoke tests, back up production, then run
   `deploy.sh` on production. See [deployment.md](deployment.md).
-- Production must be on PHP 8.2+ (web and CLI) and have the scheduler cron before the release.
+- Production must be on PHP 8.2+ (web and CLI) before the release. The scheduler cron is not
+  needed until a scheduled task exists.

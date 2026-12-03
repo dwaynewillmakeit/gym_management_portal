@@ -233,7 +233,11 @@ Hostinger shared hosting:
   scheduler (or the `database` queue processed by a scheduled `queue:work --stop-when-empty`).
 - No persistent queue workers, no WebSockets, no server-side Node runtime, no Redis assumption.
 - PDF generation must be pure PHP (e.g. dompdf). Email via SMTP.
-- Assets are built locally (`npm run prod`) and uploaded; see [docs/deployment.md](docs/deployment.md).
+- Assets are built locally (`npm run prod`) and uploaded; see [docs/deployment.md](docs/deployment.md)
+  (section 3 is the combined release runbook).
+- `php artisan release:check` (`Support\Release\ReleaseChecks`) is the read-only preflight run
+  before and after every deploy. Keep its `ASSETS` list in step with the theme assets the layout
+  loads, and add new required PHP extensions or one-time backfills to it.
 - Production PHP must be set to 8.2+ (web and CLI) before the release.
 
 ## Commands
@@ -248,6 +252,7 @@ php artisan migrate
 php artisan db:seed  # permissions, Admin role, admin user (ADMIN_* env); fake users only in local
 php artisan test                         # full suite, in-memory SQLite (phpunit.xml forces it)
 php artisan test --filter=ClientAuthorizationTest
+php artisan release:check                # read-only release preflight (OK / WARN / FAIL), MVP 17
 ```
 
 Tests must never touch a real database; `phpunit.xml` forces `DB_CONNECTION=sqlite` and

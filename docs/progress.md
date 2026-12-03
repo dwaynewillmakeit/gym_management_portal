@@ -4,7 +4,9 @@ _Last updated: 2026-12-03_
 
 ## Current focus
 
-- **MVP:** 17 — Release readiness (next; **not started, awaiting authorization**)
+- **MVP:** 17 — Release readiness: repository side complete, not yet committed; **server steps
+  next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
+  ([spec](features/release-readiness.md))
 - **Last completed:** MVP 16 — Administration and audit
   ([spec](features/administration-audit.md)), commit `d7a74c2`
 
@@ -198,44 +200,54 @@ _Last updated: 2026-12-03_
      entry's inactive method.
   3. Permissions `view audit log`, `manage settings`; policies; routes; "Administration" menu
      group; tests (`AuditLogTest` 6, `SettingsTest` 5); docs.
+- **MVP 17 — Release readiness, repository side** (2026-12-03, not yet committed). Product owner
+  rules: logo fix, empty folder removed, runbook (C84); `release:check` preflight (C85); app stays
+  in `public_html` (C86); backfills by hand from the runbook (C87). Default R58. Details in the
+  [spec](features/release-readiness.md):
+  1. `php artisan release:check` (`Support\Release\ReleaseChecks`): read-only OK / WARN / FAIL
+     checks, exit 1 on failure, no secrets printed.
+  2. `logo.JPG` → `logo.jpg`; `app/Livewire/Expense/` removed.
+  3. `docs/deployment.md` rewritten as the release runbook; `SmokeTest` covers every top-level
+     page; `ReleaseCheckTest` (5).
 
-## Verification (MVP 16)
+## Verification (MVP 17, repository side)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php artisan test` | **426 passed, 0 failed** | In-memory SQLite. 415 at MVP 15; new `AuditLogTest` (6) and `SettingsTest` (5); the existing suite passed unchanged with auditing switched on |
-| Manual UI check (built-in browser, scratch DB) | Trainer: 403 on `/audit-log`, no Administration menu. Failed login, login and logout recorded. Admin: Settings saved gym details, added "Mobile money", deactivated "Other"; expense form offers active methods only, the filter lists all; Audit Log filters and expandable old → new table; mobile layout (table scrolls). Fixed during the check: settings entries showed raw JSON and the row id. No server errors | Earlier ApexCharts `translate(NaN, 0)` console warning on the dashboard still seen once |
-| MySQL | Not verified | JSON columns and the settings cache to check on staging in MVP 17 |
-| `npm run prod` | Not re-run | No files under `resources/assets` changed |
-| Template preserved | Existing Sneat components | Code review + browser check |
+| `php artisan test` | **431 passed, 0 failed** | In-memory SQLite. 426 at MVP 16; new `ReleaseCheckTest` (5); `SmokeTest` extended to 29 pages |
+| `npm run prod` | Compiled successfully | 2 existing webpack warnings |
+| `php artisan release:check` (scratch DB) | No failures | Warnings expected locally: APP_ENV local, debug on, http, no `gd`, scratch measurements not backfilled |
+| Server steps | Not done | Owner: staging rehearsal with a production copy, MySQL, SMTP, PHP 8.2+, backups, merge / push / deploy (runbook section 3) |
 
-MVP 02–15 verification is recorded in their specs
+MVP 02–16 verification is recorded in their specs
 ([02](features/client-management-assessments.md), [03](features/financial-management.md),
 [04](features/trainer-management.md), [05](features/training-groups.md),
 [06](features/exercise-catalogue.md), [07](features/workout-routine-builder.md),
 [08](features/training-plans.md), [09](features/training-scheduling.md),
 [10](features/individual-workout-logging.md), [11](features/group-workout-logging.md),
 [12](features/fitness-progress-reporting.md), [13](features/gym-performance-reporting.md),
-[14](features/client-communication.md), [15](features/operational-dashboard.md)).
+[14](features/client-communication.md), [15](features/operational-dashboard.md),
+[16](features/administration-audit.md)).
 
 ## Outstanding
 
-1. **Logo filename case**: views use `logo.jpg`, tracked file is `logo.JPG`; 404 on Linux hosting.
-   Small fix, needs approval (by MVP 17).
+1. Resolved in MVP 17: logo file renamed to `logo.jpg` (C84).
 2. Resolved in MVP 15: every menu link has a `permission` key, slugs match route names, label fixed.
 3. Resolved in MVP 15: the dashboard stays open to all staff (C78), but every card checks its own
    permission; the payment list and client totals were removed.
 4. UI inconsistencies on older screens (hard-coded `<title>`, "Admin" in navbar, two shells, mixed
    validation markup, `span.error` on the client form). Address only when the screen is touched.
-5. `docs/01..03` are historical; `deployment.md` calls the scheduler cron "Phase 3".
-6. `docker-compose.yml` / `docker/` stale. `phpunit.xml` references the PHPUnit 10.5 schema.
-7. `deploy.sh` deploys `origin/main`; merge the release branch at MVP 17.
-8. Untracked empty `app/Livewire/Expense/` exists locally (superseded by `app/Livewire/Finance/`;
-   safe to delete with the user's OK).
-9. Operational: staging subdomain, app outside `public_html`, scheduler cron, backups. MVP 17.
-10. MVP 17 rehearsal on a production copy: review both backfill dry-run reports (payments C25,
-    measurements R20) with staff; verify purchase concurrency and the `clients` column change on
-    MySQL.
+5. `docs/01..03` are historical (the deployment guide's "Phase 3" wording was removed in MVP 17).
+6. `docker-compose.yml` / `docker/` stale. `phpunit.xml` references the PHPUnit 10.5 schema. Kept
+   out of the release (C84); remove / update later with approval.
+7. `deploy.sh` deploys `origin/main`: merging `feature/gym-app-improvements` into `main` and pushing
+   need the owner's explicit authorisation (runbook 3.1 step 4).
+8. Resolved in MVP 17: empty `app/Livewire/Expense/` removed (C84).
+9. Server (owner, runbook section 3): staging subdomain, PHP 8.2+, backups. The app stays in
+   `public_html` (C86); scheduler cron not needed until a scheduled task exists.
+10. Staging rehearsal on a production copy (runbook 3.2): review both backfill dry-run reports
+    (payments C25, measurements R20) with staff; verify purchase concurrency, the `clients` column
+    change, JSON columns and the settings cache on MySQL; note the audit entry count.
 11. After release: assign membership, client-notes, finance and trainer permissions to non-Admin
     roles (R14, R19, R24, R27); decide which client-section permissions the Trainer role gets.
 12. A release after go-live: drop the legacy measurement columns on `clients` and the
@@ -296,23 +308,24 @@ MVP 02–15 verification is recorded in their specs
 
 ## Blockers
 
-- None for MVP 17 planning. The release itself needs: SMTP settings in `.env`, Hostinger PHP 8.2+
-  (web and CLI), a staging subdomain and a copy of production data (owner-provided).
+- The release needs owner-provided server prerequisites: Hostinger PHP 8.2+ (web and CLI), a
+  staging subdomain with its own database and a copy of production data, backups, SMTP settings
+  in `.env`.
 
 ## Next action
 
-1. When the user authorizes MVP 17 (release readiness): write `docs/features/release-readiness.md`
-   as a checklist built from Outstanding 1 (logo case), 6, 7 (`deploy.sh` deploys `main`), 9
-   (staging, app outside `public_html`, cron, backups), 10 (rehearsal on a production copy: both
-   backfill dry runs, purchase concurrency, MySQL checks incl. JSON columns and the settings
-   cache), 11 (role permissions after release) and 27 (SMTP), plus the owner confirmations
-   (Outstanding 14–29). Ask which items the owner will do on Hostinger and which can be prepared
-   in the repository (logo fix, `deploy.sh`, deployment guide, smoke tests). Never deploy, merge
-   or push without explicit authorization.
+1. Owner: follow [deployment.md](deployment.md) section 3. Start with 3.1 (PHP 8.2+, staging
+   site, production data copy, asset build), then the staging rehearsal in 3.2 with
+   `php artisan release:check` and both backfill dry runs reviewed with staff. Fix anything the
+   rehearsal finds in the repository and rehearse again until it runs clean.
+2. Merge `feature/gym-app-improvements` into `main` and push only with the owner's explicit
+   authorisation (runbook 3.1 step 4). Production (3.3) only after a clean rehearsal.
+3. After the release: the 3.4 tasks, then the owner confirmations (Outstanding 14–29). Dropping the
+   legacy measurement columns (Outstanding 12) goes in a later release.
 
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 as `96f37dc`. MVP 16 as `d7a74c2`. Not pushed.
-- Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
-  compiled assets in `public/assets` (git-ignored).
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 as `96f37dc`. MVP 16 as `d7a74c2`. MVP 17 (repository side) not yet committed. Not pushed.
+- Pre-existing local items preserved: `.env` (not read), compiled assets in `public/assets`
+  (git-ignored).

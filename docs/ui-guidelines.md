@@ -269,7 +269,8 @@ Existing inconsistencies, recorded only (not fixed in MVP 00):
 1. Two nearly identical shells: `layouts/app` (with flash) and `contentNavbarLayout` (dashboard, no flash).
 2. `<title>` is hard-coded "Gym Management"; `@section('title')` is never yielded.
 3. Navbar user dropdown shows a hard-coded "Admin" role for every user.
-4. Logo referenced as `logo.jpg`, file is `logo.JPG` (breaks on case-sensitive Linux hosting).
+4. Fixed in MVP 17: the logo file is now `logo.jpg`, matching the views (`release:check` checks
+   the exact case).
 5. Client form errors use `span.error`; other screens use `span.text-danger`. No `is-invalid` styling.
 6. Client form uses breakpoint-less `col`, so fields stay side by side on phones.
 7. Status shown as coloured text on Users, badge on Roles; no badge convention for statuses yet.

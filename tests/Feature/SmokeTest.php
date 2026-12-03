@@ -39,6 +39,23 @@ class SmokeTest extends TestCase
             '/memberships/plans',
             '/memberships/purchase',
             "/memberships/purchase?client={$client->id}",
+            // Added for the release smoke run (MVP 17): every top-level page since MVP 01.
+            "/clients/{$client->id}/progress",
+            '/finance',
+            '/finance/income',
+            '/finance/expenses',
+            '/finance/categories',
+            '/reports/financial',
+            '/reports/memberships',
+            '/reports/training',
+            '/trainers',
+            '/training-groups',
+            '/exercises',
+            '/exercises/lists',
+            '/routines',
+            '/schedule',
+            '/audit-log',
+            '/settings',
         ];
     }
 
