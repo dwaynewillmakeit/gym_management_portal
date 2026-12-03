@@ -4,9 +4,9 @@ _Last updated: 2026-12-03_
 
 ## Current focus
 
-- **MVP:** 16 — Administration and audit (next; **not started, awaiting authorization**)
-- **Last completed:** MVP 15 — Operational dashboard
-  ([spec](features/operational-dashboard.md)), commit `96f37dc`
+- **MVP:** 17 — Release readiness (next; **not started, awaiting authorization**)
+- **Last completed:** MVP 16 — Administration and audit
+  ([spec](features/administration-audit.md)), not yet committed
 
 ## Completed
 
@@ -184,25 +184,39 @@ _Last updated: 2026-12-03_
   2. Menu: permission keys on Client Management and User Management links, route-name slugs (active
      item highlighted), "Change Your Password".
   3. Tests (`DashboardTest`, 8) and docs.
+- **MVP 16 — Administration and audit** (2026-12-03, not yet committed). Product owner rules: own
+  `audit_logs` table, no package (C80); record changes, logins, role / permission and account
+  changes (C81); gym details and payment methods on a Settings page (C82); `view audit log`
+  permission, entries kept forever (C83). Defaults R56–R57. Details in the
+  [spec](features/administration-audit.md):
+  1. Audit history: `audit_logs`, `AuditLog`, `Support\Audit\AuditTrail`; `HasAuditColumns` logs
+     created / updated / deleted / restored; login / logout / failed login listeners; role,
+     permission and user-role entries; Audit Log page with filters and old → new tables.
+  2. Settings: `settings`, `Setting`, `Support\Settings\GymSettings` applied over `config('gym.*')`;
+     Settings page (gym details, payment methods: add, rename, deactivate);
+     `gym.payment_method_labels` for labels of inactive methods; finance form keeps an edited
+     entry's inactive method.
+  3. Permissions `view audit log`, `manage settings`; policies; routes; "Administration" menu
+     group; tests (`AuditLogTest` 6, `SettingsTest` 5); docs.
 
-## Verification (MVP 15)
+## Verification (MVP 16)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php artisan test` | **415 passed, 0 failed** | In-memory SQLite. 407 at MVP 14; new `DashboardTest` (8); the old dashboard payment test now asserts no payment totals |
-| Manual UI check (built-in browser, scratch DB) | Admin: quick actions, today's sessions with Log workout / Log group workout, membership counts and expiring list, money tiles and 6-month chart (tiles moved to a 2×2 grid below xxl after the check: the net figure wrapped at 1280 px), recent logs. Trainer: filtered menu (no Memberships, Finance, Users), own sessions, assigned clients / groups counts, logs of own clients only; mobile layout. Menu active item on Change Your Password and View Clients. No server errors | One ApexCharts console warning (`translate(NaN, 0)`) seen once after a viewport change; the chart rendered correctly |
-| MySQL | Not verified | Staging in MVP 17 |
+| `php artisan test` | **426 passed, 0 failed** | In-memory SQLite. 415 at MVP 15; new `AuditLogTest` (6) and `SettingsTest` (5); the existing suite passed unchanged with auditing switched on |
+| Manual UI check (built-in browser, scratch DB) | Trainer: 403 on `/audit-log`, no Administration menu. Failed login, login and logout recorded. Admin: Settings saved gym details, added "Mobile money", deactivated "Other"; expense form offers active methods only, the filter lists all; Audit Log filters and expandable old → new table; mobile layout (table scrolls). Fixed during the check: settings entries showed raw JSON and the row id. No server errors | Earlier ApexCharts `translate(NaN, 0)` console warning on the dashboard still seen once |
+| MySQL | Not verified | JSON columns and the settings cache to check on staging in MVP 17 |
 | `npm run prod` | Not re-run | No files under `resources/assets` changed |
 | Template preserved | Existing Sneat components | Code review + browser check |
 
-MVP 02–14 verification is recorded in their specs
+MVP 02–15 verification is recorded in their specs
 ([02](features/client-management-assessments.md), [03](features/financial-management.md),
 [04](features/trainer-management.md), [05](features/training-groups.md),
 [06](features/exercise-catalogue.md), [07](features/workout-routine-builder.md),
 [08](features/training-plans.md), [09](features/training-scheduling.md),
 [10](features/individual-workout-logging.md), [11](features/group-workout-logging.md),
 [12](features/fitness-progress-reporting.md), [13](features/gym-performance-reporting.md),
-[14](features/client-communication.md)).
+[14](features/client-communication.md), [15](features/operational-dashboard.md)).
 
 ## Outstanding
 
@@ -274,24 +288,31 @@ MVP 02–14 verification is recorded in their specs
     already reminded (the membership page does).
 28. Product owner to confirm MVP 15 assumption R55 (which permission shows each dashboard card,
     "My sessions" vs "Other sessions", 5-row lists, quick action set).
+29. Product owner to confirm MVP 16 assumptions R56 (what is audited and left out, System entries,
+    page filters) and R57 (settings rules, payment method keys fixed, deactivate not delete).
+    Audit volume: the release backfills (payments C25, measurements R20) will write many "System"
+    entries; check the count during the MVP 17 rehearsal. After release, grant `view audit log` /
+    `manage settings` to manager roles if wanted.
 
 ## Blockers
 
-- None for MVP 16. Real email sending needs SMTP settings in `.env` before the release (MVP 17).
+- None for MVP 17 planning. The release itself needs: SMTP settings in `.env`, Hostinger PHP 8.2+
+  (web and CLI), a staging subdomain and a copy of production data (owner-provided).
 
 ## Next action
 
-1. When the user authorizes MVP 16 (administration and audit): settle with the product owner what
-   the audit history records (which models and fields, value changes or only who / when, logins,
-   retention), whether to use a package (`spatie/laravel-activitylog`, R8; must be recorded in
-   decisions.md and installed by the user) or an own `audit_logs` table written from
-   `HasAuditColumns` models, who may view it (new permission, Admin only by default?), and which
-   settings move from `config/gym.php` / `.env` into an admin screen (gym details, warning and
-   grace days, payment methods). Then create `docs/features/administration-audit.md`.
+1. When the user authorizes MVP 17 (release readiness): write `docs/features/release-readiness.md`
+   as a checklist built from Outstanding 1 (logo case), 6, 7 (`deploy.sh` deploys `main`), 9
+   (staging, app outside `public_html`, cron, backups), 10 (rehearsal on a production copy: both
+   backfill dry runs, purchase concurrency, MySQL checks incl. JSON columns and the settings
+   cache), 11 (role permissions after release) and 27 (SMTP), plus the owner confirmations
+   (Outstanding 14–29). Ask which items the owner will do on Hostinger and which can be prepared
+   in the repository (logo fix, `deploy.sh`, deployment guide, smoke tests). Never deploy, merge
+   or push without explicit authorization.
 
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 as `96f37dc`. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 as `96f37dc`. MVP 16 not yet committed. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), untracked empty `app/Livewire/Expense/`,
   compiled assets in `public/assets` (git-ignored).

@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Support\Audit\AuditTrail;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
@@ -27,7 +31,20 @@ class EventServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
+        // Audit history of staff sign-ins (MVP 16, R56). Passwords are never recorded.
+        Event::listen(Login::class, fn (Login $e) => AuditTrail::record('login', $e->user, null, null, $e->user->getAuthIdentifier()));
+        Event::listen(Logout::class, function (Logout $e) {
+            if ($e->user) {
+                AuditTrail::record('logout', $e->user, null, null, $e->user->getAuthIdentifier());
+            }
+        });
+        Event::listen(Failed::class, fn (Failed $e) => AuditTrail::record(
+            'login_failed',
+            $e->user ?: ['User', null, null],
+            null,
+            ['email' => mb_substr((string) ($e->credentials['email'] ?? ''), 0, 150)],
+            null,
+        ));
     }
 
     /**

@@ -258,6 +258,8 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 | Reusable button + modal component embedded in several pages (compose message) and a log card with icon per channel and status badges | `Livewire/Communication/Compose.php`, `views/livewire/communication/compose.blade.php`, `views/livewire/communication/client-messages.blade.php` |
 | Several people on one screen: checkbox attendance list (disabled with a reason when not allowed), then Sneat `nav nav-pills` (one pill per person, error icon on pills with problems, switched by `wire:click`), one shared Save; "Copy to all present" per child card | `Livewire/WorkoutLog/GroupEditor.php`, `views/livewire/workout-log/group-editor.blade.php` |
 | Card header dropdown that starts a record from one of several sources (links, no modal) | `views/livewire/workout-log/client-logs.blade.php` |
+| Read-only log list with `#[Url]` filters and a per-row Bootstrap `collapse` (`wire:ignore.self`) showing a Field / Old / New table | `Livewire/Admin/AuditLog.php`, `views/livewire/admin/audit-log.blade.php` |
+| Settings page: two side-by-side card forms, each with its own Save; an editable list of rows (name + Active switch) where saved rows can only be deactivated and new rows can be removed | `Livewire/Admin/Settings.php`, `views/livewire/admin/settings.blade.php` |
 | Warn-then-confirm modal: validation passes but a soft rule fails, an `alert-warning` lists the problems with "Save anyway" next to the submit (now "Check again") | `Livewire/TrainingSession/PlanSessions.php`, `views/livewire/training-session/plan-sessions.blade.php` |
 
 ## Observations

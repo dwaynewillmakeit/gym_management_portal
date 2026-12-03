@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Role;
 
+use App\Support\Audit\AuditTrail;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -75,8 +76,16 @@ class All extends Component
       'name' => ['required', 'min:2', 'max:100', Rule::unique('roles', 'name')->ignore($this->roleId)],
     ]);
 
+    $oldName = $role->exists ? $role->name : null;
     $role->name = $this->name;
     $role->save();
+
+    // Spatie roles don't use HasAuditColumns, so record the change here (R56).
+    if ($oldName === null) {
+      AuditTrail::record('role_created', $role, null, ['name' => $role->name]);
+    } elseif ($oldName !== $role->name) {
+      AuditTrail::record('role_renamed', $role, ['name' => $oldName], ['name' => $role->name]);
+    }
 
     session()->flash('success', 'Role saved');
 
@@ -108,7 +117,15 @@ class All extends Component
       Permission::pluck('name')->all()
     ));
 
+    $before = $role->permissions->pluck('name')->sort()->values()->all();
     $role->syncPermissions($permissions);
+    $after = collect($permissions)->sort()->values()->all();
+
+    if ($before !== $after) {
+      AuditTrail::record('permissions_changed', $role,
+        ['permissions' => array_values(array_diff($before, $after))],
+        ['permissions' => array_values(array_diff($after, $before))]);
+    }
 
     session()->flash('success', 'Permissions updated for ' . $role->name);
 

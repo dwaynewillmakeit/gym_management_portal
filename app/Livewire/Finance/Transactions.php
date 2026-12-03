@@ -106,7 +106,9 @@ abstract class Transactions extends Component
       'totalCents' => Money::sumToCents((clone $query)->sum('amount')),
       'rangeError' => $rangeError,
       'categories' => FinanceCategory::ofType($type)->orderByDesc('is_active')->orderBy('name')->get(['id', 'name', 'is_active']),
-      'methods' => config('gym.payment_methods'),
+      // Filter offers every method ever used; the form offers active ones plus the edited entry's own (R57).
+      'filterMethods' => config('gym.payment_method_labels'),
+      'methods' => $this->formMethods(),
       'canCreate' => auth()->user()->can('create', [FinanceTransaction::class, $type]),
       'canManageCategories' => auth()->user()->can('viewAny', FinanceCategory::class),
       'filtered' => $this->categoryFilter !== '' || $this->methodFilter !== '' || $this->search !== '',
@@ -127,6 +129,17 @@ abstract class Transactions extends Component
           ->orWhere('party', 'like', $term)
           ->orWhere('reference', 'like', $term));
       });
+  }
+
+  private function formMethods(): array
+  {
+    $methods = config('gym.payment_methods');
+    $current = $this->form->method;
+    if ($this->transactionId && $current !== '' && ! isset($methods[$current])) {
+      $methods[$current] = (config('gym.payment_method_labels')[$current] ?? $current) . ' (inactive)';
+    }
+
+    return $methods;
   }
 
   private function findEntry($id): FinanceTransaction
@@ -157,7 +170,7 @@ abstract class Transactions extends Component
     if ($this->transactionId) {
       $entry = $this->findEntry($this->transactionId);
       $this->authorize('update', $entry);
-      $values = $this->form->values($this->type(), $entry->finance_category_id);
+      $values = $this->form->values($this->type(), $entry->finance_category_id, $entry->method);
     } else {
       $this->authorize('create', [FinanceTransaction::class, $this->type()]);
       $entry = new FinanceTransaction();

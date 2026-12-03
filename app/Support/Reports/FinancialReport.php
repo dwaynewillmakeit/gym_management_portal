@@ -68,7 +68,7 @@ final class FinancialReport
     /** @return list<array{name: string, payments: int, grossCents: int, refundCents: int, netCents: int}> */
     private static function byMethod(ReportPeriod $period): array
     {
-        $labels = config('gym.payment_methods');
+        $labels = config('gym.payment_method_labels');
         $payments = PaymentRecord::whereBetween('date_paid', [$period->fromDate(), $period->toDate()])
             ->selectRaw('method, count(*) as payments, sum(amount) as total')
             ->groupBy('method')->get()->keyBy(fn ($r) => (string) $r->method);

@@ -1,6 +1,17 @@
 <?php
 
 // Gym-wide business settings. Read through config() so they survive config:cache.
+// Gym details and payment methods saved on the Settings page (MVP 16, R57) are applied over these
+// values on every request by App\Support\Settings\GymSettings::apply().
+
+// Payment methods offered when recording a payment (key => label).
+$paymentMethods = [
+    'cash' => 'Cash',
+    'card' => 'Card',
+    'bank_transfer' => 'Bank transfer',
+    'other' => 'Other',
+];
+
 return [
     // The gym's local timezone. Used to decide the business date ("today") for
     // memberships. Stored timestamps stay in the app timezone (UTC).
@@ -18,13 +29,10 @@ return [
 
     'currency' => 'JMD',
 
-    // Payment methods offered when recording a payment (key => label).
-    'payment_methods' => [
-        'cash' => 'Cash',
-        'card' => 'Card',
-        'bank_transfer' => 'Bank transfer',
-        'other' => 'Other',
-    ],
+    // Active methods: offered and accepted for new entries.
+    'payment_methods' => $paymentMethods,
+    // Every method ever configured (including deactivated ones): labels on old records and reports.
+    'payment_method_labels' => $paymentMethods,
 
     // Expiry warning used for legacy memberships, which have no plan.
     'legacy_expiry_warning_days' => 7,

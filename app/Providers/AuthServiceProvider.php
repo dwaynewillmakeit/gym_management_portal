@@ -71,6 +71,8 @@ class AuthServiceProvider extends ServiceProvider
         TrainingSession::class => TrainingSessionPolicy::class,
         WorkoutLog::class => WorkoutLogPolicy::class,
         \App\Models\ClientMessage::class => \App\Policies\ClientMessagePolicy::class,
+        \App\Models\AuditLog::class => \App\Policies\AuditLogPolicy::class,
+        \App\Models\Setting::class => \App\Policies\SettingPolicy::class,
     ];
 
     /**

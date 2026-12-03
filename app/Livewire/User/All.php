@@ -4,6 +4,7 @@ namespace App\Livewire\User;
 
 use App\Livewire\Forms\UserForm;
 use App\Models\User;
+use App\Support\Audit\AuditTrail;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Locked;
@@ -147,7 +148,13 @@ class All extends Component
       return null;
     }
 
+    $before = $user->getRoleNames()->sort()->values()->all();
     $user->syncRoles($roles);
+    $after = collect($roles)->sort()->values()->all();
+
+    if ($before !== $after) {
+      AuditTrail::record('roles_changed', $user, ['roles' => $before], ['roles' => $after]);
+    }
 
     session()->flash('success', 'Record Saved');
 

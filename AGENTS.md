@@ -38,7 +38,7 @@ the supported dev environment.
   calculations (`FinanceSummary`, `Client::withMembershipStatus`, `TrainingSession::scopeVisibleTo`,
   `Client::scopeAssignedTo`) and stay in view data.
 - `app/Livewire/<Area>/<Component>.php` + `resources/views/livewire/<area>/<component>.blade.php`.
-  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Payment`, `Progress`, `Reports`, `Communication`, `Role`, `Routine`, `Schedule`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `TrainingSession`, `User`, `WorkoutLog`,
+  Existing areas: `Auth`, `Client`, `Exercise`, `Finance`, `Membership`, `Progress`, `Reports`, `Communication`, `Admin`, `Role`, `Routine`, `Schedule`, `Trainer`, `TrainingGroup`, `TrainingPlan`, `TrainingSession`, `User`, `WorkoutLog`,
   plus `Dashboard`.
 - **Form objects** in `app/Livewire/Forms/` hold fields, `rules()` and a `FIELDS` constant used for
   `forceFill($form->only(Form::FIELDS))`. Models do not use `$fillable` broadly.
@@ -73,7 +73,12 @@ the supported dev environment.
   `Support\WorkoutLogs\SetEntries`); log access follows `ClientPolicy` (`WorkoutLogPolicy`), plus the legacy
   read-only `ProgressReport` (backfill source; the old client measurement columns are likewise no
   longer written). The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
-  `deleted_by`. Payments, assessments and notes soft-delete. Memberships are never deleted
+  `deleted_by` and writes the audit history (`AuditLog`, MVP 16, R56) for created / updated /
+  deleted / restored; give new business models this trait. Other audited events (logins, roles,
+  permissions, settings) call `Support\Audit\AuditTrail::record()`, the only writer of
+  `audit_logs` (append-only, passwords never stored). Bulk query-builder writes bypass it.
+  `Setting` (gym details, payment methods; written only by `Support\Settings\GymSettings`).
+  Payments, assessments and notes soft-delete. Memberships are never deleted
   (cancelled instead); plans are deactivated, never deleted. `MembershipRefund` (at most one per
   membership, recorded only by `CancelMembership` with the cancellation, up to the amount paid;
   never edited or deleted; reduces membership revenue on `refunded_on`, cash basis, C66–C67).
@@ -106,7 +111,11 @@ the supported dev environment.
   route-name prefix, or a list of prefixes) so the active item is highlighted.
 - **Gym settings** live in `config/gym.php` (timezone, currency, payment methods, legacy warning days,
   renewal grace days for the membership report, gym details `GYM_*` for PDFs and emails, WhatsApp
-  country / area codes).
+  country / area codes). Gym details and payment methods saved on the Settings page (MVP 16, R57)
+  are applied over `config('gym.*')` on every request by `Support\Settings\GymSettings::apply()`
+  (cached, cleared on save), so keep reading them through `config()`. `gym.payment_methods` holds
+  the active methods (offer and validate new entries); `gym.payment_method_labels` holds every
+  method (labels on old records and reports).
 - **Client communication** (MVP 14): `ClientMessage` log (every email sent / failed and every
   WhatsApp link opened; never edited or deleted), written only by
   `Actions\Communication\SendClientMessage`; emails are `Mail\ClientMessageMail`, sent immediately

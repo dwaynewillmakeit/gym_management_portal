@@ -23,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
    */
   public function boot()
   {
-    //
+    // Gym details and payment methods saved on the Settings page (MVP 16, R57).
+    \App\Support\Settings\GymSettings::apply();
   }
 }

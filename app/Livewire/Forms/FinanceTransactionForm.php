@@ -22,6 +22,9 @@ class FinanceTransactionForm extends Form
   /** Category an edited entry already has; it stays valid even if deactivated since. */
   protected ?int $keepCategoryId = null;
 
+  /** Payment method an edited entry already has; it stays valid even if deactivated since (R57). */
+  protected ?string $keepMethod = null;
+
   public string $finance_category_id = '';
   public string $occurred_on = '';
   public string $amount = '';
@@ -64,7 +67,7 @@ class FinanceTransactionForm extends Form
           $fail('The amount must be greater than zero with at most two decimals.');
         }
       }],
-      'method' => ['required', Rule::in(array_keys(config('gym.payment_methods')))],
+      'method' => ['required', Rule::in(array_filter(array_merge(array_keys(config('gym.payment_methods')), [$this->keepMethod])))],
       'party' => ['nullable', 'string', 'max:150'],
       'reference' => ['nullable', 'string', 'max:100'],
       'description' => ['required', 'string', 'min:2', 'max:255'],
@@ -88,10 +91,11 @@ class FinanceTransactionForm extends Form
   }
 
   /** Validated values ready for the model. */
-  public function values(FinanceType $type, ?int $keepCategoryId = null): array
+  public function values(FinanceType $type, ?int $keepCategoryId = null, ?string $keepMethod = null): array
   {
     $this->type = $type;
     $this->keepCategoryId = $keepCategoryId;
+    $this->keepMethod = $keepMethod;
     foreach (['amount', 'party', 'reference', 'description', 'notes'] as $field) {
       $this->{$field} = trim($this->{$field});
     }

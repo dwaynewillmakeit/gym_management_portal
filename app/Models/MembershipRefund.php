@@ -43,6 +43,6 @@ class MembershipRefund extends Model
 
     public function methodLabel(): ?string
     {
-        return $this->method ? (config('gym.payment_methods')[$this->method] ?? $this->method) : null;
+        return $this->method ? (config('gym.payment_method_labels')[$this->method] ?? $this->method) : null;
     }
 }

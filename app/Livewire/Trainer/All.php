@@ -6,6 +6,7 @@ use App\Actions\Trainers\DeactivateTrainer;
 use App\Livewire\Forms\TrainerProfileForm;
 use App\Models\TrainerProfile;
 use App\Models\User;
+use App\Support\Audit\AuditTrail;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Locked;
@@ -116,7 +117,12 @@ class All extends Component
       // The seeder creates the role with its starting permissions; this only
       // guards against a database where it hasn't run yet.
       $role = Role::findOrCreate(TrainerProfile::ROLE, 'web');
+      $before = $trainer->user->getRoleNames()->sort()->values()->all();
       $trainer->user->assignRole($role);
+      $after = $trainer->user->getRoleNames()->sort()->values()->all();
+      if ($before !== $after) {
+        AuditTrail::record('roles_changed', $trainer->user, ['roles' => $before], ['roles' => $after]);
+      }
     });
 
     session()->flash('success', 'Trainer added. They now have the Trainer role.');

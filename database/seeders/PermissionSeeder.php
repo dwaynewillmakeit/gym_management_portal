@@ -50,6 +50,9 @@ class PermissionSeeder extends Seeder
         // MVP 14: client message history and sending (R52)
         'view client messages',
         'send client messages',
+        // MVP 16: audit history (C83) and gym settings (R57)
+        'view audit log',
+        'manage settings',
         'override membership prices',
         'backdate memberships',
 

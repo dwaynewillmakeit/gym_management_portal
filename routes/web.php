@@ -99,6 +99,10 @@ Route::middleware('auth')->group(function () {
   Route::get('users',\App\Livewire\User\All::class)->middleware('can:view user accounts')->name('users.all');
   Route::get('roles', \App\Livewire\Role\All::class)->middleware('can:manage roles')->name('roles.all');
 
+  // Administration (MVP 16): audit history (C83) and gym settings (R57).
+  Route::get('/audit-log', \App\Livewire\Admin\AuditLog::class)->middleware('can:viewAny,App\Models\AuditLog')->name('audit.index');
+  Route::get('/settings', \App\Livewire\Admin\Settings::class)->middleware('can:update,App\Models\Setting')->name('settings.edit');
+
   Route::get('change-password', ChangePassword::class)->name('change-password');
 });
 

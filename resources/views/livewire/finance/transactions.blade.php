@@ -46,7 +46,7 @@
           <label for="filter-method" class="form-label">Method</label>
           <select id="filter-method" class="form-select" wire:model.live="methodFilter">
             <option value="">All methods</option>
-            @foreach($methods as $key => $label)
+            @foreach($filterMethods as $key => $label)
               <option value="{{ $key }}">{{ $label }}</option>
             @endforeach
           </select>

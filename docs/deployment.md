@@ -68,7 +68,8 @@
    MAIL_ENCRYPTION=ssl
    MAIL_FROM_ADDRESS=...
    MAIL_FROM_NAME="Cutz & Curvz Fitness"
-   # Optional gym details printed on receipts, reports and emails
+   # Optional gym details printed on receipts, reports and emails (defaults only: once an admin
+   # saves them on the Settings page, the saved values win)
    GYM_ADDRESS="..."
    GYM_PHONE="..."
    GYM_EMAIL=...
