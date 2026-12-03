@@ -209,12 +209,15 @@ _Last updated: 2026-12-03_
   2. `logo.JPG` → `logo.jpg`; `app/Livewire/Expense/` removed.
   3. `docs/deployment.md` rewritten as the release runbook; `SmokeTest` covers every top-level
      page; `ReleaseCheckTest` (5).
+  4. Starter exercises (C88, after `e0b094d`, not yet committed): 53 catalogue exercises added by
+     migration `2026_12_03_000021_add_starter_exercises` (skips existing names).
 
 ## Verification (MVP 17, repository side)
 
 | Check | Result | Scope or limitation |
 |---|---|---|
-| `php artisan test` | **431 passed, 0 failed** | In-memory SQLite. 426 at MVP 16; new `ReleaseCheckTest` (5); `SmokeTest` extended to 29 pages |
+| `php artisan test` | **433 passed, 0 failed** | In-memory SQLite. 426 at MVP 16; new `ReleaseCheckTest` (5); `SmokeTest` extended to 29 pages; 2 starter exercise tests |
+| Starter exercises (scratch DB) | 53 added, rerun adds none | Not checked on MySQL (staging rehearsal) |
 | `npm run prod` | Compiled successfully | 2 existing webpack warnings |
 | `php artisan release:check` (scratch DB) | No failures | Warnings expected locally: APP_ENV local, debug on, http, no `gd`, scratch measurements not backfilled |
 | Server steps | Not done | Owner: staging rehearsal with a production copy, MySQL, SMTP, PHP 8.2+, backups, merge / push / deploy (runbook section 3) |
@@ -326,6 +329,6 @@ MVP 02–16 verification is recorded in their specs
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 as `96f37dc`. MVP 16 as `d7a74c2`. MVP 17 (repository side) as `e0b094d`. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 as `96f37dc`. MVP 16 as `d7a74c2`. MVP 17 (repository side) as `e0b094d`; starter exercises (C88) not yet committed. Not pushed.
 - Pre-existing local items preserved: `.env` (not read), compiled assets in `public/assets`
   (git-ignored).

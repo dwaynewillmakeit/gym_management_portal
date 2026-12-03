@@ -29,6 +29,39 @@ class ExerciseCatalogueTest extends TestCase
         return ExerciseListItem::ofType($type)->where('name', $name)->firstOrFail();
     }
 
+    /** Removes the starter exercises (C88) so a test controls every row in the list. */
+    private function emptyCatalogue(): void
+    {
+        Exercise::query()->delete();
+    }
+
+    public function test_starter_exercises_are_present_and_linked(): void
+    {
+        $starters = Exercise::with('category')->get();
+
+        $this->assertGreaterThanOrEqual(50, $starters->count());
+        $this->assertTrue($starters->every(fn ($exercise) => $exercise->category !== null && $exercise->measureLabels() !== []));
+
+        $squat = Exercise::where('name', 'Barbell Back Squat')->firstOrFail();
+        $this->assertSame('Strength', $squat->category->name);
+        $this->assertSame($this->item(ExerciseListType::MuscleGroup, 'Legs')->id, $squat->muscle_group_id);
+        $this->assertSame($this->item(ExerciseListType::Equipment, 'Barbell')->id, $squat->equipment_id);
+        $this->assertSame(['Reps', 'Weight'], $squat->measureLabels());
+        $this->assertSame(['Duration'], Exercise::where('name', 'Plank')->firstOrFail()->measureLabels());
+    }
+
+    public function test_starter_migration_skips_existing_names(): void
+    {
+        $count = Exercise::count();
+        Exercise::where('name', 'Plank')->firstOrFail()->forceFill(['instructions' => 'Staff version'])->save();
+        Exercise::where('name', 'Crunch')->firstOrFail()->forceFill(['name' => 'CRUNCH'])->save();
+
+        (require database_path('migrations/2026_12_03_000021_add_starter_exercises.php'))->up();
+
+        $this->assertSame($count, Exercise::count());
+        $this->assertSame('Staff version', Exercise::where('name', 'Plank')->value('instructions'));
+    }
+
     public function test_pages_need_permissions(): void
     {
         $exercise = Exercise::factory()->create(['name' => 'Deadlift', 'instructions' => 'Hinge at the hips']);
@@ -83,6 +116,7 @@ class ExerciseCatalogueTest extends TestCase
 
     public function test_validation(): void
     {
+        $this->emptyCatalogue();
         $user = $this->manager();
         Exercise::factory()->create(['name' => 'Plank']);
         $legs = $this->item(ExerciseListType::MuscleGroup, 'Legs');
@@ -169,6 +203,7 @@ class ExerciseCatalogueTest extends TestCase
 
     public function test_filters(): void
     {
+        $this->emptyCatalogue();
         $viewer = $this->userWithPermissions('view exercises');
         $cardio = $this->item(ExerciseListType::Category, 'Cardio');
         $treadmill = $this->item(ExerciseListType::Equipment, 'Treadmill');

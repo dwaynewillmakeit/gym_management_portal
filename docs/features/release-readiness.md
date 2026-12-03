@@ -18,6 +18,9 @@ data backfills reviewed by staff, smoke tests and a rollback plan.
   out is a later, separate change.
 - Backfills (C87): run by hand from the runbook (dry run, staff review, then `--execute`), after
   `deploy.sh`; no combined release script.
+- Starter exercises (C88, added after the first MVP 17 commit): about 50 catalogue exercises
+  arrive with the release through migration `2026_12_03_000021_add_starter_exercises`; existing
+  names are skipped.
 - Server work (hPanel, SSH, backups, staging subdomain, PHP version, SMTP, merging to `main`,
   pushing, deploying) is done or explicitly authorised by the owner; nothing is deployed, merged
   or pushed from this session without that.
@@ -68,7 +71,9 @@ explicit authorisation); production deploy; smoke tests; after-release role perm
 - `tests/Feature/SmokeTest.php` now loads every top-level page; `tests/Feature/Release/ReleaseCheckTest.php` (5).
 
 ## Verification
-- `php artisan test`: 431 passed, 0 failed (in-memory SQLite).
+- `php artisan test`: 431 passed, 0 failed (in-memory SQLite); 433 after the starter exercises
+  (two new tests; two catalogue tests now start from an empty catalogue).
+- Starter exercises migration on the scratch database: 53 added, rerun adds none.
 - `npm run prod`: compiled successfully (2 existing webpack warnings).
 - `php artisan release:check` on the scratch database: no failures; warnings as expected for a
   local setup (APP_ENV local, debug on, http, no `gd`, scratch legacy measurements not copied).

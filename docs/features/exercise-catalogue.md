@@ -18,7 +18,8 @@ when the exercise is done) that trainers can browse and, from MVP 07, build rout
 
 ## Deferred
 - Routines built from exercises (MVP 07), workout logging (MVP 10/11).
-- Several pieces of equipment per exercise, images or video links, starter exercise data.
+- Several pieces of equipment per exercise, images or video links. (Starter exercise data was
+  added in MVP 17, C88.)
 
 ## Dependencies
 - MVP 00. Decisions C38–C41, R31–R32.
@@ -72,4 +73,6 @@ when the exercise is done) that trainers can browse and, from MVP 07, build rout
 - Assumptions R31–R32 are defaults, easy to change.
 - Trainer roles created before MVP 06 don't get `view exercises` automatically (R31); grant it on
   the Roles page.
-- No starter exercises; staff add them.
+- Starter exercises (53) come from migration `2026_12_03_000021_add_starter_exercises` (C88,
+  MVP 17). It writes directly, so they have no audit entry or `created_by`. Box Jump has no
+  equipment because the starter list has no box.
