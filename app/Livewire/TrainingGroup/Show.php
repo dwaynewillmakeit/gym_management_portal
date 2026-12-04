@@ -9,6 +9,7 @@ use App\Models\TrainerProfile;
 use App\Models\TrainingGroup;
 use App\Models\TrainingGroupMember;
 use App\Models\TrainingGroupTrainer;
+use App\Models\WorkoutLog;
 use App\Support\BusinessDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -38,6 +39,11 @@ class Show extends Component
   // Add member
   public string $memberSearch = '';
   public string $memberJoinedOn = '';
+
+  /** Current members shown before "Show all" (Stitch part 4). */
+  public const MEMBER_PREVIEW = 10;
+
+  public bool $showAllMembers = false;
 
   // Remove member (inline)
   #[Locked]
@@ -73,6 +79,8 @@ class Show extends Component
 
     return view('livewire.training-group.show', [
       'canManage' => $canManage,
+      'canLog' => auth()->user()->can('createForGroup', [WorkoutLog::class, $this->group]),
+      'memberLimit' => $this->showAllMembers ? null : self::MEMBER_PREVIEW,
       'canViewTrainers' => auth()->user()->can('viewAny', TrainerProfile::class),
       'currentTrainers' => $currentTrainers,
       'pastTrainers' => $trainers->reject->isCurrent(),

@@ -21,6 +21,9 @@ use Livewire\Component;
  */
 class Dashboard extends Component
 {
+  /** Assigned clients listed on a trainer's dashboard before "View all". */
+  public const ASSIGNED_PREVIEW = 6;
+
   public function render()
   {
     $user = auth()->user();
@@ -160,6 +163,15 @@ class Dashboard extends Component
         'clients' => Client::withCurrentTrainer($profile->id)->count(),
         'groups' => TrainingGroup::ledBy($user)->count(),
       ] : null,
+      // Trainer hub (Stitch part 4): the first assigned clients, each with a Log button when allowed.
+      'assigned' => $profile
+        ? Client::withCurrentTrainer($profile->id)->orderBy('name')->limit(self::ASSIGNED_PREVIEW)->get()
+          ->map(fn (Client $client) => [
+            'client' => $client,
+            'canView' => $user->can('view', $client),
+            'canLog' => $client->isActive() && $user->can('createForClient', [WorkoutLog::class, $client]),
+          ])
+        : null,
       'logs' => $canLogs
         ? WorkoutLog::query()
           ->when(! $user->can('viewAll', Client::class), fn ($q) => $q->whereHas('client', fn ($c) => $c->assignedTo($user)))

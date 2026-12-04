@@ -1,14 +1,16 @@
 # Implementation Progress
 
-_Last updated: 2026-12-03_
+_Last updated: 2026-12-04_
 
 ## Current focus
 
 - **MVP:** 17 — Release readiness: repository side complete, commits `e0b094d` and `ab7a02f` (starter exercises); **server steps
   next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
   ([spec](features/release-readiness.md))
-- **Last completed:** Dashboard and Financial Summary redesign (Stitch part 3), commit
-  "Dashboard and finance redesign" ([spec](features/dashboard-finance-redesign.md)). Before that: training screens
+- **Last completed:** Memberships, Expenses, Training Groups and trainer dashboard redesign
+  (Stitch part 4), commit "Operations screens redesign" ([spec](features/operations-screens-redesign.md)). Before
+  that: dashboard and Financial Summary redesign (Stitch part 3), commit
+  "Dashboard and finance redesign" ([spec](features/dashboard-finance-redesign.md)), training screens
   redesign (Stitch part 2), commit "Training screens redesign"
   ([spec](features/training-screens-redesign.md)), client screens redesign
   (Stitch; navbar, Clients list, Add / Edit Client, client profile), commit "Client screens
@@ -234,6 +236,14 @@ _Last updated: 2026-12-03_
   phone list, new "Last 6 months" period (C99); `Money::formatCompactCents()`. Defaults R61. 457
   tests pass; desktop and phone checked in the browser. Details in the
   [spec](features/dashboard-finance-redesign.md).
+- **Memberships, Expenses, Training Groups and trainer dashboard redesign** (2026-12-04, commit
+  "Operations screens redesign"). Stitch export part 4 adapted to Sneat, no data or permission changes (C100):
+  Membership Overview header with pills, KPI icons and Renew; Expenses / Other Income header with
+  shared finance pills, paired columns and phone cards with folding filters; Training Groups status
+  pills with counts, capacity bars and a group Log button; group page header card, members first on
+  phones, "Show all" after 10; trainer dashboard "My assigned clients" with Log buttons. Defaults
+  R62. 462 tests pass; desktop and phone checked in the browser. Details in the
+  [spec](features/operations-screens-redesign.md).
 
 ## Verification (MVP 17, repository side)
 
@@ -342,6 +352,9 @@ MVP 02–16 verification is recorded in their specs
     page keeps its old layout (not in the export).
 33. Product owner to confirm the dashboard / finance defaults R61 (quick-action order and "More",
     "Next up" rule, "Last 6 months" period, phones without the dashboard chart).
+34. Product owner to confirm the operations screens defaults R62 (overview header line instead of
+    the Upcoming / sales cards, member list limit, assigned clients instead of a "Log workout"
+    quick action). The Finance Categories page has no section pills yet (not in the export).
 
 ## Blockers
 
@@ -352,7 +365,8 @@ MVP 02–16 verification is recorded in their specs
 ## Next action
 
 0. Adapt any further Stitch exports the same way (specs `client-screens-redesign.md`,
-   `training-screens-redesign.md`, `dashboard-finance-redesign.md`).
+   `training-screens-redesign.md`, `dashboard-finance-redesign.md`,
+   `operations-screens-redesign.md`).
 1. Owner: follow [deployment.md](deployment.md) section 3. Start with 3.1 (PHP 8.2+, staging
    site, production data copy, asset build), then the staging rehearsal in 3.2 with
    `php artisan release:check` and both backfill dry runs reviewed with staff. Fix anything the

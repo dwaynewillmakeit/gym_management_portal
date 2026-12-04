@@ -78,6 +78,52 @@
       </div>
     @endif
 
+    @if(($assigned = $cards['clients']['assigned'] ?? null) !== null)
+      {{-- Trainer hub (Stitch part 4): the trainer's own clients with a Log button each. --}}
+      <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="mb-0">My assigned clients <span class="badge bg-label-primary ms-1">{{ $cards['clients']['counts']['clients'] }}</span></h5>
+              <small class="text-muted d-none d-sm-block">Log a workout straight from the list</small>
+            </div>
+            @can('viewAny', App\Models\Client::class)
+              <a href="{{ route('clients.all') }}" class="btn btn-sm btn-outline-secondary">View all</a>
+            @endcan
+          </div>
+          <div class="card-body">
+            <ul class="list-unstyled mb-0">
+              @forelse($assigned as ['client' => $client, 'canView' => $canView, 'canLog' => $canLog])
+                <li class="d-flex justify-content-between align-items-center gap-2 border-bottom py-2" wire:key="dash-assigned-{{ $client->id }}">
+                  <span class="d-flex align-items-center gap-2">
+                    <span class="avatar avatar-sm flex-shrink-0">
+                      <span class="avatar-initial rounded-circle bg-label-primary">{{ \App\Support\Navigation\Breadcrumbs::initials($client->name) }}</span>
+                    </span>
+                    @if($canView)
+                      <a href="{{ route('clients.show', ['client' => $client->id]) }}" class="fw-semibold">{{ $client->name }}</a>
+                    @else
+                      <span class="fw-semibold">{{ $client->name }}</span>
+                    @endif
+                    @unless($client->isActive())
+                      <span class="badge {{ $client->status->badgeClass() }}">{{ $client->status->label() }}</span>
+                    @endunless
+                  </span>
+                  @if($canLog)
+                    <a href="{{ route('workout-logs.create', ['client' => $client->id]) }}" class="btn btn-sm btn-outline-primary">Log</a>
+                  @endif
+                </li>
+              @empty
+                <li class="text-muted">No clients are assigned to you yet.</li>
+              @endforelse
+            </ul>
+            @if($cards['clients']['counts']['clients'] > $assigned->count())
+              <small class="text-muted d-block mt-2">Showing {{ $assigned->count() }} of {{ $cards['clients']['counts']['clients'] }}.</small>
+            @endif
+          </div>
+        </div>
+      </div>
+    @endif
+
     @if($memberships = $cards['memberships'])
       <div class="col-lg-6 mb-4">
         <div class="card h-100">

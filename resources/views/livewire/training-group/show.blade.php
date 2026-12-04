@@ -3,65 +3,67 @@
     <div class="alert alert-success py-2">{{ session('group-status') }}</div>
   @endif
 
-  <div class="row">
-    {{-- Group details + trainers --}}
-    <div class="col-lg-4">
-      <div class="card mb-4">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start">
-            <div>
-              <h5 class="card-title mb-1">{{ $group->name }}</h5>
-              @if($group->is_active)
-                <span class="badge bg-label-success mb-3">Active</span>
-              @else
-                <span class="badge bg-label-secondary mb-3">Inactive</span>
-              @endif
-              @if($isFull)
-                <span class="badge bg-label-warning mb-3">Full</span>
-              @endif
-            </div>
-            <div class="text-nowrap">
-              @can('viewProgress', $group)
-                <a href="{{ route('training-groups.progress', ['group' => $group->id]) }}" class="btn btn-sm btn-outline-primary">
-                  <span class="tf-icons bx bx-line-chart"></span> Progress
-                </a>
-              @endcan
-              <a href="{{ route('training-groups.all') }}" class="btn btn-sm btn-outline-secondary">All groups</a>
-            </div>
+  {{-- Header card (Stitch part 4): name, status, description, capacity and the page actions. --}}
+  <div class="card mb-4">
+    <div class="card-body">
+      <a href="{{ route('training-groups.all') }}" class="small text-muted d-inline-flex align-items-center mb-2">
+        <span class="bx bx-arrow-back me-1"></span>All groups
+      </a>
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div class="flex-grow-1" style="min-width: 0;">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h4 class="mb-0">{{ $group->name }}</h4>
+            <span class="badge {{ $group->is_active ? 'bg-label-success' : 'bg-label-secondary' }}">{{ $group->is_active ? 'Active' : 'Inactive' }}</span>
           </div>
-          @unless($group->is_active)
-            <div class="alert alert-secondary py-2 small">This group is inactive: no one can be added, and its trainers don't see its members.</div>
-          @endunless
-          <div class="card-subtitle text-muted">
-            <div>
-              <small class="text-muted d-block mb-1">Members</small>
-              <h6 class="mb-0">{{ $currentMembers->count() }}{{ $group->capacity ? ' of '.$group->capacity : ' (no limit)' }}</h6>
-            </div>
-            @if($group->description)
-              <hr>
-              <div>
-                <small class="text-muted d-block mb-1">Description</small>
-                <p class="mb-0 text-body" style="white-space: pre-line">{{ $group->description }}</p>
-              </div>
-            @endif
-          </div>
+          @if($group->description)
+            <p class="text-muted mb-0" style="white-space: pre-line">{{ $group->description }}</p>
+          @endif
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          @can('viewProgress', $group)
+            <a href="{{ route('training-groups.progress', ['group' => $group->id]) }}" class="btn btn-sm btn-outline-secondary">
+              <span class="tf-icons bx bx-line-chart me-1"></span>Progress
+            </a>
+          @endcan
+          @if($canLog)
+            <a href="{{ route('workout-logs.group-create', ['group' => $group->id]) }}" class="btn btn-sm btn-primary">
+              <span class="tf-icons bx bx-dumbbell me-1"></span>Log group workout
+            </a>
+          @endif
         </div>
       </div>
+      <div class="mt-3" style="max-width: 22rem;">
+        <small class="text-muted text-uppercase fw-semibold d-block mb-1">Members</small>
+        @include('livewire.training-group.partials.capacity', ['count' => $currentMembers->count()])
+      </div>
+      @unless($group->is_active)
+        <div class="alert alert-secondary py-2 small mt-3 mb-0">This group is inactive: no one can be added, and its trainers don't see its members.</div>
+      @endunless
+    </div>
+  </div>
 
+  <div class="row">
+    {{-- Trainers (after the members on phones) --}}
+    <div class="col-lg-4 order-2 order-lg-1">
       <div class="card mb-4">
-        <h5 class="card-header">Trainers</h5>
+        <h5 class="card-header">Trainers <span class="badge bg-label-primary ms-1">{{ $currentTrainers->count() }}</span></h5>
         <div class="card-body">
           <ul class="list-unstyled mb-0">
             @forelse($currentTrainers as $row)
               <li class="border-bottom pb-3 mb-3" wire:key="group-trainer-{{ $row->id }}">
-                <div class="d-flex justify-content-between align-items-start gap-2">
-                  <div>
-                    @if($canViewTrainers)
-                      <a href="{{ route('trainers.show', ['trainer' => $row->trainer_profile_id]) }}" class="fw-semibold">{{ $row->trainer->user->name }}</a>
-                    @else
-                      <span class="fw-semibold">{{ $row->trainer->user->name }}</span>
-                    @endif
-                    <small class="text-muted d-block">Since {{ $row->started_on->format('M d, Y') }}</small>
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="avatar avatar-sm flex-shrink-0">
+                      <span class="avatar-initial rounded-circle bg-label-primary">{{ \App\Support\Navigation\Breadcrumbs::initials($row->trainer->user->name) }}</span>
+                    </span>
+                    <div>
+                      @if($canViewTrainers)
+                        <a href="{{ route('trainers.show', ['trainer' => $row->trainer_profile_id]) }}" class="fw-semibold">{{ $row->trainer->user->name }}</a>
+                      @else
+                        <span class="fw-semibold">{{ $row->trainer->user->name }}</span>
+                      @endif
+                      <small class="text-muted d-block">Since {{ $row->started_on->format('M d, Y') }}</small>
+                    </div>
                   </div>
                   @if($canManage && $endingTrainerId !== $row->id)
                     <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="startEndingTrainer({{ $row->id }})">Remove</button>
@@ -92,7 +94,7 @@
             @if($trainerOptions->isEmpty())
               <p class="text-muted small mb-0">{{ $currentTrainers->isEmpty() ? 'There are no active trainers to assign.' : 'All active trainers already lead this group.' }}</p>
             @else
-              <form wire:submit="assignTrainer">
+              <form wire:submit="assignTrainer" class="bg-lighter rounded p-3">
                 <label for="group-trainer" class="form-label">Assign a trainer</label>
                 <select id="group-trainer" class="form-select" wire:model="trainerId">
                   <option value="">Choose a trainer…</option>
@@ -106,7 +108,7 @@
                     <label for="group-trainer-start" class="form-label">Start date</label>
                     <input type="date" id="group-trainer-start" class="form-control" wire:model="trainerStartedOn" max="{{ $today }}">
                   </div>
-                  <button type="submit" class="btn btn-secondary" wire:loading.attr="disabled" wire:target="assignTrainer">Assign</button>
+                  <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="assignTrainer">Assign</button>
                 </div>
                 @error('trainerStartedOn') <span class="text-danger">{{ $message }}</span> @enderror
               </form>
@@ -131,8 +133,8 @@
       </div>
     </div>
 
-    {{-- Members --}}
-    <div class="col-lg-8">
+    {{-- Members and plans (first on phones) --}}
+    <div class="col-lg-8 order-1 order-lg-2">
       <div class="card mb-4">
         <h5 class="card-header">Members <span class="badge bg-label-primary ms-1">{{ $currentMembers->count() }}{{ $group->capacity ? ' / '.$group->capacity : '' }}</span></h5>
         <div class="card-body">
@@ -143,8 +145,11 @@
               <div class="row g-2 mb-1">
                 <div class="col-md-8">
                   <label for="member-search" class="form-label">Add a client</label>
-                  <input type="text" id="member-search" class="form-control" placeholder="Name, email or phone"
-                         wire:model.live.debounce.400ms="memberSearch" autocomplete="off">
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="bx bx-search"></i></span>
+                    <input type="text" id="member-search" class="form-control" placeholder="Name, email or phone"
+                           wire:model.live.debounce.400ms="memberSearch" autocomplete="off">
+                  </div>
                 </div>
                 <div class="col-md-4">
                   <label for="member-joined" class="form-label">Join date</label>
@@ -175,7 +180,10 @@
             @endif
           @endif
 
-          <div class="table-responsive text-nowrap">
+          @php $shownMembers = $memberLimit ? $currentMembers->take($memberLimit) : $currentMembers; @endphp
+
+          {{-- Desktop / tablet: table --}}
+          <div class="table-responsive text-nowrap d-none d-md-block">
             <table class="table table-hover table-sm">
               <thead>
               <tr>
@@ -186,17 +194,10 @@
               </tr>
               </thead>
               <tbody class="table-border-bottom-0">
-              @forelse($currentMembers as $member)
+              @forelse($shownMembers as $member)
                 <tr wire:key="member-{{ $member->id }}">
                   <td>
-                    @can('view', $member->client)
-                      <a href="{{ route('clients.show', ['client' => $member->client_id]) }}">{{ $member->client->name }}</a>
-                    @else
-                      {{ $member->client->name }}
-                    @endcan
-                    @unless($member->client->isActive())
-                      <span class="badge {{ $member->client->status->badgeClass() }} ms-1">{{ $member->client->status->label() }}</span>
-                    @endunless
+                    @include('livewire.training-group.partials.member-name')
                   </td>
                   <td>{{ $member->client->telephone }}</td>
                   <td>{{ $member->joined_on->format('M d, Y') }}</td>
@@ -211,25 +212,7 @@
                 @if($removingMemberId === $member->id)
                   <tr wire:key="member-remove-{{ $member->id }}">
                     <td colspan="4" class="bg-lighter">
-                      <form wire:submit="removeMember" class="row g-2 align-items-end py-2">
-                        <div class="col-md-3">
-                          <label for="member-left-on" class="form-label">Leave date</label>
-                          <input type="date" id="member-left-on" class="form-control form-control-sm" wire:model="memberLeftOn" max="{{ $today }}">
-                        </div>
-                        <div class="col-md-5">
-                          <label for="member-left-reason" class="form-label">Reason (optional)</label>
-                          <input type="text" id="member-left-reason" class="form-control form-control-sm" wire:model="memberLeftReason"
-                                 maxlength="{{ App\Models\TrainingGroupMember::REASON_MAX }}">
-                        </div>
-                        <div class="col-md-4 text-end">
-                          <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="cancelRemovingMember">Cancel</button>
-                          <button type="submit" class="btn btn-sm btn-secondary" wire:loading.attr="disabled" wire:target="removeMember">Remove</button>
-                        </div>
-                        <div class="col-12 text-wrap">
-                          @error('memberLeftOn') <span class="text-danger d-block">{{ $message }}</span> @enderror
-                          @error('memberLeftReason') <span class="text-danger d-block">{{ $message }}</span> @enderror
-                        </div>
-                      </form>
+                      @include('livewire.training-group.partials.remove-member-form', ['idSuffix' => ''])
                     </td>
                   </tr>
                 @endif
@@ -241,6 +224,37 @@
               </tbody>
             </table>
           </div>
+
+          {{-- Phones: one row per member --}}
+          <ul class="list-group list-group-flush d-md-none">
+            @forelse($shownMembers as $member)
+              <li class="list-group-item px-0" wire:key="member-card-{{ $member->id }}">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <div>
+                    @include('livewire.training-group.partials.member-name')
+                    <small class="text-muted d-block">{{ $member->client->telephone }} · Joined {{ $member->joined_on->format('M d') }}</small>
+                  </div>
+                  @if($canManage && $removingMemberId !== $member->id)
+                    <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="startRemovingMember({{ $member->id }})">Remove</button>
+                  @endif
+                </div>
+                @if($canManage && $removingMemberId === $member->id)
+                  <div class="bg-lighter rounded px-2 mt-2">
+                    @include('livewire.training-group.partials.remove-member-form', ['idSuffix' => '-phone'])
+                  </div>
+                @endif
+              </li>
+            @empty
+              <li class="list-group-item px-0 text-center text-muted py-4">No members yet.</li>
+            @endforelse
+          </ul>
+
+          @if($memberLimit && $currentMembers->count() > $memberLimit)
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <small class="text-muted">Showing {{ $memberLimit }} of {{ $currentMembers->count() }} members</small>
+              <button type="button" class="btn btn-sm btn-link" wire:click="$set('showAllMembers', true)">Show all {{ $currentMembers->count() }}</button>
+            </div>
+          @endif
 
           @if($pastMembers->isNotEmpty())
             <details class="mt-3">

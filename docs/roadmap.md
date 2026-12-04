@@ -114,6 +114,10 @@ searchable dropdowns. One additive migration; part of the same combined release.
 "Dashboard and finance redesign"): Stitch export part 3, layout only, no data or permission changes; part of the same
 combined release. [Spec](features/dashboard-finance-redesign.md).
 
+**After MVP 17 — Memberships, Expenses, Training Groups and trainer dashboard redesign** (Complete
+2026-12-04, commit "Operations screens redesign"): Stitch export part 4, layout only, no data or permission changes;
+part of the same combined release. [Spec](features/operations-screens-redesign.md).
+
 ## Combined release strategy
 
 - All MVPs are development milestones on `feature/gym-app-improvements`. Nothing is deployed

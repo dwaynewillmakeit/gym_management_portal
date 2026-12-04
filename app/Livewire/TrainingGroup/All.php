@@ -61,9 +61,20 @@ class All extends Component
       ->orderBy('name')
       ->paginate(10, ['*'], 'groupPage');
 
+    // Pill counts for the status filter (not shown to trainers, who only see the active groups they lead).
+    $statusCounts = $onlyLed ? null : TrainingGroup::query()
+      ->when($this->search !== '', fn ($q) => $q->where('name', 'like', '%' . $this->search . '%'))
+      ->selectRaw('is_active, count(*) as total')->groupBy('is_active')->pluck('total', 'is_active');
+
     return view('livewire.training-group.all', [
       'groups' => $groups,
       'onlyLed' => $onlyLed,
+      'statusCounts' => $statusCounts === null ? null : [
+        'active' => (int) ($statusCounts[1] ?? 0),
+        'inactive' => (int) ($statusCounts[0] ?? 0),
+      ],
+      // Group workout logging, checked per group with the route's policy.
+      'canLog' => $groups->getCollection()->mapWithKeys(fn ($g) => [$g->id => $user->can('createForGroup', [\App\Models\WorkoutLog::class, $g])]),
       'canManage' => $user->can('create', TrainingGroup::class),
     ])->extends('layouts.app');
   }

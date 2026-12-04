@@ -56,6 +56,7 @@ class Overview extends Component
 
     $canSeeMoney = auth()->user()->can('viewAny', PaymentRecord::class);
     $income = null;
+    $incomeCompact = null;
     if ($canSeeMoney) {
       $month = [$today->startOfMonth()->format('Y-m-d'), $today->endOfMonth()->format('Y-m-d')];
       $nonLegacy = fn ($m) => $m->where('source', '!=', Membership::SOURCE_LEGACY);
@@ -63,12 +64,14 @@ class Overview extends Component
       $incomeCents = Money::sumToCents(PaymentRecord::query()->whereHas('membership', $nonLegacy)->whereBetween('date_paid', $month)->sum('amount'))
         - Money::sumToCents(MembershipRefund::query()->whereHas('membership', $nonLegacy)->whereBetween('refunded_on', $month)->sum('amount'));
       $income = Money::formatSignedCents($incomeCents);
+      $incomeCompact = Money::formatCompactCents($incomeCents); // phones only, display (C100)
     }
 
     return view('livewire.membership.overview', [
       'today' => $today,
       'metrics' => $metrics,
       'income' => $income,
+      'incomeCompact' => $incomeCompact,
       'expiringSoon' => Membership::with('client:id,name,telephone')->expiringSoonOn($today)
         ->orderBy('end_date')->limit(10)->get(),
       'recentPurchases' => $this->recent(Membership::SOURCE_PURCHASE),

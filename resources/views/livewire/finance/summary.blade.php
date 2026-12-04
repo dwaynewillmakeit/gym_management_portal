@@ -52,20 +52,7 @@
         </div>
       @endif
 
-      @if($canViewIncome || $canViewExpenses || $canManageCategories)
-        <ul class="nav nav-pills flex-nowrap overflow-auto border-top pt-3 mt-3" aria-label="Finance sections">
-          <li class="nav-item"><a class="nav-link active text-nowrap" href="{{ route('finance.summary') }}" aria-current="page">Summary</a></li>
-          @if($canViewIncome)
-            <li class="nav-item"><a class="nav-link text-nowrap" href="{{ route('finance.income') }}">Other Income</a></li>
-          @endif
-          @if($canViewExpenses)
-            <li class="nav-item"><a class="nav-link text-nowrap" href="{{ route('finance.expenses') }}">Expenses</a></li>
-          @endif
-          @if($canManageCategories)
-            <li class="nav-item"><a class="nav-link text-nowrap" href="{{ route('finance.categories') }}">Categories</a></li>
-          @endif
-        </ul>
-      @endif
+      @include('livewire.finance.partials.section-pills', ['active' => 'summary'])
     </div>
   </div>
 

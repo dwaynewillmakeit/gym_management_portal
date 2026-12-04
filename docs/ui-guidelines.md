@@ -233,7 +233,18 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
   columns become a `list-group` on phones (e.g. Financial Summary "Last 6 months").
 - Section pills (Financial Summary, C99): `ul.nav.nav-pills.flex-nowrap.overflow-auto` at the
   bottom of the page header card, the current page `active`, each link only when the user may open
-  that page; they scroll sideways on phones.
+  that page; they scroll sideways on phones. Finance pages include
+  `livewire/finance/partials/section-pills` (`active` = summary | income | expenses | categories);
+  the Membership Overview has its own Overview / All / Plans pills (C100). Shorten pill labels on
+  phones when they don't fit ("All", "Plans").
+- Status filter as pills with counts (Training Groups, C100): `nav-pills` buttons calling
+  `$set('statusFilter', ...)`, each with a `badge rounded-pill` count; `px-2 px-sm-3` so three fit
+  on a phone.
+- Filters on phones (Expenses, C100): a full-width outline "Filters" button (`d-md-none`) showing
+  the current range toggles a Bootstrap `collapse d-md-flex` filter row; the row needs
+  `wire:ignore.self` so it stays open while Livewire re-renders.
+- Capacity: count / capacity with a 6 px `progress` bar (warning colour when full), partial
+  `training-group/partials/capacity`.
 
 ## Assets
 

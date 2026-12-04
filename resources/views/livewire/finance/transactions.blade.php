@@ -1,30 +1,54 @@
-@php use App\Support\Money; @endphp
+@php
+  use App\Support\Money;
+  $isIncome = $type === \App\Enums\FinanceType::Income;
+@endphp
 <div>
-  <div class="card">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <h5 class="mb-0">{{ $type === \App\Enums\FinanceType::Income ? 'Other Income' : 'Expenses' }}</h5>
-      <div class="d-flex flex-wrap gap-2">
-        @if($canManageCategories)
-          <a href="{{ route('finance.categories') }}" class="btn btn-sm btn-outline-secondary">Categories</a>
-        @endif
-        @if($canCreate)
-          <button type="button" class="btn btn-sm btn-secondary" data-bs-toggle="modal"
-                  data-bs-target="#addEditEntryModal" wire:click="openAddEditModal">
-            <span class="tf-icons bx bx-plus"></span>
-            {{ $type === \App\Enums\FinanceType::Income ? 'Add Income' : 'Add Expense' }}
-          </button>
-        @endif
+  {{-- Page header: title, buttons and the finance section pills (Stitch part 4). --}}
+  <div class="card mb-4">
+    <div class="card-body pb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <h4 class="mb-1">{{ $isIncome ? 'Other Income' : 'Expenses' }}</h4>
+          <span class="text-muted d-none d-sm-inline">
+            {{ $isIncome
+              ? 'Income other than membership payments. Membership payments are recorded when a membership is purchased or renewed, and are included in the financial summary automatically.'
+              : 'Track gym operating costs, vendor payments and categories.' }}
+          </span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          @if($canManageCategories)
+            <a href="{{ route('finance.categories') }}" class="btn btn-sm btn-outline-secondary d-none d-sm-inline-block">
+              <span class="tf-icons bx bx-category me-1"></span>Categories
+            </a>
+          @endif
+          @if($canCreate)
+            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                    data-bs-target="#addEditEntryModal" wire:click="openAddEditModal">
+              <span class="tf-icons bx bx-plus"></span>
+              {{ $isIncome ? 'Add Income' : 'Add Expense' }}
+            </button>
+          @endif
+        </div>
       </div>
-    </div>
-    <div class="card-body">
-      @if($type === \App\Enums\FinanceType::Income)
-        <p class="text-muted small">
-          Income other than membership payments. Membership payments are recorded when a membership is
-          purchased or renewed, and are included in the financial summary automatically.
-        </p>
+      @if($isIncome)
+        <small class="text-muted d-sm-none d-block mt-2">Membership payments are not listed here; they are recorded with each membership.</small>
       @endif
+      @include('livewire.finance.partials.section-pills', ['active' => $isIncome ? 'income' : 'expenses'])
+    </div>
+  </div>
 
-      <div class="row g-2 mb-2">
+  <div class="card">
+    <div class="card-body">
+      {{-- Phones: filters fold away behind a button that shows the date range (Stitch part 4). --}}
+      <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-flex justify-content-between align-items-center d-md-none mb-2"
+              data-bs-toggle="collapse" data-bs-target="#entry-filters" aria-expanded="false" aria-controls="entry-filters">
+        <span><span class="bx bx-filter-alt me-1"></span>Filters{{ $filtered ? ' (on)' : '' }}</span>
+        <span class="text-muted">
+          {{ \App\Support\BusinessDate::isValid($from) ? \Carbon\CarbonImmutable::parse($from)->format('M d') : '…' }} –
+          {{ \App\Support\BusinessDate::isValid($to) ? \Carbon\CarbonImmutable::parse($to)->format('M d, Y') : '…' }}
+        </span>
+      </button>
+      <div class="row g-2 mb-2 collapse d-md-flex" id="entry-filters" wire:ignore.self>
         <div class="col-6 col-md-2">
           <label for="filter-from" class="form-label">From</label>
           <input type="date" id="filter-from" class="form-control" wire:model.live="from">
@@ -53,48 +77,48 @@
         </div>
         <div class="col-md-3">
           <label for="filter-search" class="form-label">Search</label>
-          <input type="text" id="filter-search" class="form-control" placeholder="Description, {{ strtolower($type->partyLabel()) }}, reference"
-                 wire:model.live.debounce.500ms="search">
+          <div class="input-group input-group-merge">
+            <span class="input-group-text"><i class="bx bx-search"></i></span>
+            <input type="text" id="filter-search" class="form-control" placeholder="Description, {{ strtolower($type->partyLabel()) }}, reference"
+                   wire:model.live.debounce.500ms="search">
+          </div>
         </div>
       </div>
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <button type="button" class="btn btn-sm btn-link px-0" wire:click="clearFilters">Reset to this month</button>
-        <div>
+        <div class="bg-lighter rounded px-3 py-1">
           Total for these filters:
-          <strong class="{{ $type === \App\Enums\FinanceType::Income ? 'text-success' : 'text-danger' }}">{{ Money::formatCents($totalCents) }}</strong>
+          <strong class="{{ $isIncome ? 'text-success' : 'text-danger' }}">{{ Money::formatCents($totalCents) }}</strong>
           <span wire:loading class="spinner-border spinner-border-sm ms-1 text-muted" role="status"></span>
         </div>
       </div>
       @if($rangeError)
         <div class="alert alert-warning py-2">{{ $rangeError }}</div>
       @endif
+      @php $emptyText = $filtered ? 'No entries match your filters.' : 'No entries in this period.'; @endphp
 
-      <div class="table-responsive text-nowrap">
-        <table class="table table-hover table-sm">
+      {{-- Desktop / tablet: table with paired columns (Stitch part 4). --}}
+      <div class="table-responsive text-nowrap d-none d-md-block">
+        <table class="table table-hover">
           <thead>
           <tr>
             <th>Date</th>
+            <th>{{ $isIncome ? 'Income' : 'Expense' }} &amp; {{ $type->partyLabel() }}</th>
             <th>Category</th>
-            <th>Description</th>
-            <th>{{ $type->partyLabel() }}</th>
-            <th>Method</th>
+            <th>Method &amp; recorded by</th>
             <th class="text-end">Amount (JMD)</th>
-            <th>Recorded by</th>
-            <th>Action Buttons</th>
+            <th class="text-end">Actions</th>
           </tr>
           </thead>
           <tbody class="table-border-bottom-0">
           @forelse($entries as $entry)
             <tr wire:key="entry-{{ $entry->id }}">
               <td>{{ $entry->occurred_on->format('M d, Y') }}</td>
-              <td>
-                {{ $entry->category->name }}
-                @unless($entry->category->is_active)
-                  <span class="badge bg-label-secondary">Inactive</span>
-                @endunless
-              </td>
               <td class="text-wrap">
-                {{ $entry->description }}
+                <span class="fw-semibold">{{ $entry->description }}</span>
+                @if($entry->party)
+                  <small class="text-muted d-block">{{ $entry->party }}</small>
+                @endif
                 @if($entry->reference)
                   <small class="text-muted d-block">Ref: {{ $entry->reference }}</small>
                 @endif
@@ -102,35 +126,59 @@
                   <small class="text-muted d-block">{{ $entry->notes }}</small>
                 @endif
               </td>
-              <td>{{ $entry->party ?? '—' }}</td>
-              <td>{{ $entry->methodLabel() ?? '—' }}</td>
-              <td class="text-end">{{ Money::format($entry->amount) }}</td>
-              <td>{{ $entry->creator?->name ?? '—' }}</td>
               <td>
-                @can('update', $entry)
-                  <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal"
-                          data-bs-target="#addEditEntryModal" wire:click="openAddEditModal({{ $entry->id }})">
-                    Edit
-                  </button>
-                @endcan
-                @can('delete', $entry)
-                  <button type="button" class="btn btn-sm btn-danger" wire:click="delete({{ $entry->id }})"
-                          wire:confirm="Delete this {{ strtolower($type->label()) }} entry of {{ Money::format($entry->amount) }}?">
-                    Delete
-                  </button>
-                @endcan
+                <span class="badge {{ $entry->category->is_active ? 'bg-label-primary' : 'bg-label-secondary' }}">{{ $entry->category->name }}</span>
+                @unless($entry->category->is_active)
+                  <small class="text-muted d-block">Inactive</small>
+                @endunless
+              </td>
+              <td>
+                {{ $entry->methodLabel() ?? '—' }}
+                <small class="text-muted d-block">{{ $entry->creator?->name ?? '—' }}</small>
+              </td>
+              <td class="text-end fw-semibold">{{ Money::format($entry->amount) }}</td>
+              <td class="text-end">
+                @include('livewire.finance.partials.entry-actions')
               </td>
             </tr>
           @empty
             <tr>
-              <td colspan="8" class="text-center text-muted py-4">
-                {{ $filtered ? 'No entries match your filters.' : 'No entries in this period.' }}
-              </td>
+              <td colspan="6" class="text-center text-muted py-4">{{ $emptyText }}</td>
             </tr>
           @endforelse
           </tbody>
         </table>
       </div>
+
+      {{-- Phones: one card per entry with the same data and actions. --}}
+      <ul class="list-group d-md-none">
+        @forelse($entries as $entry)
+          <li class="list-group-item" wire:key="entry-card-{{ $entry->id }}">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+              <span class="badge {{ $entry->category->is_active ? 'bg-label-primary' : 'bg-label-secondary' }}">{{ $entry->category->name }}{{ $entry->category->is_active ? '' : ' (inactive)' }}</span>
+              <small class="text-muted">{{ $entry->occurred_on->format('M d, Y') }}</small>
+            </div>
+            <div class="d-flex justify-content-between gap-2">
+              <div>
+                <span class="fw-semibold d-block">{{ $entry->description }}</span>
+                @if($entry->party)
+                  <small class="text-muted d-block">{{ $entry->party }}</small>
+                @endif
+              </div>
+              <span class="fw-semibold text-nowrap">{{ Money::format($entry->amount) }}</span>
+            </div>
+            <small class="text-muted d-block">{{ $entry->methodLabel() ?? '—' }} · {{ $entry->creator?->name ?? '—' }}</small>
+            @if($entry->reference)
+              <small class="text-muted d-block">Ref: {{ $entry->reference }}</small>
+            @endif
+            <div class="d-flex gap-2 mt-2">
+              @include('livewire.finance.partials.entry-actions')
+            </div>
+          </li>
+        @empty
+          <li class="list-group-item text-center text-muted py-4">{{ $emptyText }}</li>
+        @endforelse
+      </ul>
     </div>
     {{ $entries->links() }}
   </div>
