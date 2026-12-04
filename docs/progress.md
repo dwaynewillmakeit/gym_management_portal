@@ -7,8 +7,9 @@ _Last updated: 2026-12-03_
 - **MVP:** 17 — Release readiness: repository side complete, commits `e0b094d` and `ab7a02f` (starter exercises); **server steps
   next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
   ([spec](features/release-readiness.md))
-- **Last completed:** MVP 16 — Administration and audit
-  ([spec](features/administration-audit.md)), commit `d7a74c2`
+- **Last completed:** Client screens redesign (Stitch; navbar, Clients list, Add / Edit Client,
+  client profile), commit "Client screens redesign" ([spec](features/client-screens-redesign.md)). Before
+  that: MVP 16 — Administration and audit ([spec](features/administration-audit.md)), commit `d7a74c2`
 
 ## Completed
 
@@ -211,6 +212,11 @@ _Last updated: 2026-12-03_
      page; `ReleaseCheckTest` (5).
   4. Starter exercises (C88, commit `ab7a02f`): 53 catalogue exercises added by
      migration `2026_12_03_000021_add_starter_exercises` (skips existing names).
+- **Client screens redesign** (2026-12-03, commit "Client screens redesign"). Stitch export adapted to Sneat:
+  app-wide navbar breadcrumb and user name / role (C89), Clients list (C90), three-step Add / Edit
+  Client (C91), client profile header + tabs + Overview (C92). Defaults R59. No data, permission
+  or validation changes. 442 tests pass; desktop and phone checked in the browser. Details in the
+  [spec](features/client-screens-redesign.md).
 
 ## Verification (MVP 17, repository side)
 
@@ -308,6 +314,12 @@ MVP 02–16 verification is recorded in their specs
     Audit volume: the release backfills (payments C25, measurements R20) will write many "System"
     entries; check the count during the MVP 17 rehearsal. After release, grant `view audit log` /
     `manage settings` to manager roles if wanted.
+30. Product owner to confirm the client screens redesign defaults R59 (breadcrumb, Overview
+    contents, Message button opens the Notes & Messages tab, hidden tabs instead of notices).
+    Further Stitch screens follow the same approach (spec "Deferred").
+31. The body-type value `ecotomorph` is a legacy misspelling stored in existing client rows. The
+    screens now show "Ectomorph"; correcting the stored value would need a data migration
+    (not planned).
 
 ## Blockers
 
@@ -317,6 +329,8 @@ MVP 02–16 verification is recorded in their specs
 
 ## Next action
 
+0. Adapt any further Stitch exports the same way as the client screens
+   (spec `client-screens-redesign.md`).
 1. Owner: follow [deployment.md](deployment.md) section 3. Start with 3.1 (PHP 8.2+, staging
    site, production data copy, asset build), then the staging rehearsal in 3.2 with
    `php artisan release:check` and both backfill dry runs reviewed with staff. Fix anything the
@@ -329,6 +343,6 @@ MVP 02–16 verification is recorded in their specs
 ## Repository state
 
 - Branch `feature/gym-app-improvements`. MVP 01 committed as `79b291e`, MVP 02 as `119de4c`,
-  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 as `96f37dc`. MVP 16 as `d7a74c2`. MVP 17 (repository side) as `e0b094d`; starter exercises (C88) as `ab7a02f`. Not pushed.
+  MVP 03 as `8afe498`, MVP 04 as `ad662af`, MVP 05 as `4725655`, MVP 06 as `975ddd7`, MVP 07 as `8b3b2b3`, MVP 08 as `93a06ff`. MVP 09 as `10a28e5`. MVP 10 as `04ef3f0`. MVP 11 as `437e65f`. MVP 12 as `7f2699e`. MVP 13 as `d94544f`. MVP 14 as `7030d1f`. MVP 15 as `96f37dc`. MVP 16 as `d7a74c2`. MVP 17 (repository side) as `e0b094d`; starter exercises (C88) as `ab7a02f`; client screens redesign in the commit "Client screens redesign (Stitch, adapted to Sneat)". Not pushed.
 - Pre-existing local items preserved: `.env` (not read), compiled assets in `public/assets`
   (git-ignored).

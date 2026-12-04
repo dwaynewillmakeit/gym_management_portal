@@ -7,6 +7,7 @@ use App\Enums\ClientStatus;
 use App\Models\Client;
 use App\Models\Membership;
 use App\Models\TrainerProfile;
+use App\Models\WorkoutLog;
 use App\Support\BusinessDate;
 use App\Support\Memberships\MembershipStatusResolver;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -94,8 +95,18 @@ class All extends Component
       }
     }
 
+    // Row action "Log" (C90): only where the user may log a workout for that client.
+    $canLog = [];
+    if ($user->can('manage workout logs')) {
+      foreach ($clients as $client) {
+        $canLog[$client->id] = $user->can('createForClient', [WorkoutLog::class, $client]);
+      }
+    }
+
     return view('livewire.client.all', [
       'clients' => $clients,
+      'canLog' => $canLog,
+      'canAdd' => $user->can('create', Client::class),
       'canSeeMemberships' => $canSeeMemberships,
       'membershipInfo' => $membershipInfo,
       'statuses' => ClientMembershipStatus::cases(),

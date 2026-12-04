@@ -27,7 +27,7 @@ requires it.
 | Same shell without the flash alert (used by the dashboard view) | `resources/views/layouts/contentNavbarLayout.blade.php` |
 | Login and other bare pages | `resources/views/layouts/blankLayout.blade.php` |
 | Sidebar | `layouts/sections/menu/verticalMenu.blade.php` (+ `submenu.blade.php`), data in `resources/menu/verticalMenu.json` |
-| Header (menu toggle, user dropdown, logout) | `layouts/sections/navbar/navbar.blade.php` |
+| Header (menu toggle, breadcrumb, user name / role / initials avatar, logout; C89) | `layouts/sections/navbar/navbar.blade.php`, crumbs from `App\Support\Navigation\Breadcrumbs` |
 | Footer | `layouts/sections/footer/footer.blade.php` |
 | CSS / JS includes | `layouts/sections/styles.blade.php`, `scripts.blade.php`, `scriptsIncludes.blade.php` |
 
@@ -43,6 +43,23 @@ Content sits in `div.container-xxl.flex-grow-1.container-p-y`. Layouts expose
   `h5.card-header` (list pages) or `div.card-body` with `h5.card-title`.
 - Detail pages use a grid: `row` → `col-md-4` summary card + `col` detail card, then nested child
   components (`@livewire('client.payment', ['client' => $client])`), each in its own card.
+- **Header + tabs** (client profile, C92): a header card (`avatar avatar-xl` with
+  `avatar-initial rounded-circle bg-label-primary` initials, name, badges, meta line with Boxicons,
+  action buttons right), then `nav-align-top` → `ul.nav.nav-pills.flex-nowrap.overflow-auto`
+  (scrolls sideways on phones). Tabs are switched client-side with Alpine (`x-data`, `x-show`,
+  first paint `style="display: none"` on hidden panes) so nested components and their Bootstrap
+  modals keep working; the open tab is kept in `sessionStorage` per record. Leave out a tab
+  whose sections the user can't see. An Overview tab summarises the other tabs with small cards
+  whose buttons switch tab.
+- **Stepper form** (Add / Edit Client, C91): step buttons in the card header (`avatar-initial`
+  number, title, subtitle hidden on phones; active `border-primary bg-label-primary`, step with
+  errors `bg-danger`), one step's fields in the body, card footer with Back, "Step x of y" and
+  Next / Save. The component validates the step on Next (form object `validateStep()`), Save
+  validates everything and opens the first step with an error.
+- **List with phone cards** (Clients list, C90): card header with title, subtitle and primary
+  button; a filter row (`input-group-merge` search + selects); the table in `d-none d-md-block`
+  and a `list-group` of cards in `d-md-none` with the same data and actions; at most one context
+  action per row next to View (`btn-outline-*`; Sneat free has no `btn-label-*`).
 - Primary page action sits top-right of the card: `div.text-end` with `btn btn-secondary`
   ("Record Payment", "Add User").
 
@@ -210,6 +227,9 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
   The key may also be a list, meaning "any of" (e.g. Training Groups: `["view training groups",
   "view assigned clients"]`).
   Items without the key are always shown; the older entries get keys in MVP 15.
+- The navbar breadcrumb (C89, R59) is built from the same menu file (group / item by route name).
+  Detail pages not in the menu get their crumbs from the route map in
+  `App\Support\Navigation\Breadcrumbs::for()`; add an entry there for a new detail route.
 
 ## New reusable components
 

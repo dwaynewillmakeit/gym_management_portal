@@ -14,14 +14,16 @@ class AssessmentAuthorizationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_profile_shows_a_notice_instead_of_assessments_without_view_permission(): void
+    public function test_profile_hides_the_assessments_tab_without_view_permission(): void
     {
         $user = $this->userWithPermissions('view clients');
         $a = BodyAssessment::factory()->create(['weight' => '613.25']);
 
+        // Redesign C92: the tab (and the overview snapshot) are left out entirely.
         $this->actingAs($user)->get("/clients/{$a->client_id}")
             ->assertOk()
-            ->assertSee("You don't have permission to view assessments", false)
+            ->assertDontSee("show('assessments')", false)
+            ->assertDontSee('Progress Snapshot')
             ->assertDontSee('613.25');
     }
 

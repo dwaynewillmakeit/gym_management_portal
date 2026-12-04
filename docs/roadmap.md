@@ -100,6 +100,11 @@ flowchart LR
   M15 --> M16[16 Admin & audit] --> M17[17 Release]
 ```
 
+**After MVP 17 — Client screens redesign** (Complete 2026-12-03, commit "Client screens redesign"): the product
+owner's Stitch export for the navbar, Clients list, Add / Edit Client and client profile,
+adapted to Sneat with no data or permission changes. Part of the same combined release.
+[Spec](features/client-screens-redesign.md).
+
 ## Combined release strategy
 
 - All MVPs are development milestones on `feature/gym-app-improvements`. Nothing is deployed

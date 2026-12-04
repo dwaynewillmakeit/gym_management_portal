@@ -20,7 +20,9 @@ class ClientNotesTest extends TestCase
         $this->actingAs($this->userWithPermissions('view clients'))
             ->get(route('clients.show', ['client' => $note->client_id]))
             ->assertOk()
-            ->assertSee("You don't have permission to view client notes", false)
+            // Redesign C92: no Notes & Messages tab and no latest note on the overview.
+            ->assertDontSee("show('notes')", false)
+            ->assertDontSee('Latest Note')
             ->assertDontSee('Confidential knee injury');
     }
 

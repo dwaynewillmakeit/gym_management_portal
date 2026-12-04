@@ -27,6 +27,13 @@ class ClientForm extends Form
     'body_type', 'workout_plan', 'personal_training',
   ];
 
+  /** Fields shown on each step of the form (C91). Step 2 (measurements) only exists when adding. */
+  public const STEP_FIELDS = [
+    1 => ['name', 'start_date', 'telephone', 'dob', 'email', 'emergency_contact_name', 'emergency_contact_number', 'street', 'town', 'parish'],
+    2 => ['measurements'],
+    3 => ['is_on_diet_plan', 'diet_plan_description', 'body_type', 'workout_plan', 'target_areas', 'personal_training'],
+  ];
+
   public string $name = '';
   public string $start_date = '';
   public string $telephone = '';
@@ -110,6 +117,34 @@ class ClientForm extends Form
       'diet_plan_description.required_if' => 'The diet plan description field must be completed if the client is on a diet plan',
       'target_areas.required' => 'Please select at least one target area',
     ];
+  }
+
+  /** Validate only the fields of one step (same rules as Save). */
+  public function validateStep(int $step): void
+  {
+    $fields = self::STEP_FIELDS[$step] ?? [];
+    $rules = array_filter(
+      $this->rules(),
+      fn ($key) => collect($fields)->contains(fn ($f) => $key === $f || str_starts_with($key, $f . '.')),
+      ARRAY_FILTER_USE_KEY
+    );
+
+    if ($rules) {
+      $this->validate($rules);
+    }
+  }
+
+  /** The step that shows the field behind a validation error key (e.g. "form.measurements.weight"). */
+  public static function stepForError(string $key): int
+  {
+    $field = explode('.', preg_replace('/^form\./', '', $key))[0];
+    foreach (self::STEP_FIELDS as $step => $fields) {
+      if (in_array($field, $fields, true)) {
+        return $step;
+      }
+    }
+
+    return 1;
   }
 
   /**

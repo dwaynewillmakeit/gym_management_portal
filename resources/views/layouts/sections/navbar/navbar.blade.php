@@ -34,15 +34,47 @@ $navbarDetached = ($navbarDetached ?? '');
       </div>
       @endif
 
-      <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
+      @php
+        // Breadcrumb and signed-in user (C89, R59).
+        $navUser = auth()->user();
+        $navRole = $navUser?->getRoleNames()->first() ?? 'Staff';
+        $navInitials = \App\Support\Navigation\Breadcrumbs::initials($navUser?->name ?? '');
+        $crumbs = \App\Support\Navigation\Breadcrumbs::for(request()->route(), $navUser);
+      @endphp
+      <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse" style="min-width: 0">
 
-        <ul class="navbar-nav flex-row align-items-center ms-auto">
+        @if($crumbs)
+          <nav aria-label="breadcrumb" class="overflow-hidden me-3" style="min-width: 0">
+
+            {{-- Full trail from tablet width up; phones get the last two crumbs only (a separate list, so no stray separator). --}}
+            @foreach(['d-none d-md-flex' => $crumbs, 'd-flex d-md-none' => array_slice($crumbs, -2)] as $listClass => $list)
+              <ol class="breadcrumb breadcrumb-style1 mb-0 flex-nowrap {{ $listClass }}">
+                @foreach($list as $crumb)
+                  <li class="breadcrumb-item text-truncate {{ $loop->last ? 'active' : '' }}" style="min-width: 0" @if($loop->last) aria-current="page" @endif>
+                    @if($crumb['icon'] && $loop->first)<i class="{{ trim(str_replace('menu-icon', '', $crumb['icon'])) }} me-1"></i>@endif
+                    @if($crumb['url'])
+                      <a href="{{ $crumb['url'] }}">{{ $crumb['label'] }}</a>
+                    @else
+                      {{ $crumb['label'] }}
+                    @endif
+                  </li>
+                @endforeach
+              </ol>
+            @endforeach
+          </nav>
+        @endif
+
+        <ul class="navbar-nav flex-row align-items-center ms-auto flex-shrink-0">
 
           <!-- User -->
           <li class="nav-item navbar-dropdown dropdown-user dropdown ">
-            <a class="nav-link dropdown-toggle hide-arrow " href="javascript:void(0);" data-bs-toggle="dropdown">
-              <div class="avatar  avatar-online">
-                <img src="{{ asset('assets/img/avatars/logo.jpg') }}" alt class="w-px-40 h-auto rounded-circle shadow-sm">
+            <a class="nav-link dropdown-toggle hide-arrow d-flex align-items-center" href="javascript:void(0);" data-bs-toggle="dropdown">
+              <div class="text-end me-2 d-none d-sm-block lh-sm">
+                <span class="fw-semibold d-block text-body">{{ $navUser?->name }}</span>
+                <small class="text-muted">{{ $navRole }}</small>
+              </div>
+              <div class="avatar avatar-online">
+                <span class="avatar-initial rounded-circle bg-label-primary">{{ $navInitials }}</span>
               </div>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
@@ -51,12 +83,12 @@ $navbarDetached = ($navbarDetached ?? '');
                   <div class="d-flex">
                     <div class="flex-shrink-0 me-3">
                       <div class="avatar avatar-online">
-                        <img src="{{ asset('assets/img/avatars/logo.jpg') }}" alt class="w-px-40 h-auto rounded-circle">
+                        <span class="avatar-initial rounded-circle bg-label-primary">{{ $navInitials }}</span>
                       </div>
                     </div>
                     <div class="flex-grow-1">
-                      <span class="fw-semibold d-block">{{auth()->user()->name}}</span>
-                      <small class="text-muted">Admin</small>
+                      <span class="fw-semibold d-block">{{ $navUser?->name }}</span>
+                      <small class="text-muted">{{ $navRole }}</small>
                     </div>
                   </div>
                 </a>

@@ -108,7 +108,13 @@ the supported dev environment.
   a `permission` key (a name, or a list meaning "any of"); the menu Blade skips items the user can't
   access and hides empty groups. Every link except Dashboard and Change Your Password has a
   `permission` matching its route middleware, and `slug` is the route name (a group's slug is the
-  route-name prefix, or a list of prefixes) so the active item is highlighted.
+  route-name prefix, or a list of prefixes) so the active item is highlighted. The navbar
+  breadcrumb reuses the menu file; detail routes that are not menu items need an entry in the
+  route map of `Support\Navigation\Breadcrumbs::for()` (otherwise no breadcrumb is shown).
+- **Redesigned screens** (Stitch exports, layout reference only): Clients list, three-step Add /
+  Edit Client (`ClientForm::STEP_FIELDS`, `validateStep()`), client profile with Alpine tabs and
+  an Overview tab whose figures are gated per permission (`Client\Show::render`). See
+  `docs/features/client-screens-redesign.md` and the patterns in `docs/ui-guidelines.md`.
 - **Gym settings** live in `config/gym.php` (timezone, currency, payment methods, legacy warning days,
   renewal grace days for the membership report, gym details `GYM_*` for PDFs and emails, WhatsApp
   country / area codes). Gym details and payment methods saved on the Settings page (MVP 16, R57)

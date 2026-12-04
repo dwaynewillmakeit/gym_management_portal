@@ -3,7 +3,18 @@
 namespace App\Livewire\Client;
 
 use App\Enums\ClientStatus;
+use App\Models\BodyAssessment;
 use App\Models\Client;
+use App\Models\ClientMessage;
+use App\Models\ClientNote;
+use App\Models\Membership;
+use App\Models\PaymentRecord;
+use App\Models\TrainingPlan;
+use App\Models\WorkoutLog;
+use App\Support\BusinessDate;
+use App\Support\Memberships\MembershipStatusResolver;
+use App\Support\Navigation\Breadcrumbs;
+use App\Support\Progress\AssessmentProgress;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -26,7 +37,57 @@ class Show extends Component
 
   public function render()
   {
-    return view('livewire.client.show')->extends("layouts.app");
+    $user = auth()->user();
+    $client = $this->client;
+    $today = BusinessDate::today();
+
+    $can = [
+      'edit' => $user->can('update', $client),
+      'progress' => $user->can('viewProgress', $client),
+      'log' => $user->can('createForClient', [WorkoutLog::class, $client]),
+      'memberships' => $user->can('viewAny', Membership::class),
+      'payments' => $user->can('viewAny', PaymentRecord::class),
+      'assessments' => $user->can('viewAny', BodyAssessment::class),
+      'notes' => $user->can('viewAny', ClientNote::class),
+      'messages' => $user->can('viewForClient', [ClientMessage::class, $client]),
+      'plans' => $user->can('viewForClient', [TrainingPlan::class, $client]),
+      'logs' => $user->can('viewForClient', [WorkoutLog::class, $client]),
+    ];
+
+    // Overview figures (C92): each one only when the user may see the card it summarises.
+    $membership = null;
+    if ($can['memberships']) {
+      $memberships = $client->memberships()->get();
+      $membership = [
+        'status' => MembershipStatusResolver::forClient($memberships, $today),
+        'current' => MembershipStatusResolver::currentFor($memberships, $today),
+      ];
+    }
+
+    // The client's own current plan, else the next upcoming one.
+    $plan = null;
+    if ($can['plans']) {
+      $plans = TrainingPlan::query()->where('client_id', $client->id)->withCount('workouts')->inDisplayOrder($today)->get();
+      $plan = $plans->first(fn ($p) => $p->status($today) === TrainingPlan::STATUS_CURRENT)
+        ?? $plans->sortBy('starts_on')->first(fn ($p) => $p->status($today) === TrainingPlan::STATUS_UPCOMING);
+    }
+
+    return view('livewire.client.show', [
+      'can' => $can,
+      'today' => $today,
+      'membership' => $membership,
+      'trainers' => $client->trainerAssignments()->current()->with('trainer.user:id,name')->get()
+        ->map(fn ($a) => $a->trainer?->user?->name)->filter()->values(),
+      'plan' => $plan,
+      'progress' => $can['assessments']
+        ? array_slice(AssessmentProgress::summary(AssessmentProgress::inPeriod($client, null)), 0, 4, true)
+        : [],
+      'recentLogs' => $can['logs']
+        ? $client->workoutLogs()->orderByDesc('performed_on')->orderByDesc('id')->take(3)->get()
+        : collect(),
+      'latestNote' => $can['notes'] ? $client->notes()->with('creator:id,name')->latest()->latest('id')->first() : null,
+      'initials' => Breadcrumbs::initials($client->name),
+    ])->extends('layouts.app');
   }
 
   /** Mark the client Inactive (decisions C27). History and memberships are untouched. */
