@@ -94,11 +94,9 @@
         @else
           <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
             <label for="exercise" class="form-label mb-0">Exercise</label>
-            <select id="exercise" class="form-select form-select-sm w-auto d-print-none" wire:model.live="exercise">
-              @foreach($exerciseChoices as $choice)
-                <option value="{{ $choice->exercise->id }}">{{ $choice->exercise->name }} ({{ $choice->workouts }})</option>
-              @endforeach
-            </select>
+            <x-searchable-select id="exercise" class="d-print-none" style="min-width: 16rem" model="exercise" live size="sm"
+                                 :options="$exerciseChoices->mapWithKeys(fn ($c) => [$c->exercise->id => $c->exercise->name.' ('.$c->workouts.')'])->all()"
+                                 placeholder="Choose an exercise…"/>
             <span class="d-none d-print-inline fw-semibold">{{ $selectedExercise->name }}</span>
           </div>
 

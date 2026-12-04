@@ -15,6 +15,7 @@ class WorkoutLogSet extends Model
             'weight' => 'decimal:2',
             'duration_seconds' => 'integer',
             'distance_m' => 'integer',
+            'is_completed' => 'boolean', // null = not recorded (R60)
             'target_reps' => 'integer',
             'target_weight' => 'decimal:2',
             'target_duration_seconds' => 'integer',

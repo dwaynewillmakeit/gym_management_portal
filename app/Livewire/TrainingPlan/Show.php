@@ -261,16 +261,6 @@ class Show extends Component
   /** Active routines the user can see (own, or all with "manage all routines"; R33). */
   private function routineChoices()
   {
-    $user = auth()->user();
-    if (! $user->can('viewAny', Routine::class)) {
-      return collect();
-    }
-
-    return Routine::active()
-      ->with('owner:id,name')
-      ->withCount('exercises')
-      ->when(! $user->can('viewAll', Routine::class), fn ($q) => $q->ownedBy($user))
-      ->orderBy('name')
-      ->get(['id', 'name', 'owner_id']);
+    return Routine::choicesFor(auth()->user());
   }
 }

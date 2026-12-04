@@ -16,16 +16,10 @@
         <div class="modal-body">
           <div class="mb-3">
             <label for="{{ $modalId }}-exercise" class="form-label">Exercise</label>
-            <select id="{{ $modalId }}-exercise" class="form-select" wire:model.live="form.exercise_id">
-              <option value="">Choose…</option>
-              @foreach($choiceGroups as $category => $exercises)
-                <optgroup label="{{ $category }}">
-                  @foreach($exercises as $exercise)
-                    <option value="{{ $exercise->id }}">{{ $exercise->name }}{{ $exercise->is_active ? '' : ' (inactive)' }}</option>
-                  @endforeach
-                </optgroup>
-              @endforeach
-            </select>
+            {{-- Searchable (C95). --}}
+            <x-searchable-select id="{{ $modalId }}-exercise" model="form.exercise_id" live grouped
+                                 :options="collect($choiceGroups)->map(fn ($exercises) => collect($exercises)->mapWithKeys(fn ($e) => [$e->id => $e->name.($e->is_active ? '' : ' (inactive)')])->all())->all()"
+                                 placeholder="Search the exercise catalogue…" :invalid="$errors->has('form.exercise_id')"/>
             @error('form.exercise_id') <span class="text-danger">{{ $message }}</span> @enderror
           </div>
 

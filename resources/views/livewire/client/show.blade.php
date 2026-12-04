@@ -104,7 +104,8 @@
   </div>
 
   {{-- Overview --}}
-  <div x-show="tab === 'overview'" role="tabpanel">
+  {{-- wire:ignore.self: a Livewire re-render must not reset the visibility Alpine set. --}}
+  <div x-show="tab === 'overview'" wire:ignore.self role="tabpanel">
     <div class="row g-4 mb-4">
       {{-- Contact & details --}}
       <div class="col-lg-4">
@@ -297,7 +298,7 @@
   </div>
 
   {{-- Training & Logs --}}
-  <div x-show="tab === 'training'" style="display: none" role="tabpanel">
+  <div x-show="tab === 'training'" wire:ignore.self style="display: none" role="tabpanel">
     @livewire('client.trainers', ['client' => $client], key('client-trainers-'.$client->id))
     @if($can['plans'])
       @livewire('training-plan.plans', ['client' => $client], key('client-plans-'.$client->id))
@@ -308,13 +309,13 @@
   </div>
 
   @if(isset($tabs['assessments']))
-    <div x-show="tab === 'assessments'" style="display: none" role="tabpanel">
+    <div x-show="tab === 'assessments'" wire:ignore.self style="display: none" role="tabpanel">
       @livewire('client.assessments', ['client' => $client], key('client-assessments-'.$client->id))
     </div>
   @endif
 
   @if(isset($tabs['membership']))
-    <div x-show="tab === 'membership'" style="display: none" role="tabpanel">
+    <div x-show="tab === 'membership'" wire:ignore.self style="display: none" role="tabpanel">
       @if($can['memberships'])
         @livewire('client.memberships', ['client' => $client], key('client-memberships-'.$client->id))
       @endif
@@ -325,7 +326,7 @@
   @endif
 
   @if(isset($tabs['notes']))
-    <div x-show="tab === 'notes'" style="display: none" role="tabpanel">
+    <div x-show="tab === 'notes'" wire:ignore.self style="display: none" role="tabpanel">
       @if($can['notes'])
         @livewire('client.notes', ['client' => $client], key('client-notes-'.$client->id))
       @endif

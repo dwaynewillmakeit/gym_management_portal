@@ -5,6 +5,8 @@ namespace App\Livewire\WorkoutLog;
 use App\Actions\WorkoutLogs\SaveWorkoutLog;
 use App\Models\Client;
 use App\Models\Exercise;
+use App\Models\Routine;
+use App\Models\TrainingPlan;
 use App\Models\TrainingPlanWorkout;
 use App\Models\TrainingSession;
 use App\Models\WorkoutLog;
@@ -54,6 +56,9 @@ class Editor extends Component
   public array $entries = [];
 
   public string $addExerciseId = '';
+
+  /** What the exercises were loaded from (C94): "workout:ID", "routine:ID" or "blank". Display only. */
+  public string $template = 'blank';
 
   public function mount(?Client $client = null, ?WorkoutLog $log = null): void
   {
@@ -109,8 +114,11 @@ class Editor extends Component
       ->get()->keyBy('id');
     $log = $this->logId ? WorkoutLog::find($this->logId) : null;
 
+    $client = Client::find($this->clientId);
+
     return view('livewire.workout-log.editor', [
-      'client' => Client::find($this->clientId),
+      'client' => $client,
+      'templates' => $this->canPickTemplate() ? $this->templateOptions($client) : [],
       'log' => $log,
       'session' => $this->sessionId ? TrainingSession::with('trainer.user:id,name')->find($this->sessionId) : null,
       'workout' => $this->workoutId ? TrainingPlanWorkout::withTrashed()->with('plan:id,name')->find($this->workoutId) : null,
@@ -120,6 +128,50 @@ class Editor extends Component
       'today' => BusinessDate::today()->format('Y-m-d'),
       'dateFixed' => $this->dateIsFixed(),
     ])->extends('layouts.app');
+  }
+
+  /**
+   * Replace the exercises with a plan workout, a routine or nothing (C94). Only for a new
+   * log that wasn't started from a session; the browser confirms before replacing entries.
+   */
+  public function loadTemplate(string $key): void
+  {
+    $client = $this->authorizeManage();
+    abort_unless($this->canPickTemplate(), 403);
+
+    [$type, $id] = array_pad(explode(':', $key, 2), 2, null);
+    $id = (int) $id;
+
+    $workout = null;
+    $routine = null;
+    if ($type === 'workout') {
+      $workout = TrainingPlanWorkout::whereKey($id)->whereHas('plan', fn ($p) => $p->where('client_id', $client->id))->first();
+    } elseif ($type === 'routine') {
+      $routine = Routine::active()->find($id);
+      $routine = $routine && auth()->user()->can('view', $routine) ? $routine : null;
+    } elseif ($type !== 'blank') {
+      return;
+    }
+    if ($type !== 'blank' && ! $workout && ! $routine) {
+      $this->addError('template', 'That workout or routine is no longer available.');
+
+      return;
+    }
+
+    $this->resetErrorBag();
+    $this->rows = [];
+    $this->entries = [];
+    $this->planId = null;
+    $this->workoutId = null;
+
+    if ($workout) {
+      $this->fromWorkout($workout);
+    } elseif ($routine) {
+      $this->fromRoutine($routine);
+    } else {
+      $this->template = 'blank';
+      $this->name = '';
+    }
   }
 
   public function addExercise(): void
@@ -140,7 +192,7 @@ class Editor extends Component
     }
 
     $this->rows[] = ['exercise_id' => (int) $this->addExerciseId, 'plan_exercise_id' => null, 'targets' => []];
-    $this->entries[] = ['notes' => '', 'sets' => [SetEntries::BLANK_SET]];
+    $this->entries[] = ['notes' => '', 'sets' => self::withDone([SetEntries::BLANK_SET])];
     $this->addExerciseId = '';
   }
 
@@ -164,7 +216,7 @@ class Editor extends Component
     if (count($sets) >= WorkoutLogExercise::MAX_SETS) {
       return;
     }
-    $sets[] = $sets ? end($sets) : SetEntries::BLANK_SET;
+    $sets[] = ['done' => false] + ($sets ? end($sets) : SetEntries::BLANK_SET); // copy the values, not the tick
     $this->entries[$index]['sets'] = $sets;
   }
 
@@ -298,6 +350,7 @@ class Editor extends Component
     $this->planId = $workout->training_plan_id;
     $this->workoutId = $workout->id;
     $this->name = $workout->name;
+    $this->template = 'workout:' . $workout->id;
 
     foreach ($workout->exercises()->with(['exercise', 'sets'])->get() as $planExercise) {
       $targets = $planExercise->setTargets();
@@ -308,9 +361,66 @@ class Editor extends Component
       ];
       $this->entries[] = [
         'notes' => '',
-        'sets' => SetEntries::fromTargets($targets),
+        'sets' => self::withDone(SetEntries::fromTargets($targets)),
       ];
     }
+  }
+
+  /** Routine start (C94): targets copied from the routine's sets; no plan link. */
+  private function fromRoutine(Routine $routine): void
+  {
+    $this->name = $routine->name;
+    $this->template = 'routine:' . $routine->id;
+
+    foreach ($routine->exercises()->with(['exercise', 'sets'])->get() as $routineExercise) {
+      $targets = $routineExercise->setTargets();
+      $this->rows[] = [
+        'exercise_id' => $routineExercise->exercise_id,
+        'plan_exercise_id' => null,
+        'targets' => $targets,
+      ];
+      $this->entries[] = [
+        'notes' => '',
+        'sets' => self::withDone(SetEntries::fromTargets($targets)),
+      ];
+    }
+  }
+
+  /** A template can be picked on a new log that wasn't started from a session. */
+  private function canPickTemplate(): bool
+  {
+    return $this->logId === null && $this->sessionId === null;
+  }
+
+  /** Grouped options for the template picker: the client's current / upcoming plan workouts, routines, blank. */
+  private function templateOptions(Client $client): array
+  {
+    $today = BusinessDate::today();
+    $options = ['Start fresh' => ['blank' => 'Blank workout (name it yourself)']];
+
+    $plans = TrainingPlan::where('client_id', $client->id)
+      ->with('workouts:id,training_plan_id,name,position')
+      ->inDisplayOrder($today)->get()
+      ->reject(fn ($plan) => $plan->status($today) === TrainingPlan::STATUS_FINISHED);
+    foreach ($plans as $plan) {
+      foreach ($plan->workouts as $workout) {
+        $options['Plan: ' . $plan->name]['workout:' . $workout->id] = $workout->name;
+      }
+    }
+
+    $user = auth()->user();
+    foreach (Routine::choicesFor($user) as $routine) {
+      $owner = $routine->owner_id !== $user->id ? ' — ' . $routine->owner?->name : '';
+      $options['Routines']['routine:' . $routine->id] = $routine->name . $owner;
+    }
+
+    return $options;
+  }
+
+  /** Adds the Done tick (unticked) to set inputs. */
+  private static function withDone(array $sets): array
+  {
+    return array_map(fn ($set) => $set + ['done' => false], $sets);
   }
 
   private function loadLog(WorkoutLog $log): void
@@ -337,7 +447,9 @@ class Editor extends Component
       ];
       $this->entries[] = [
         'notes' => (string) $row->notes,
-        'sets' => $row->sets->map(fn ($s) => SetEntries::inputs($s->toArray(), ''))->values()->all() ?: [SetEntries::BLANK_SET],
+        // null (not recorded, R60) stays null unless the tick is changed.
+        'sets' => $row->sets->map(fn ($s) => SetEntries::inputs($s->toArray(), '') + ['done' => $s->is_completed])->values()->all()
+          ?: self::withDone([SetEntries::BLANK_SET]),
       ];
     }
   }

@@ -208,16 +208,9 @@
         <div class="card-body">
           <label for="add-exercise" class="form-label">Add an exercise for everyone</label>
           <div class="d-flex gap-2" style="max-width: 36rem">
-            <select id="add-exercise" class="form-select" wire:model="addExerciseId">
-              <option value="">Choose…</option>
-              @foreach($choiceGroups as $category => $choices)
-                <optgroup label="{{ $category }}">
-                  @foreach($choices as $choice)
-                    <option value="{{ $choice->id }}">{{ $choice->name }}</option>
-                  @endforeach
-                </optgroup>
-              @endforeach
-            </select>
+            <x-searchable-select id="add-exercise" class="flex-grow-1" style="min-width: 0" model="addExerciseId" grouped
+                                 :options="collect($choiceGroups)->map(fn ($choices) => collect($choices)->pluck('name', 'id')->all())->all()"
+                                 placeholder="Search the exercise catalogue…" :invalid="$errors->has('addExerciseId')"/>
             <button type="button" class="btn btn-secondary text-nowrap" wire:click="addExercise" wire:loading.attr="disabled" wire:target="addExercise">
               <span class="tf-icons bx bx-plus"></span> Add
             </button>

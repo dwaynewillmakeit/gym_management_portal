@@ -56,6 +56,12 @@ Content sits in `div.container-xxl.flex-grow-1.container-p-y`. Layouts expose
   errors `bg-danger`), one step's fields in the body, card footer with Back, "Step x of y" and
   Next / Save. The component validates the step on Next (form object `validateStep()`), Save
   validates everything and opens the first step with an error.
+- **Builder / logger pages** (Log Workout, Training Plan, C93 / C96): `col-lg-4` summary or
+  details card (header with title + muted subtitle, `dl` body, actions in `card-footer`) and
+  `col-lg-8` content. Repeated item cards have a numbered `avatar-initial` or "1." title, a muted
+  summary line, the main actions as small buttons and the rest in a "⋮" `dropdown`
+  (`bx-dots-vertical-rounded`); long item lists collapse (first open, chevron toggle). Tables that
+  get cramped on phones get a `list-group` twin in `d-md-none`.
 - **List with phone cards** (Clients list, C90): card header with title, subtitle and primary
   button; a filter row (`input-group-merge` search + selects); the table in `d-none d-md-block`
   and a `list-group` of cards in `d-md-none` with the same data and actions; at most one context
@@ -196,8 +202,17 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 - Load order: `helpers.js`, `config.js` in `<head>`; jQuery, Popper, Bootstrap, perfect-scrollbar,
   `menu.js`, page vendor scripts, `main.js` (menu init), page scripts at the end of `<body>`, then
   `@livewireScripts`.
-- Livewire 3 manages Alpine; no Alpine code in views yet. No `wire:navigate` (full page loads keep
-  Sneat's menu JS working).
+- Livewire 3 manages Alpine (bundled; no separate script). Alpine is used for purely client-side
+  UI state: profile tabs, collapsible workout cards, "Show more" lists, the schedule popup and
+  phone day strip, the searchable select. Server data and permissions still come from the
+  component. No `wire:navigate` (full page loads keep Sneat's menu JS working).
+- **An element whose visibility or classes Alpine changes (`x-show`, `:class`) gets
+  `wire:ignore.self`** (or `wire:ignore` for Alpine-owned text such as `x-text`). Otherwise a
+  Livewire re-render puts the server's `style="display: none"` / classes back and the state Alpine
+  set is lost. Keep a first-paint `style="display: none"` on panes that start hidden.
+- Popups filled on the client (schedule session popup): put the data on the trigger as
+  `data-*="{{ json_encode(...) }}"` and read it on click (`JSON.parse($el.dataset.x)`), so it is
+  always the latest render; the modal itself is `wire:ignore`.
 - Bootstrap components are driven by `data-bs-*` attributes; DOM that Bootstrap controls (modals)
   needs `wire:ignore.self`. Use `wire:key` in loops.
 - Avoid jQuery plugins that rewrite DOM Livewire owns, or isolate them with `wire:ignore`.
@@ -234,8 +249,15 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 ## New reusable components
 
 - Prefer copying the existing pattern from a reference screen. Extract a Blade component
-  (`resources/views/components/`, none exist yet) only when the same markup is needed on three or
-  more screens, using Sneat classes inside it. No new CSS framework or component library.
+  (`resources/views/components/`) only when the same markup is needed on three or more screens,
+  using Sneat classes inside it. No new CSS framework or component library.
+- `<x-searchable-select>` (C95): a `form-select`-styled button with a filter box and a Bootstrap
+  `dropdown-menu` list, Alpine only. Use it for dropdowns with many entries (exercises, routines,
+  templates). Props: `model` (Livewire property, entangled; `live` to send each pick), `options`
+  (`[value => label]`, or `[group => [value => label]]` with `grouped`), `placeholder`, `id`,
+  `invalid`, `size`. Fires a `picked` DOM event. Keyboard: ↓ opens, type to filter, ↑/↓, Enter,
+  Esc (does not close a surrounding modal). Short lists (statuses, trainers, periods) stay native
+  `<select>`.
 
 ## Reference screens
 

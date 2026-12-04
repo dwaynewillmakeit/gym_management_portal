@@ -105,6 +105,11 @@ owner's Stitch export for the navbar, Clients list, Add / Edit Client and client
 adapted to Sneat with no data or permission changes. Part of the same combined release.
 [Spec](features/client-screens-redesign.md).
 
+**After MVP 17 — Training screens redesign** (Complete 2026-12-03, commit "Training screens redesign"): Stitch export
+part 2 for Log Workout (templates, saved Done tick), Training Plan and Weekly Schedule, plus
+searchable dropdowns. One additive migration; part of the same combined release.
+[Spec](features/training-screens-redesign.md).
+
 ## Combined release strategy
 
 - All MVPs are development milestones on `feature/gym-app-improvements`. Nothing is deployed

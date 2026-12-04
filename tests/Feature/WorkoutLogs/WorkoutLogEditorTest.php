@@ -67,7 +67,7 @@ class WorkoutLogEditorTest extends TestCase
     {
         $test = $this->editor(['workout' => $this->workout->id])
             ->assertSet('name', 'Day A')
-            ->assertSet('entries.0.sets.0', ['reps' => '10', 'weight' => '95', 'duration' => '', 'distance' => ''])
+            ->assertSet('entries.0.sets.0', ['reps' => '10', 'weight' => '95', 'duration' => '', 'distance' => '', 'done' => false])
             ->set('entries.0.sets.1.reps', '6')
             ->call('addSet', 0)
             ->set('entries.0.sets.2.weight', '100')

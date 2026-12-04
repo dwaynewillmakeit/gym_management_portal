@@ -41,6 +41,8 @@
     @php
       $tracked = array_filter($columns, fn ($flag) => $row->exercise?->{$flag}, ARRAY_FILTER_USE_KEY);
       $hasTargets = $row->sets->contains(fn ($s) => collect($tracked)->contains(fn ($c) => $s->{$c[1]} !== null));
+      // Done column only when the tick was recorded (C93; null for older and group logs, R60).
+      $hasDone = $row->sets->contains(fn ($s) => $s->is_completed !== null);
     @endphp
     <div class="card mb-4" wire:key="log-row-{{ $row->id }}">
       <div class="card-header">
@@ -56,6 +58,7 @@
               @if($hasTargets)<th class="text-muted">Target {{ strtolower($label) }}</th>@endif
               <th>{{ $label }}</th>
             @endforeach
+            @if($hasDone)<th>Done</th>@endif
           </tr>
           </thead>
           <tbody>
@@ -66,6 +69,15 @@
                 @if($hasTargets)<td class="text-muted">{{ WorkoutLogExercise::display($targetColumn, $set->{$targetColumn}) }}</td>@endif
                 <td class="fw-semibold">{{ WorkoutLogExercise::display($column, $set->{$column}) }}</td>
               @endforeach
+              @if($hasDone)
+                <td>
+                  @if($set->is_completed)
+                    <i class="bx bx-check-circle text-success" title="Done"></i><span class="visually-hidden">Done</span>
+                  @else
+                    <span class="text-muted" title="Not ticked">–</span>
+                  @endif
+                </td>
+              @endif
             </tr>
           @endforeach
           </tbody>

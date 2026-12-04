@@ -3,7 +3,7 @@
   <div class="card-header d-flex justify-content-between align-items-center">
     <h5 class="mb-0">Sessions <span class="badge bg-label-primary ms-1">{{ $upcoming->where('status', TrainingSession::STATUS_SCHEDULED)->count() }} upcoming</span></h5>
     @if($canManage)
-      <button type="button" class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#sessionModal"
+      <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#sessionModal"
               wire:click="openScheduleModal">
         <span class="tf-icons bx bx-calendar-plus"></span> Schedule
       </button>
@@ -12,16 +12,31 @@
   <div class="card-body">
     @error('sessions') <div class="alert alert-danger py-2">{{ $message }}</div> @enderror
 
-    @include('livewire.training-session.partials.session-rows', ['rows' => $upcoming, 'emptyText' => 'No upcoming sessions.', 'changeable' => true])
+    {{-- Redesign C96: the next two upcoming sessions, the rest behind "Show more". --}}
+    @php
+      $moreUpcoming = $upcoming->slice(2);
+      $moreLabel = collect([
+        $moreUpcoming->isNotEmpty() ? $moreUpcoming->count().' more upcoming' : null,
+        $past->isNotEmpty() ? $past->count().' past '.\Illuminate\Support\Str::plural('session', $past->count()) : null,
+      ])->filter()->join(' & ');
+    @endphp
+    <div x-data="{ more: false }">
+      @include('livewire.training-session.partials.session-rows', ['rows' => $upcoming->take(2), 'emptyText' => 'No upcoming sessions.', 'changeable' => true])
 
-    @if($past->isNotEmpty())
-      <details class="mt-3">
-        <summary class="text-muted">Past sessions ({{ $past->count() }})</summary>
-        <div class="mt-2">
-          @include('livewire.training-session.partials.session-rows', ['rows' => $past, 'emptyText' => '', 'changeable' => false])
+      @if($moreLabel !== '')
+        <div x-show="more" wire:ignore.self style="display: none">
+          @include('livewire.training-session.partials.session-rows', ['rows' => $moreUpcoming, 'emptyText' => '', 'changeable' => true])
+          @if($past->isNotEmpty())
+            <h6 class="text-muted small text-uppercase mt-3 mb-2">Past sessions ({{ $past->count() }})</h6>
+            @include('livewire.training-session.partials.session-rows', ['rows' => $past, 'emptyText' => '', 'changeable' => false])
+          @endif
         </div>
-      </details>
-    @endif
+        <button type="button" class="btn btn-sm btn-link px-0 mt-1" x-on:click="more = ! more">
+          <i class="bx" :class="more ? 'bx-chevron-up' : 'bx-chevron-down'"></i>
+          <span x-text="more ? 'Show less' : @js('Show '.$moreLabel)">Show {{ $moreLabel }}</span>
+        </button>
+      @endif
+    </div>
   </div>
 
   @if($canManage)

@@ -40,6 +40,7 @@ class SetEntries
                 }
             }],
             "$base.sets.*.distance" => ['nullable', 'integer', 'min:1', 'max:100000'],
+            "$base.sets.*.done" => ['nullable', 'boolean'],
         ];
     }
 
@@ -80,6 +81,8 @@ class SetEntries
                     ? number_format((float) $set['weight'], 2, '.', '') : null,
                 'duration_seconds' => $exercise->tracks_duration ? Duration::parse($set['duration'] ?? null) : null,
                 'distance_m' => $exercise->tracks_distance ? self::intOrNull($set['distance'] ?? null) : null,
+                // The Done tick (C93) exists only where the editor sends it; otherwise not recorded.
+                'is_completed' => isset($set['done']) ? (bool) $set['done'] : null,
                 'target_reps' => $target['target_reps'] ?? null,
                 'target_weight' => $target['target_weight'] ?? null,
                 'target_duration_seconds' => $target['target_duration_seconds'] ?? null,

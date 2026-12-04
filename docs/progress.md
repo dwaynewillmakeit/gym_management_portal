@@ -7,9 +7,11 @@ _Last updated: 2026-12-03_
 - **MVP:** 17 — Release readiness: repository side complete, commits `e0b094d` and `ab7a02f` (starter exercises); **server steps
   next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
   ([spec](features/release-readiness.md))
-- **Last completed:** Client screens redesign (Stitch; navbar, Clients list, Add / Edit Client,
-  client profile), commit "Client screens redesign" ([spec](features/client-screens-redesign.md)). Before
-  that: MVP 16 — Administration and audit ([spec](features/administration-audit.md)), commit `d7a74c2`
+- **Last completed:** Training screens redesign (Stitch part 2; Log Workout with templates and
+  Done ticks, Training Plan, Weekly Schedule, searchable dropdowns), commit "Training screens redesign"
+  ([spec](features/training-screens-redesign.md)). Before that: client screens redesign
+  (Stitch; navbar, Clients list, Add / Edit Client, client profile), commit "Client screens
+  redesign" ([spec](features/client-screens-redesign.md)), and MVP 16 — Administration and audit ([spec](features/administration-audit.md)), commit `d7a74c2`
 
 ## Completed
 
@@ -217,6 +219,13 @@ _Last updated: 2026-12-03_
   Client (C91), client profile header + tabs + Overview (C92). Defaults R59. No data, permission
   or validation changes. 442 tests pass; desktop and phone checked in the browser. Details in the
   [spec](features/client-screens-redesign.md).
+- **Training screens redesign** (2026-12-03, commit "Training screens redesign"). Stitch export part 2 adapted to
+  Sneat: Log Workout in two columns with a saved Done tick per set (C93, migration
+  `2026_12_03_000022`), templates from plan workouts, routines or blank (C94), searchable
+  dropdowns `x-searchable-select` (C95), Training Plan summary / sessions / collapsible workouts
+  (C96), Weekly Schedule legend, session popup and phone day strip (C97). Defaults R60. 451 tests
+  pass; desktop and phone checked in the browser. Details in the
+  [spec](features/training-screens-redesign.md).
 
 ## Verification (MVP 17, repository side)
 
@@ -320,6 +329,9 @@ MVP 02–16 verification is recorded in their specs
 31. The body-type value `ecotomorph` is a legacy misspelling stored in existing client rows. The
     screens now show "Ectomorph"; correcting the stored value would need a data migration
     (not planned).
+32. Product owner to confirm the training screens defaults R60 (Done tick not recorded for group
+    logs and older logs, template list contents, Blank clears the name). The group workout log
+    page keeps its old layout (not in the export).
 
 ## Blockers
 
@@ -329,8 +341,7 @@ MVP 02–16 verification is recorded in their specs
 
 ## Next action
 
-0. Adapt any further Stitch exports the same way as the client screens
-   (spec `client-screens-redesign.md`).
+0. Adapt any further Stitch exports the same way (specs `client-screens-redesign.md`, `training-screens-redesign.md`).
 1. Owner: follow [deployment.md](deployment.md) section 3. Start with 3.1 (PHP 8.2+, staging
    site, production data copy, asset build), then the staging rehearsal in 3.2 with
    `php artisan release:check` and both backfill dry runs reviewed with staff. Fix anything the

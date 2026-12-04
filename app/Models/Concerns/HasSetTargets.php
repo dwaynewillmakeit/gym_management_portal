@@ -14,7 +14,15 @@ trait HasSetTargets
     /** E.g. "3 sets: 12 / 10 / 8 reps · 95 / 105 / 115 lb". Only measures the exercise tracks. */
     public function targetSummary(): string
     {
-        $sets = $this->sets;
+        return static::summarizeTargets($this->exercise, $this->sets);
+    }
+
+    /**
+     * The same summary for any list of target rows (models or arrays with target_* keys),
+     * e.g. the targets copied into the workout log editor.
+     */
+    public static function summarizeTargets(?\App\Models\Exercise $exercise, \Illuminate\Support\Collection $sets): string
+    {
         $count = $sets->count();
         $parts = [];
 
@@ -26,7 +34,7 @@ trait HasSetTargets
         ];
 
         foreach ($measures as $flag => [$column, $format, $unit]) {
-            if (! $this->exercise?->{$flag}) {
+            if (! $exercise?->{$flag}) {
                 continue;
             }
             $values = $sets->pluck($column);

@@ -48,6 +48,24 @@ class Routine extends Model
         return $q->where('owner_id', $user->id);
     }
 
+    /**
+     * Active routines the user may copy from (own, or all with "manage all routines"; R33),
+     * with owner and exercise count, by name. Empty without access to routines.
+     */
+    public static function choicesFor(User $user)
+    {
+        if (! $user->can('viewAny', self::class)) {
+            return collect();
+        }
+
+        return self::active()
+            ->with('owner:id,name')
+            ->withCount('exercises')
+            ->when(! $user->can('viewAll', self::class), fn ($q) => $q->ownedBy($user))
+            ->orderBy('name')
+            ->get(['id', 'name', 'owner_id']);
+    }
+
     public function isOwnedBy(User $user): bool
     {
         return (int) $this->owner_id === (int) $user->id;

@@ -115,6 +115,14 @@ the supported dev environment.
   Edit Client (`ClientForm::STEP_FIELDS`, `validateStep()`), client profile with Alpine tabs and
   an Overview tab whose figures are gated per permission (`Client\Show::render`). See
   `docs/features/client-screens-redesign.md` and the patterns in `docs/ui-guidelines.md`.
+  Part 2 (`docs/features/training-screens-redesign.md`): Log Workout templates
+  (`Editor::loadTemplate()`; routines via `Routine::choicesFor()`, also used by the plan page),
+  the saved per-set Done tick (`workout_log_sets.is_completed`, nullable = not recorded; only the
+  individual editor sends `done`), collapsible plan workouts, schedule popup data
+  (`Schedule\Week::popupDetails()`, links gated per permission).
+- **Searchable dropdowns**: `<x-searchable-select>` (`resources/views/components/`) for lists with
+  many entries; no select package. Any element whose visibility or classes Alpine changes needs
+  `wire:ignore.self` (see `docs/ui-guidelines.md`, JavaScript and Livewire).
 - **Gym settings** live in `config/gym.php` (timezone, currency, payment methods, legacy warning days,
   renewal grace days for the membership report, gym details `GYM_*` for PDFs and emails, WhatsApp
   country / area codes). Gym details and payment methods saved on the Settings page (MVP 16, R57)
