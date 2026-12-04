@@ -7,9 +7,10 @@ _Last updated: 2026-12-03_
 - **MVP:** 17 — Release readiness: repository side complete, commits `e0b094d` and `ab7a02f` (starter exercises); **server steps
   next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
   ([spec](features/release-readiness.md))
-- **Last completed:** Training screens redesign (Stitch part 2; Log Workout with templates and
-  Done ticks, Training Plan, Weekly Schedule, searchable dropdowns), commit "Training screens redesign"
-  ([spec](features/training-screens-redesign.md)). Before that: client screens redesign
+- **Last completed:** Dashboard and Financial Summary redesign (Stitch part 3), commit
+  "Dashboard and finance redesign" ([spec](features/dashboard-finance-redesign.md)). Before that: training screens
+  redesign (Stitch part 2), commit "Training screens redesign"
+  ([spec](features/training-screens-redesign.md)), client screens redesign
   (Stitch; navbar, Clients list, Add / Edit Client, client profile), commit "Client screens
   redesign" ([spec](features/client-screens-redesign.md)), and MVP 16 — Administration and audit ([spec](features/administration-audit.md)), commit `d7a74c2`
 
@@ -226,6 +227,13 @@ _Last updated: 2026-12-03_
   (C96), Weekly Schedule legend, session popup and phone day strip (C97). Defaults R60. 451 tests
   pass; desktop and phone checked in the browser. Details in the
   [spec](features/training-screens-redesign.md).
+- **Dashboard and Financial Summary redesign** (2026-12-03, commit "Dashboard and finance redesign"). Stitch export
+  part 3 adapted to Sneat, no data or permission changes: dashboard session count, focused quick
+  actions with "More", next session highlighted, Renew on expiring memberships, phone layout
+  (C98); finance header with period, record buttons and section pills, share bars, current month,
+  phone list, new "Last 6 months" period (C99); `Money::formatCompactCents()`. Defaults R61. 457
+  tests pass; desktop and phone checked in the browser. Details in the
+  [spec](features/dashboard-finance-redesign.md).
 
 ## Verification (MVP 17, repository side)
 
@@ -332,6 +340,8 @@ MVP 02–16 verification is recorded in their specs
 32. Product owner to confirm the training screens defaults R60 (Done tick not recorded for group
     logs and older logs, template list contents, Blank clears the name). The group workout log
     page keeps its old layout (not in the export).
+33. Product owner to confirm the dashboard / finance defaults R61 (quick-action order and "More",
+    "Next up" rule, "Last 6 months" period, phones without the dashboard chart).
 
 ## Blockers
 
@@ -341,7 +351,8 @@ MVP 02–16 verification is recorded in their specs
 
 ## Next action
 
-0. Adapt any further Stitch exports the same way (specs `client-screens-redesign.md`, `training-screens-redesign.md`).
+0. Adapt any further Stitch exports the same way (specs `client-screens-redesign.md`,
+   `training-screens-redesign.md`, `dashboard-finance-redesign.md`).
 1. Owner: follow [deployment.md](deployment.md) section 3. Start with 3.1 (PHP 8.2+, staging
    site, production data copy, asset build), then the staging rehearsal in 3.2 with
    `php artisan release:check` and both backfill dry runs reviewed with staff. Fix anything the

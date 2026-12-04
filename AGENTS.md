@@ -120,6 +120,10 @@ the supported dev environment.
   the saved per-set Done tick (`workout_log_sets.is_completed`, nullable = not recorded; only the
   individual editor sends `done`), collapsible plan workouts, schedule popup data
   (`Schedule\Week::popupDetails()`, links gated per permission).
+  Part 3 (`docs/features/dashboard-finance-redesign.md`): dashboard quick actions (first three
+  as buttons, the rest under "More"), next-session highlight, Renew on expiring memberships;
+  Financial Summary header with finance section pills; short phone amounts via
+  `Money::formatCompactCents()` (display only, never for stored values).
 - **Searchable dropdowns**: `<x-searchable-select>` (`resources/views/components/`) for lists with
   many entries; no select package. Any element whose visibility or classes Alpine changes needs
   `wire:ignore.self` (see `docs/ui-guidelines.md`, JavaScript and Livewire).

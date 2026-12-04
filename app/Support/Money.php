@@ -56,6 +56,25 @@ class Money
     }
 
     /**
+     * Short form for small screens, whole dollars: 2570000 -> "$25.7k", 15000000 -> "$150k",
+     * 123456789 -> "$1.2M", 95000 -> "$950"; negatives get "−".
+     */
+    public static function formatCompactCents(int $cents): string
+    {
+        $dollars = intdiv(abs($cents), 100);
+        $sign = $cents < 0 ? '−' : '';
+
+        if ($dollars < 1000) {
+            return $sign . '$' . $dollars;
+        }
+
+        [$value, $suffix] = $dollars < 1000000 ? [$dollars / 1000, 'k'] : [$dollars / 1000000, 'M'];
+        $text = rtrim(rtrim(number_format(floor($value * 10) / 10, 1, '.', ''), '0'), '.');
+
+        return $sign . '$' . $text . $suffix;
+    }
+
+    /**
      * Cents from a database SUM() of decimal(10,2) values. Drivers return
      * strings, ints, floats or null; a float sum is exact to the cent at
      * these magnitudes, so rounding it is safe.

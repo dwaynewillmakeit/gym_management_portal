@@ -1,34 +1,71 @@
 @php
   use App\Support\Money;
   $share = fn (int $cents, int $total) => $total > 0 ? round($cents * 100 / $total, 1) : 0;
+  $bar = fn (float $pct) => max(0, min(100, $pct));
   $rangeParams = ['from' => $periodStart->format('Y-m-d'), 'to' => $periodEnd->format('Y-m-d')];
+  $deficit = $totals['netCents'] < 0;
 @endphp
 <div>
-  <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
-    <h4 class="py-2 mb-0">
-      Financial Summary
-      <small class="text-muted fs-6">{{ $periodStart->format('M d, Y') }} – {{ $periodEnd->format('M d, Y') }}</small>
-    </h4>
-    <div class="d-flex flex-wrap align-items-end gap-2">
-      <div>
-        <label for="summary-period" class="form-label mb-1">Period</label>
-        <select id="summary-period" class="form-select form-select-sm" wire:model.live="period">
-          @foreach(\App\Livewire\Finance\Summary::PERIODS as $key => $label)
-            <option value="{{ $key }}">{{ $label }}</option>
-          @endforeach
-        </select>
-      </div>
-      @if($period === 'custom')
+  {{-- Page header: title, period, record buttons and the finance section pills (Stitch part 3). --}}
+  <div class="card mb-4">
+    <div class="card-body pb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div>
-          <label for="summary-from" class="form-label mb-1">From</label>
-          <input type="date" id="summary-from" class="form-control form-control-sm" wire:model.live="from">
+          <h4 class="mb-1">Financial Summary</h4>
+          <span class="text-muted">{{ $periodStart->format('M d, Y') }} – {{ $periodEnd->format('M d, Y') }} · Currency: {{ config('gym.currency') }}</span>
         </div>
-        <div>
-          <label for="summary-to" class="form-label mb-1">To</label>
-          <input type="date" id="summary-to" class="form-control form-control-sm" wire:model.live="to">
+        <div class="d-flex flex-wrap align-items-end gap-2">
+          <div>
+            <label for="summary-period" class="form-label mb-1">Period</label>
+            <select id="summary-period" class="form-select form-select-sm" wire:model.live="period">
+              @foreach(\App\Livewire\Finance\Summary::PERIODS as $key => $label)
+                <option value="{{ $key }}">{{ $label }}</option>
+              @endforeach
+            </select>
+          </div>
+          @if($period === 'custom')
+            <div>
+              <label for="summary-from" class="form-label mb-1">From</label>
+              <input type="date" id="summary-from" class="form-control form-control-sm" wire:model.live="from">
+            </div>
+            <div>
+              <label for="summary-to" class="form-label mb-1">To</label>
+              <input type="date" id="summary-to" class="form-control form-control-sm" wire:model.live="to">
+            </div>
+          @endif
+          <span wire:loading class="spinner-border spinner-border-sm text-muted mb-2" role="status"></span>
+        </div>
+      </div>
+
+      @if($canAddIncome || $canAddExpense)
+        <div class="d-flex gap-2 mt-3">
+          @if($canAddIncome)
+            <a href="{{ route('finance.income') }}" class="btn btn-sm btn-outline-secondary flex-fill flex-sm-grow-0">
+              <span class="bx bx-plus-circle me-1"></span>Record income
+            </a>
+          @endif
+          @if($canAddExpense)
+            <a href="{{ route('finance.expenses') }}" class="btn btn-sm btn-primary flex-fill flex-sm-grow-0">
+              <span class="bx bx-receipt me-1"></span>Record expense
+            </a>
+          @endif
         </div>
       @endif
-      <span wire:loading class="spinner-border spinner-border-sm text-muted mb-2" role="status"></span>
+
+      @if($canViewIncome || $canViewExpenses || $canManageCategories)
+        <ul class="nav nav-pills flex-nowrap overflow-auto border-top pt-3 mt-3" aria-label="Finance sections">
+          <li class="nav-item"><a class="nav-link active text-nowrap" href="{{ route('finance.summary') }}" aria-current="page">Summary</a></li>
+          @if($canViewIncome)
+            <li class="nav-item"><a class="nav-link text-nowrap" href="{{ route('finance.income') }}">Other Income</a></li>
+          @endif
+          @if($canViewExpenses)
+            <li class="nav-item"><a class="nav-link text-nowrap" href="{{ route('finance.expenses') }}">Expenses</a></li>
+          @endif
+          @if($canManageCategories)
+            <li class="nav-item"><a class="nav-link text-nowrap" href="{{ route('finance.categories') }}">Categories</a></li>
+          @endif
+        </ul>
+      @endif
     </div>
   </div>
 
@@ -40,7 +77,10 @@
     <div class="col-md-4 mb-4">
       <div class="card h-100">
         <div class="card-body">
-          <span class="d-block">Total income</span>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <small class="text-muted text-uppercase fw-semibold">Total income</small>
+            <span class="avatar avatar-sm"><span class="avatar-initial rounded bg-label-success"><i class="bx bx-trending-up"></i></span></span>
+          </div>
           <h3 class="mb-1 text-success">{{ Money::formatSignedCents($totals['incomeCents']) }}</h3>
           <small class="text-muted">
             Membership payments {{ Money::formatCents($totals['membershipGrossCents']) }}
@@ -53,20 +93,32 @@
     <div class="col-md-4 mb-4">
       <div class="card h-100">
         <div class="card-body">
-          <span class="d-block">Total expenses</span>
-          <h3 class="mb-1 text-danger">{{ Money::formatCents($totals['expenseCents']) }}</h3>
-          <small class="text-muted">All expense categories</small>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <small class="text-muted text-uppercase fw-semibold">Total expenses</small>
+            <span class="avatar avatar-sm"><span class="avatar-initial rounded bg-label-danger"><i class="bx bx-trending-down"></i></span></span>
+          </div>
+          <h3 class="mb-1">{{ Money::formatCents($totals['expenseCents']) }}</h3>
+          <small class="text-muted">
+            @if($top = $totals['expenses'][0] ?? null)
+              Largest: {{ $top['name'] }} {{ $share($top['cents'], $totals['expenseCents']) }}%
+            @else
+              All expense categories
+            @endif
+          </small>
         </div>
       </div>
     </div>
     <div class="col-md-4 mb-4">
       <div class="card h-100">
         <div class="card-body">
-          <span class="d-block">Net (income − expenses)</span>
-          <h3 class="mb-1 {{ $totals['netCents'] < 0 ? 'text-danger' : 'text-primary' }}">
-            {{ $totals['netCents'] < 0 ? '−' : '' }}{{ Money::formatCents(abs($totals['netCents'])) }}
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <small class="text-muted text-uppercase fw-semibold">Net (income − expenses)</small>
+            <span class="badge {{ $deficit ? 'bg-label-danger' : 'bg-label-success' }}">{{ $deficit ? 'Deficit' : 'Surplus' }}</span>
+          </div>
+          <h3 class="mb-1 {{ $deficit ? 'text-danger' : 'text-primary' }}">
+            {{ $deficit ? '−' : '' }}{{ Money::formatCents(abs($totals['netCents'])) }}
           </h3>
-          <small class="text-muted">{{ $totals['netCents'] < 0 ? 'Expenses exceeded income' : 'Income exceeded or matched expenses' }}</small>
+          <small class="text-muted">{{ $deficit ? 'Expenses exceeded income' : 'Income exceeded or matched expenses' }}</small>
         </div>
       </div>
     </div>
@@ -78,7 +130,7 @@
         <div class="card-header d-flex justify-content-between align-items-center">
           <h5 class="mb-0">Income by source</h5>
           @if($canViewIncome)
-            <a href="{{ route('finance.income', $rangeParams) }}" class="btn btn-sm btn-outline-secondary">Other income</a>
+            <a href="{{ route('finance.income', $rangeParams) }}" class="small">Manage other income</a>
           @endif
         </div>
         <div class="table-responsive text-nowrap">
@@ -86,7 +138,10 @@
             <thead><tr><th>Source</th><th class="text-end">Amount (JMD)</th><th class="text-end">Share</th></tr></thead>
             <tbody>
             <tr>
-              <td>Membership payments{{ $totals['refundCents'] > 0 ? ' (after refunds)' : '' }}</td>
+              <td>
+                Membership payments{{ $totals['refundCents'] > 0 ? ' (after refunds)' : '' }}
+                <div class="progress mt-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: {{ $bar($share($totals['membershipCents'], $totals['incomeCents'])) }}%"></div></div>
+              </td>
               <td class="text-end">{{ Money::formatSignedCents($totals['membershipCents']) }}</td>
               <td class="text-end">{{ $share($totals['membershipCents'], $totals['incomeCents']) }}%</td>
             </tr>
@@ -105,6 +160,7 @@
                   @else
                     {{ $row['name'] }}
                   @endif
+                  <div class="progress mt-1" style="height: 6px;"><div class="progress-bar bg-success" style="width: {{ $bar($share($row['cents'], $totals['incomeCents'])) }}%"></div></div>
                 </td>
                 <td class="text-end">{{ Money::formatCents($row['cents']) }}</td>
                 <td class="text-end">{{ $share($row['cents'], $totals['incomeCents']) }}%</td>
@@ -112,7 +168,7 @@
             @endforeach
             </tbody>
             <tfoot>
-            <tr class="fw-semibold">
+            <tr class="fw-semibold bg-lighter">
               <td>Total</td>
               <td class="text-end">{{ Money::formatSignedCents($totals['incomeCents']) }}</td>
               <td></td>
@@ -128,7 +184,7 @@
         <div class="card-header d-flex justify-content-between align-items-center">
           <h5 class="mb-0">Expenses by category</h5>
           @if($canViewExpenses)
-            <a href="{{ route('finance.expenses', $rangeParams) }}" class="btn btn-sm btn-outline-secondary">Expenses</a>
+            <a href="{{ route('finance.expenses', $rangeParams) }}" class="small">View all expenses</a>
           @endif
         </div>
         <div class="table-responsive text-nowrap">
@@ -143,6 +199,7 @@
                   @else
                     {{ $row['name'] }}
                   @endif
+                  <div class="progress mt-1" style="height: 6px;"><div class="progress-bar bg-danger" style="width: {{ $bar($share($row['cents'], $totals['expenseCents'])) }}%"></div></div>
                 </td>
                 <td class="text-end">{{ Money::formatCents($row['cents']) }}</td>
                 <td class="text-end">{{ $share($row['cents'], $totals['expenseCents']) }}%</td>
@@ -153,7 +210,7 @@
             </tbody>
             @if(count($totals['expenses']))
               <tfoot>
-              <tr class="fw-semibold">
+              <tr class="fw-semibold bg-lighter">
                 <td>Total</td>
                 <td class="text-end">{{ Money::formatCents($totals['expenseCents']) }}</td>
                 <td></td>
@@ -167,16 +224,37 @@
   </div>
 
   <div class="card mb-4">
-    <h5 class="card-header">Last 6 months</h5>
-    <div class="table-responsive text-nowrap">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Last 6 months</h5>
+      <small class="text-muted">Monthly breakdown ({{ config('gym.currency') }})</small>
+    </div>
+    {{-- Phones: newest month first, short amounts. --}}
+    <ul class="list-group list-group-flush d-md-none">
+      @foreach(array_reverse($monthly) as $row)
+        @php $current = $row['month']->isSameMonth($today); @endphp
+        <li class="list-group-item d-flex justify-content-between align-items-center {{ $current ? 'bg-lighter' : '' }}" wire:key="month-m-{{ $row['month']->format('Y-m') }}">
+          <span>
+            <span class="fw-semibold">{{ $row['month']->format('M Y') }}</span>
+            @if($current)<span class="badge bg-label-primary ms-1">Current</span>@endif
+            <small class="text-muted d-block">In {{ Money::formatCompactCents($row['incomeCents']) }} · Out {{ Money::formatCompactCents($row['expenseCents']) }}</small>
+          </span>
+          <span class="fw-semibold {{ $row['netCents'] < 0 ? 'text-danger' : '' }}">{{ $row['netCents'] < 0 ? '−' : '' }}{{ Money::formatCents(abs($row['netCents'])) }}</span>
+        </li>
+      @endforeach
+    </ul>
+    <div class="table-responsive text-nowrap d-none d-md-block">
       <table class="table table-sm">
         <thead>
         <tr><th>Month</th><th class="text-end">Income</th><th class="text-end">Expenses</th><th class="text-end">Net</th></tr>
         </thead>
         <tbody>
         @foreach($monthly as $row)
-          <tr wire:key="month-{{ $row['month']->format('Y-m') }}">
-            <td>{{ $row['month']->format('M Y') }}</td>
+          @php $current = $row['month']->isSameMonth($today); @endphp
+          <tr class="{{ $current ? 'bg-lighter' : '' }}" wire:key="month-{{ $row['month']->format('Y-m') }}">
+            <td>
+              {{ $row['month']->format('M Y') }}
+              @if($current)<span class="badge bg-label-primary ms-1">Current</span>@endif
+            </td>
             <td class="text-end">{{ Money::formatSignedCents($row['incomeCents']) }}</td>
             <td class="text-end">{{ Money::formatCents($row['expenseCents']) }}</td>
             <td class="text-end {{ $row['netCents'] < 0 ? 'text-danger' : '' }}">

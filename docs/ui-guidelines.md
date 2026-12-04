@@ -146,6 +146,11 @@ Content sits in `div.container-xxl.flex-grow-1.container-p-y`. Layouts expose
 
 ## Dashboard
 
+- Stitch part 3 (C98, R61): greeting `h4` with date and today's session count; quick actions show
+  the first three permitted as buttons (first `btn-primary`, others `btn-outline-secondary`; two on
+  phones) and the rest in a "More" `dropdown`. Membership figures are tinted tiles
+  (`bg-label-success|warning|danger`), money figures sit in a `bg-lighter` strip; phones hide the
+  chart and use `Money::formatCompactCents()`. Only the next session's Log button is solid.
 - MVP 15 (C76–C79): greeting card (`h5.card-title.text-primary`, business date) with quick-action
   buttons (first `btn-primary`, the rest `btn-outline-primary`, Boxicon + label), then a
   `row` of `col-lg-6` cards, each built only when the user has its permission: card header with
@@ -223,6 +228,12 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
   from the navbar toggle (`bx-menu`) with an overlay and swipe target.
 - Tables scroll horizontally in `table-responsive`. Use breakpoint columns (`col-md-*`) for form
   grids so fields stack on phones.
+- Money on phones: where full amounts don't fit, show `Money::formatCompactCents()` ($25.7k) and
+  keep the full amount on wider screens or on the detail page. Summary tables with several money
+  columns become a `list-group` on phones (e.g. Financial Summary "Last 6 months").
+- Section pills (Financial Summary, C99): `ul.nav.nav-pills.flex-nowrap.overflow-auto` at the
+  bottom of the page header card, the current page `active`, each link only when the user may open
+  that page; they scroll sideways on phones.
 
 ## Assets
 

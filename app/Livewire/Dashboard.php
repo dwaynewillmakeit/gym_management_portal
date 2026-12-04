@@ -26,12 +26,13 @@ class Dashboard extends Component
     $user = auth()->user();
     $today = BusinessDate::today();
 
+    // The first three the user may use are buttons; the rest sit under "More" (R61).
     $quickActions = collect([
       ['Add client', 'bx-user-plus', route('clients.create'), $user->can('create', Client::class)],
       ['Sell membership', 'bx-id-card', route('memberships.purchase'), $user->can('purchase', Membership::class)],
+      ['Record expense', 'bx-receipt', route('finance.expenses'), $user->can('add expenses')],
       ['View clients', 'bx-group', route('clients.all'), $user->can('viewAny', Client::class)],
       ['Schedule', 'bx-calendar', route('schedule.week'), $user->can('viewAny', TrainingSession::class)],
-      ['Record expense', 'bx-receipt', route('finance.expenses'), $user->can('add expenses')],
       ['Record other income', 'bx-money', route('finance.income'), $user->can('add income')],
     ])->filter(fn ($action) => $action[3])->values();
 
@@ -63,11 +64,18 @@ class Dashboard extends Component
 
     [$mine, $others] = $sessions->partition(fn ($s) => $s->trainer?->user_id === $user->id);
     $seesAll = $user->can('view clients') || $user->can('view training groups');
+    $shown = $seesAll ? $sessions : $mine;
+
+    // "Next up": the first shown session still scheduled that has not ended yet.
+    $now = now()->setTimezone(config('gym.timezone'))->format('H:i');
+    $next = $shown->first(fn ($s) => ! $s->isCancelled() && ! $s->isCompleted() && $s->end_time > $now);
 
     return [
       'mine' => $this->withLogActions($mine->values()),
       'others' => $seesAll ? $this->withLogActions($others->values()) : collect(),
       'hasProfile' => $user->trainerProfile()->exists(),
+      'count' => $shown->reject(fn ($s) => $s->isCancelled())->count(),
+      'nextId' => $next?->id,
     ];
   }
 

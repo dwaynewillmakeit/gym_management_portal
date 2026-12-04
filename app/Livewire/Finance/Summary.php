@@ -3,6 +3,7 @@
 namespace App\Livewire\Finance;
 
 use App\Enums\FinanceType;
+use App\Models\FinanceCategory;
 use App\Models\FinanceTransaction;
 use App\Support\BusinessDate;
 use App\Support\Finance\FinanceSummary;
@@ -21,6 +22,7 @@ class Summary extends Component
   public const PERIODS = [
     'this_month' => 'This month',
     'last_month' => 'Last month',
+    'last_6_months' => 'Last 6 months',
     'this_year' => 'This year',
     'last_year' => 'Last year',
     'custom' => 'Custom range',
@@ -82,8 +84,12 @@ class Summary extends Component
       'totals' => FinanceSummary::forPeriod($from, $to),
       'monthly' => FinanceSummary::monthly($today, 6),
       'rangeError' => $rangeError,
+      'today' => $today,
       'canViewIncome' => $user->can('viewAny', [FinanceTransaction::class, FinanceType::Income]),
       'canViewExpenses' => $user->can('viewAny', [FinanceTransaction::class, FinanceType::Expense]),
+      'canAddIncome' => $user->can('viewAny', [FinanceTransaction::class, FinanceType::Income]) && $user->can('create', [FinanceTransaction::class, FinanceType::Income]),
+      'canAddExpense' => $user->can('viewAny', [FinanceTransaction::class, FinanceType::Expense]) && $user->can('create', [FinanceTransaction::class, FinanceType::Expense]),
+      'canManageCategories' => $user->can('viewAny', FinanceCategory::class),
     ])->extends('layouts.app');
   }
 
@@ -94,6 +100,8 @@ class Summary extends Component
 
     $range = match ($period) {
       'last_month' => [$today->startOfMonth()->subMonthNoOverflow(), $today->startOfMonth()->subMonthNoOverflow()->endOfMonth()],
+      // The same six calendar months as the "Last 6 months" table (this month and the five before).
+      'last_6_months' => [$today->startOfMonth()->subMonthsNoOverflow(5), $today->endOfMonth()],
       'this_year' => [$today->startOfYear(), $today->endOfYear()],
       'last_year' => [$today->subYearNoOverflow()->startOfYear(), $today->subYearNoOverflow()->endOfYear()],
       default => [$today->startOfMonth(), $today->endOfMonth()],
