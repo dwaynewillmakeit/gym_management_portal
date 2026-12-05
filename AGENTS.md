@@ -133,6 +133,9 @@ the supported dev environment.
   (`livewire/reports/partials/header`, report pills per Gate ability) and figure cards
   (`reports/partials/kpi`); wide report tables get a `d-md-none` list twin; Exercise Catalogue
   row actions in `exercise/partials/row-actions`.
+  Part 6 (`docs/features/admin-screens-redesign.md`): admin pages share the pills partial
+  (`livewire/admin/partials/section-pills`, permission-aware); Users status filter and counts in
+  view data; Roles `withCount('users')`; audit changed fields in `admin/partials/audit-changes`.
 - **Searchable dropdowns**: `<x-searchable-select>` (`resources/views/components/`) for lists with
   many entries; no select package. Any element whose visibility or classes Alpine changes needs
   `wire:ignore.self` (see `docs/ui-guidelines.md`, JavaScript and Livewire).

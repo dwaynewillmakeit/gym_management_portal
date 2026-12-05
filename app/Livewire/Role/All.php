@@ -32,7 +32,7 @@ class All extends Component
 
   public function render()
   {
-    $roles = Role::orderBy('name')->get();
+    $roles = Role::withCount('users')->orderBy('name')->get();
     $permissions = Permission::orderBy('name')->get();
 
     return view('livewire.role.all', [

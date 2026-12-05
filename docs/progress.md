@@ -7,8 +7,9 @@ _Last updated: 2026-12-04_
 - **MVP:** 17 — Release readiness: repository side complete, commits `e0b094d` and `ab7a02f` (starter exercises); **server steps
   next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
   ([spec](features/release-readiness.md))
-- **Last completed:** Reports and Exercise Catalogue redesign (Stitch part 5), commit "Reports and catalogue redesign"
-  ([spec](features/reports-catalogue-redesign.md)). Before that: Memberships, Expenses, Training
+- **Last completed:** Users, Roles, Audit Log and Settings redesign (Stitch part 6), commit "Admin screens redesign"
+  ([spec](features/admin-screens-redesign.md)). Before that: Reports and Exercise Catalogue redesign (Stitch part 5), commit "Reports and catalogue redesign"
+  ([spec](features/reports-catalogue-redesign.md)), Memberships, Expenses, Training
   Groups and trainer dashboard redesign (Stitch part 4), commit "Operations screens redesign"
   ([spec](features/operations-screens-redesign.md)), dashboard and Financial Summary redesign (Stitch part 3), commit
   "Dashboard and finance redesign" ([spec](features/dashboard-finance-redesign.md)), training screens
@@ -251,6 +252,12 @@ _Last updated: 2026-12-04_
   the monthly, plan and trainer tables, short amounts on phones; Exercise Catalogue header with
   count, phone cards. Defaults R63. 466 tests pass; desktop and phone checked in the browser.
   Details in the [spec](features/reports-catalogue-redesign.md).
+- **Users, Roles, Audit Log and Settings redesign** (2026-12-04, commit "Admin screens redesign"). Stitch export
+  part 6 adapted to Sneat, no schema or permission changes (C102): admin header card with
+  Settings / Audit Log / Users / Roles pills; users with initials, role badges, status badge and a
+  status filter; roles with assigned-user counts and a wider permissions modal; audit cards on
+  phones with folding filters and inline changes. Defaults R64. 470 tests pass; desktop and phone
+  checked in the browser. Details in the [spec](features/admin-screens-redesign.md).
 
 ## Verification (MVP 17, repository side)
 
@@ -365,6 +372,8 @@ MVP 02–16 verification is recorded in their specs
 35. Product owner to confirm the reports / catalogue defaults R63 (net-first membership revenue
     cards, no "Report ready" banner, report pills only with two or more reports). Report printing
     was not rechecked after the redesign.
+36. Product owner to confirm the admin screens defaults R64 (no role select when creating a user,
+    inline audit changes instead of a modal, admin pills only with two or more admin pages).
 
 ## Blockers
 
@@ -376,7 +385,7 @@ MVP 02–16 verification is recorded in their specs
 
 0. Adapt any further Stitch exports the same way (specs `client-screens-redesign.md`,
    `training-screens-redesign.md`, `dashboard-finance-redesign.md`,
-   `operations-screens-redesign.md`, `reports-catalogue-redesign.md`).
+   `operations-screens-redesign.md`, `reports-catalogue-redesign.md`, `admin-screens-redesign.md`).
 1. Owner: follow [deployment.md](deployment.md) section 3. Start with 3.1 (PHP 8.2+, staging
    site, production data copy, asset build), then the staging rehearsal in 3.2 with
    `php artisan release:check` and both backfill dry runs reviewed with staff. Fix anything the

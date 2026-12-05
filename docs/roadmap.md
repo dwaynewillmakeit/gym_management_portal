@@ -122,6 +122,10 @@ part of the same combined release. [Spec](features/operations-screens-redesign.m
 "Reports and catalogue redesign"): Stitch export part 5, layout only, no data, permission or CSV changes; part of the
 same combined release. [Spec](features/reports-catalogue-redesign.md).
 
+**After MVP 17 — Users, Roles, Audit Log and Settings redesign** (Complete 2026-12-04, commit
+"Admin screens redesign"): Stitch export part 6, layout only, no schema or permission changes; part of the same
+combined release. [Spec](features/admin-screens-redesign.md).
+
 ## Combined release strategy
 
 - All MVPs are development milestones on `feature/gym-app-improvements`. Nothing is deployed

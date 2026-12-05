@@ -20,6 +20,9 @@ class All extends Component
 
   public string $searchName = '';
 
+  /** '' (all), 'active' or 'disabled'. */
+  public string $statusFilter = '';
+
   /** The user open in a modal, or null when creating one. Cannot be changed from the browser. */
   #[Locked]
   public ?int $userId = null;
@@ -39,6 +42,9 @@ class All extends Component
   public function render()
   {
     $users = User::where('name', 'like', '%' . $this->searchName . '%')
+      ->when($this->statusFilter === 'active', fn ($q) => $q->where('is_active', true))
+      ->when($this->statusFilter === 'disabled', fn ($q) => $q->where('is_active', false))
+      ->with('roles:id,name')
       ->orderBy('name')
       ->paginate(10);
 
@@ -47,11 +53,21 @@ class All extends Component
     return view('livewire.user.all', [
       'users' => $users,
       'roles' => $roles,
+      // Header line (Stitch part 6): all staff accounts, whatever the filters.
+      'counts' => [
+        'total' => User::count(),
+        'active' => User::where('is_active', true)->count(),
+      ],
       'isEditMode' => $this->userId !== null,
     ])->extends('layouts.app');
   }
 
   public function updatingSearchName(): void
+  {
+    $this->resetPage();
+  }
+
+  public function updatingStatusFilter(): void
   {
     $this->resetPage();
   }

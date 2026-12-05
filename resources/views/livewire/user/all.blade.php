@@ -1,75 +1,115 @@
 <div>
   @can('view user accounts')
-    <div class="card">
-      <div class="card-body">
-        <div class="row mb-3">
-          <div class="col">
-
-            <h5 class="card-header">Users</h5>
+    {{-- Header card with the administration pills (Stitch part 6). --}}
+    <div class="card mb-4">
+      <div class="card-body pb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <h4 class="mb-1">Users</h4>
+            <span class="text-muted">
+              {{ $counts['total'] }} staff {{ $counts['total'] === 1 ? 'account' : 'accounts' }}<span class="d-none d-sm-inline"> · {{ $counts['active'] }} active, {{ $counts['total'] - $counts['active'] }} disabled</span>
+            </span>
           </div>
-
-          <div class=" col-md-5">
-            <input type="text" class="form-control" placeholder="Search Users" aria-label="Search Users"
-                   aria-describedby="search-button" wire:model.live.debounce.500ms="searchName">
-          </div>
-        </div>
-
-
-        @can('add user accounts')
-          <div class="text-end pe-5 mb-3">
-            <button type="button" class="btn btn-secondary" data-bs-toggle="modal"
+          @can('add user accounts')
+            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
                     data-bs-target="#addEditUserModal" wire:click="openAddEditUserModal">
-              Add User
+              <span class="tf-icons bx bx-user-plus me-1"></span>Add User
             </button>
+          @endcan
+        </div>
+        @include('livewire.admin.partials.section-pills', ['active' => 'users'])
+      </div>
+    </div>
 
+    <div class="card">
+      <div class="card-header border-bottom">
+        <div class="row g-2">
+          <div class="col-7 col-md-6">
+            <div class="input-group input-group-merge">
+              <span class="input-group-text"><i class="bx bx-search"></i></span>
+              <input type="text" class="form-control" placeholder="Search users" aria-label="Search users"
+                     wire:model.live.debounce.500ms="searchName">
+            </div>
           </div>
-        @endcan
-
-        <div class="table-responsive text-nowrap">
-
-          <table class="table table-hover table-sm">
-            <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Status</th>
-              <th>Action Buttons</th>
-            </tr>
-            </thead>
-            <tbody class="table-border-bottom-0">
-
-            @foreach($users as $user)
-              <tr>
-                <td>{{$user->name}}</td>
-                <td>{{$user->email}}</td>
-                <td>@if($user->is_active)
-                    <span class="text-success">Active</span>
-                  @else
-                    <span class="text-danger">Disabled</span>
-                  @endif</td>
-                <td>
-                  @can('update', $user)
-                    <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal"
-                            data-bs-target="#addEditUserModal" wire:click="openAddEditUserModal({{ $user->id }})">
-                      Edit
-                    </button>
-                  @endcan
-                  @can('assignRoles', $user)
-                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
-                            data-bs-target="#assignRolesModal" wire:click="openRolesModal({{ $user->id }})">
-                      Assign Roles
-                    </button>
-                  @endcan
-                </td>
-              </tr>
-
-            @endforeach
-
-            </tbody>
-          </table>
-          {{$users->links()}}
+          <div class="col-5 col-md-3">
+            <select class="form-select" wire:model.live="statusFilter" aria-label="Filter by status">
+              <option value="">Any status</option>
+              <option value="active">Active</option>
+              <option value="disabled">Disabled</option>
+            </select>
+          </div>
         </div>
       </div>
+
+      @php
+        $roleNames = fn ($user) => $user->roles->pluck('name')->sort()->values();
+        $emptyText = $searchName !== '' || $statusFilter !== '' ? 'No users match your filters.' : 'No users yet.';
+      @endphp
+
+      {{-- Desktop / tablet: table --}}
+      <div class="table-responsive text-nowrap d-none d-md-block">
+        <table class="table table-hover mb-0">
+          <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+          </thead>
+          <tbody class="table-border-bottom-0">
+          @forelse($users as $user)
+            <tr wire:key="user-{{ $user->id }}">
+              <td>
+                <span class="d-flex align-items-center gap-2">
+                  <span class="avatar avatar-sm flex-shrink-0"><span class="avatar-initial rounded-circle bg-label-primary">{{ \App\Support\Navigation\Breadcrumbs::initials($user->name) }}</span></span>
+                  <span class="fw-semibold">{{ $user->name }}</span>
+                </span>
+              </td>
+              <td>{{ $user->email }}</td>
+              <td>
+                @forelse($roleNames($user) as $role)
+                  <span class="badge bg-label-primary">{{ $role }}</span>
+                @empty
+                  <span class="text-muted">No role</span>
+                @endforelse
+              </td>
+              <td><span class="badge {{ $user->is_active ? 'bg-label-success' : 'bg-label-danger' }}">{{ $user->is_active ? 'Active' : 'Disabled' }}</span></td>
+              <td class="text-end">@include('livewire.user.partials.row-actions')</td>
+            </tr>
+          @empty
+            <tr><td colspan="5" class="text-center text-muted py-4">{{ $emptyText }}</td></tr>
+          @endforelse
+          </tbody>
+        </table>
+      </div>
+
+      {{-- Phones: one card per user --}}
+      <ul class="list-group list-group-flush d-md-none">
+        @forelse($users as $user)
+          <li class="list-group-item" wire:key="user-card-{{ $user->id }}">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <span class="d-flex align-items-center gap-2" style="min-width: 0;">
+                <span class="avatar avatar-sm flex-shrink-0"><span class="avatar-initial rounded-circle bg-label-primary">{{ \App\Support\Navigation\Breadcrumbs::initials($user->name) }}</span></span>
+                <span style="min-width: 0;">
+                  <span class="fw-semibold d-block">{{ $user->name }}</span>
+                  <small class="text-muted d-block text-truncate">{{ $user->email }}</small>
+                </span>
+              </span>
+              <span class="badge {{ $user->is_active ? 'bg-label-success' : 'bg-label-danger' }}">{{ $user->is_active ? 'Active' : 'Disabled' }}</span>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+              <small class="text-muted">{{ $roleNames($user)->join(', ') ?: 'No role' }}</small>
+              <span class="d-flex gap-2">@include('livewire.user.partials.row-actions')</span>
+            </div>
+          </li>
+        @empty
+          <li class="list-group-item text-center text-muted py-4">{{ $emptyText }}</li>
+        @endforelse
+      </ul>
+
+      {{ $users->links() }}
     </div>
 
     {{--  Add Edit Modal--}}

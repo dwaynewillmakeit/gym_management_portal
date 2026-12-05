@@ -1,5 +1,12 @@
 <div>
-  <h4 class="py-2 mb-3">Settings</h4>
+  {{-- Header card with the administration pills (Stitch part 6). --}}
+  <div class="card mb-4">
+    <div class="card-body pb-3">
+      <h4 class="mb-1">Settings</h4>
+      <span class="text-muted">Gym details and payment methods used across the app.</span>
+      @include('livewire.admin.partials.section-pills', ['active' => 'settings'])
+    </div>
+  </div>
 
   <div class="row">
     <div class="col-lg-6 mb-4">
