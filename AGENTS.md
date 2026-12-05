@@ -147,6 +147,9 @@ the supported dev environment.
   below xl; the routine and training plan pages show one line per set, like the workout log page,
   through `livewire/partials/set-targets` (reuses `WorkoutLogExercise::COLUMNS` / `display()`);
   exercise list actions are a partial shared by the table and its phone twin.
+  Part 9 (`docs/features/client-progress-redesign.md`): client progress uses the back-arrow
+  header, phone tiles and phone lists (`d-md-none d-print-none`; tables `d-print-block`);
+  progress change badges stay neutral (R67); targets met is `progress/partials/targets-met`.
 - **Searchable dropdowns**: `<x-searchable-select>` (`resources/views/components/`) for lists with
   many entries; no select package. Any element whose visibility or classes Alpine changes needs
   `wire:ignore.self` (see `docs/ui-guidelines.md`, JavaScript and Livewire).

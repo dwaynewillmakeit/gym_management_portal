@@ -7,8 +7,9 @@ _Last updated: 2026-12-04_
 - **MVP:** 17 — Release readiness: repository side complete, commits `e0b094d` and `ab7a02f` (starter exercises); **server steps
   next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
   ([spec](features/release-readiness.md))
-- **Last completed:** Workout log, trainer, exercise, routine and group progress detail redesign
-  (Stitch part 8), commit "Training detail screens redesign" ([spec](features/training-detail-screens-redesign.md)). Before that:
+- **Last completed:** Client progress redesign (Stitch part 9), commit "Client progress redesign"
+  ([spec](features/client-progress-redesign.md)). Before that: workout log, trainer, exercise, routine and group progress detail redesign
+  (Stitch part 8), commit "Training detail screens redesign" ([spec](features/training-detail-screens-redesign.md)), and
   memberships list, detail, plans, purchase and renew redesign (Stitch part 7),
   commit "Membership screens redesign" ([spec](features/membership-screens-redesign.md)), and group Log
   button fix plus a "Group" badge and group links on client workout logs, commit "Fix group Log
@@ -289,6 +290,12 @@ _Last updated: 2026-12-04_
   line per set (like the log page), group progress member cards (the table still prints). Defaults R66. 481 tests pass;
   desktop and phone checked in the browser. Details in the
   [spec](features/training-detail-screens-redesign.md).
+- **Client progress redesign** (2026-12-05, commit "Client progress redesign"). Stitch export part 9 adapted to
+  Sneat, no data, rule or permission changes (C106): header card with a back arrow, chart and
+  exercise pickers in the section headers, phone tiles (weight change, body fat change,
+  workouts), phone lists for measurements and workouts (the tables still print). Defaults R67.
+  482 tests pass; desktop and phone checked in the browser. Details in the
+  [spec](features/client-progress-redesign.md).
 
 ## Verification (MVP 17, repository side)
 
@@ -409,6 +416,8 @@ MVP 02–16 verification is recorded in their specs
     soon" instead of "Active" on phones, no sticky phone summary on Purchase / Renew).
 38. Product owner to confirm the training detail screens defaults R66 (log editor layout kept,
     one Add per exercise list, group progress phone cards not printed).
+39. Product owner to confirm the client progress defaults R67 (neutral change badges, targets met
+    green only when all met, charts kept on phones).
 
 ## Blockers
 
@@ -421,7 +430,7 @@ MVP 02–16 verification is recorded in their specs
 0. Adapt any further Stitch exports the same way (specs `client-screens-redesign.md`,
    `training-screens-redesign.md`, `dashboard-finance-redesign.md`,
    `operations-screens-redesign.md`, `reports-catalogue-redesign.md`, `admin-screens-redesign.md`,
-   `membership-screens-redesign.md`, `training-detail-screens-redesign.md`).
+   `membership-screens-redesign.md`, `training-detail-screens-redesign.md`, `client-progress-redesign.md`).
 1. Owner: follow [deployment.md](deployment.md) section 3. Start with 3.1 (PHP 8.2+, staging
    site, production data copy, asset build), then the staging rehearsal in 3.2 with
    `php artisan release:check` and both backfill dry runs reviewed with staff. Fix anything the

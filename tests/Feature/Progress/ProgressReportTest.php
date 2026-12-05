@@ -132,6 +132,38 @@ class ProgressReportTest extends TestCase
         $this->actingAs($this->userWithPermissions('view clients'))->get(route('clients.show', ['client' => $this->client->id]))->assertDontSee($url, false);
     }
 
+    /** Stitch part 9 layout (C106, R67): back arrow, phone tiles and lists, tables still print. */
+    public function test_client_page_redesign_layout(): void
+    {
+        $this->assess(30, ['weight' => '201.80', 'body_fat' => '30.30']);
+        $this->assess(2, ['weight' => '191.10', 'body_fat' => '28.20']);
+        $log = $this->log(2, [[14, '35.00', 12, '35.00'], [12, '35.00', 12, '35.00']]);
+        $url = route('clients.progress', ['client' => $this->client->id]);
+        $both = $this->userWithPermissions('view clients', 'view progress reports', 'view workout logs');
+
+        $this->actingAs($both)->get($url)->assertOk()
+            ->assertSee(route('clients.show', ['client' => $this->client->id]), false)
+            ->assertSee('bx-arrow-back', false)
+            ->assertDontSee('Back to client')
+            // Phone tiles: weight and body fat changes with units, workouts count.
+            ->assertSeeInOrder(['Weight', '−10.7 lb', 'Body fat', '−2.1%', 'Workouts', '1'])
+            // Phone measurement line and chart heading.
+            ->assertSee('201.8 → 191.1')
+            ->assertSee('201.8 lb → 191.1 lb')
+            // Workouts header and phone workout line.
+            ->assertSee('1 workout logged')
+            ->assertSee('2 sets · Heaviest 35 lb · Most reps: 14')
+            ->assertSee('2 of 2')
+            ->assertSee(route('workout-logs.show', ['log' => $log->id]), false)
+            // Phone lists are not printed; the tables print.
+            ->assertSee('list-group list-group-flush d-md-none d-print-none', false)
+            ->assertSee('table-responsive d-none d-md-block d-print-block', false);
+
+        // Without assessment rights there are no measurement tiles, only the workouts count.
+        $this->actingAs($this->userWithPermissions('view clients', 'view workout logs'))->get($url)->assertOk()
+            ->assertDontSee('−10.7 lb')->assertSee('1 workout logged');
+    }
+
     public function test_period_and_selection_filters(): void
     {
         $user = $this->userWithPermissions('view clients', 'view progress reports', 'view workout logs');
