@@ -7,8 +7,10 @@ _Last updated: 2026-12-04_
 - **MVP:** 17 — Release readiness: repository side complete, commits `e0b094d` and `ab7a02f` (starter exercises); **server steps
   next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
   ([spec](features/release-readiness.md))
-- **Last completed:** Memberships list, detail, plans, purchase and renew redesign (Stitch part 7),
-  commit "Membership screens redesign" ([spec](features/membership-screens-redesign.md)). Before that: group Log
+- **Last completed:** Workout log, trainer, exercise, routine and group progress detail redesign
+  (Stitch part 8), commit "Training detail screens redesign" ([spec](features/training-detail-screens-redesign.md)). Before that:
+  memberships list, detail, plans, purchase and renew redesign (Stitch part 7),
+  commit "Membership screens redesign" ([spec](features/membership-screens-redesign.md)), and group Log
   button fix plus a "Group" badge and group links on client workout logs, commit "Fix group Log
   buttons and link group workout logs"; Users, Roles, Audit Log and Settings redesign (Stitch part 6), commit "Admin screens redesign"
   ([spec](features/admin-screens-redesign.md)). Before that: Reports and Exercise Catalogue redesign (Stitch part 5), commit "Reports and catalogue redesign"
@@ -279,6 +281,14 @@ _Last updated: 2026-12-04_
   "receipts later" note replaced; staff wording "Sell membership" / "New memberships" instead of
   "Purchase" (C104). Defaults R65. 475 tests pass; desktop and phone checked in the
   browser. Details in the [spec](features/membership-screens-redesign.md).
+- **Workout log, trainer, exercise, routine and group progress detail redesign** (2026-12-05, commit "Training detail screens redesign").
+  Stitch export part 8 adapted to Sneat, no data, rule or permission changes (C105): header cards
+  with a back arrow on the log page, Log / Edit Workout, trainer, exercise, Exercise Lists,
+  routine and group progress; phone set lines on the log page, phone lists on the trainer page,
+  Exercise Lists as pills below xl with phone lists, routine and training plan exercises with one
+  line per set (like the log page), group progress member cards (the table still prints). Defaults R66. 481 tests pass;
+  desktop and phone checked in the browser. Details in the
+  [spec](features/training-detail-screens-redesign.md).
 
 ## Verification (MVP 17, repository side)
 
@@ -397,6 +407,8 @@ MVP 02–16 verification is recorded in their specs
     inline audit changes instead of a modal, admin pills only with two or more admin pages).
 37. Product owner to confirm the membership screens defaults R65 (receipt note wording, "Expiring
     soon" instead of "Active" on phones, no sticky phone summary on Purchase / Renew).
+38. Product owner to confirm the training detail screens defaults R66 (log editor layout kept,
+    one Add per exercise list, group progress phone cards not printed).
 
 ## Blockers
 
@@ -409,7 +421,7 @@ MVP 02–16 verification is recorded in their specs
 0. Adapt any further Stitch exports the same way (specs `client-screens-redesign.md`,
    `training-screens-redesign.md`, `dashboard-finance-redesign.md`,
    `operations-screens-redesign.md`, `reports-catalogue-redesign.md`, `admin-screens-redesign.md`,
-   `membership-screens-redesign.md`).
+   `membership-screens-redesign.md`, `training-detail-screens-redesign.md`).
 1. Owner: follow [deployment.md](deployment.md) section 3. Start with 3.1 (PHP 8.2+, staging
    site, production data copy, asset build), then the staging rehearsal in 3.2 with
    `php artisan release:check` and both backfill dry runs reviewed with staff. Fix anything the

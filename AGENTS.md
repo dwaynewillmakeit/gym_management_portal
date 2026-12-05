@@ -142,6 +142,11 @@ the supported dev environment.
   Part 7 (`docs/features/membership-screens-redesign.md`): Overview, All Memberships and Plans
   share `livewire/membership/partials/section-pills` (permission-aware); membership row actions,
   date filters and plan status / actions are partials in `membership/partials/`.
+  Part 8 (`docs/features/training-detail-screens-redesign.md`): detail pages open with a header
+  card and an outline back arrow (`bx-arrow-back`); Exercise Lists switch lists with Alpine pills
+  below xl; the routine and training plan pages show one line per set, like the workout log page,
+  through `livewire/partials/set-targets` (reuses `WorkoutLogExercise::COLUMNS` / `display()`);
+  exercise list actions are a partial shared by the table and its phone twin.
 - **Searchable dropdowns**: `<x-searchable-select>` (`resources/views/components/`) for lists with
   many entries; no select package. Any element whose visibility or classes Alpine changes needs
   `wire:ignore.self` (see `docs/ui-guidelines.md`, JavaScript and Livewire).

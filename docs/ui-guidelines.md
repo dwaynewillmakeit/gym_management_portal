@@ -66,6 +66,12 @@ Content sits in `div.container-xxl.flex-grow-1.container-p-y`. Layouts expose
   button; a filter row (`input-group-merge` search + selects); the table in `d-none d-md-block`
   and a `list-group` of cards in `d-md-none` with the same data and actions; at most one context
   action per row next to View (`btn-outline-*`; Sneat free has no `btn-label-*`).
+- **Back-arrow header card** (detail pages, C103 / C105): a card whose body starts with
+  `a.btn.btn-icon.btn-sm.btn-outline-secondary` (`bx-arrow-back`, `title` + `aria-label` naming
+  the target) leading to the parent page, then an `h4` title with status badges and a muted meta
+  line; page actions sit right. Add `d-print-none` to the arrow on printable pages.
+- Several short lists on one page (Exercise Lists, C105): side by side from xl; below that Alpine
+  pills in the header card switch between them (`wire:ignore.self` on pills and columns).
 - Primary page action sits top-right of the card: `div.text-end` with `btn btn-secondary`
   ("Record Payment", "Add User").
 

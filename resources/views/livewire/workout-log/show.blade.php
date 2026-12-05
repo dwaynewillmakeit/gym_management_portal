@@ -1,10 +1,20 @@
 @php use App\Models\WorkoutLogExercise; @endphp
+@php
+  // Short units for the phone set lines (labels carry them on the desktop table).
+  $units = ['reps' => ' reps', 'weight' => ' lb', 'distance_m' => ' m'];
+@endphp
 <div>
+  {{-- Header card with a back link to the client (Stitch part 8). --}}
   <div class="card mb-4">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-start gap-2">
-      <div>
-        <h5 class="mb-1">{{ $log->name }} <span class="badge bg-label-primary ms-1">{{ $log->performed_on->format('D, M d, Y') }}</span></h5>
-        <small class="text-muted">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div class="d-flex align-items-start gap-3" style="min-width: 0">
+        <a href="{{ route('clients.show', ['client' => $log->client_id]) }}" class="btn btn-icon btn-sm btn-outline-secondary flex-shrink-0" title="Back to {{ $log->client?->name }}" aria-label="Back to the client">
+          <span class="tf-icons bx bx-arrow-back"></span>
+        </a>
+        <div style="min-width: 0">
+        <h4 class="mb-1">{{ $log->name }}</h4>
+        <span class="badge bg-label-primary mb-2">{{ $log->performed_on->format('D, M d, Y') }}</span>
+        <small class="text-muted d-block">
           <a href="{{ route('clients.show', ['client' => $log->client_id]) }}">{{ $log->client?->name }}</a>
           @if($group = $log->plan?->group)
             · Group @can('view', $group)<a href="{{ route('training-groups.show', ['group' => $group->id]) }}">{{ $group->name }}</a>@else{{ $group->name }}@endcan
@@ -18,10 +28,11 @@
             <span class="badge bg-label-success ms-1">Completed</span>
           @endif
         </small>
+        </div>
       </div>
       @if($canManage)
-        <div class="text-nowrap">
-          <a href="{{ route('workout-logs.edit', ['log' => $log->id]) }}" class="btn btn-sm btn-warning">Edit</a>
+        <div class="d-flex gap-2">
+          <a href="{{ route('workout-logs.edit', ['log' => $log->id]) }}" class="btn btn-sm btn-primary"><span class="tf-icons bx bx-edit-alt me-1"></span>Edit</a>
           <button type="button" class="btn btn-sm btn-outline-danger" wire:click="deleteLog"
                   wire:confirm="Delete this workout log?{{ $reschedulesSession ? ' The session will be scheduled again.' : '' }}">Delete</button>
         </div>
@@ -52,7 +63,26 @@
         <h6 class="mb-0">{{ $loop->iteration }}. {{ $row->exercise?->name }}</h6>
         <small class="text-muted">{{ $row->exercise?->category?->name }}{{ $row->training_plan_exercise_id ? '' : ' · added (not in the plan)' }}</small>
       </div>
-      <div class="table-responsive text-nowrap">
+      {{-- Phones: one line per set, actual values first, target underneath. --}}
+      <ul class="list-group list-group-flush d-md-none">
+        @foreach($row->sets as $set)
+          @php
+            $actual = collect($tracked)->map(fn ($c) => $set->{$c[0]} === null ? null : WorkoutLogExercise::display($c[0], $set->{$c[0]}) . ($units[$c[0]] ?? ''))->filter()->implode(' · ');
+            $targetText = collect($tracked)->map(fn ($c) => $set->{$c[1]} === null ? null : WorkoutLogExercise::display($c[1], $set->{$c[1]}) . ($units[$c[0]] ?? ''))->filter()->implode(' · ');
+          @endphp
+          <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+            <span>
+              <small class="text-muted d-block">Set {{ $set->set_number }}</small>
+              <span class="fw-semibold">{{ $actual ?: '–' }}</span>
+              @if($targetText !== '')<small class="text-muted d-block">Target {{ $targetText }}</small>@endif
+            </span>
+            @if($hasDone && $set->is_completed)
+              <i class="bx bx-check-circle text-success" title="Done"></i><span class="visually-hidden">Done</span>
+            @endif
+          </li>
+        @endforeach
+      </ul>
+      <div class="table-responsive text-nowrap d-none d-md-block">
         <table class="table table-sm">
           <thead>
           <tr>

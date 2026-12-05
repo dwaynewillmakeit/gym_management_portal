@@ -1,21 +1,28 @@
-@php use App\Models\RoutineExercise; use App\Support\Duration; @endphp
+@php use App\Support\Duration; @endphp
 <div>
+  {{-- Header card: back link, name, status (Stitch part 8). --}}
+  <div class="card mb-4">
+    <div class="card-body d-flex align-items-center gap-3">
+      <a href="{{ route('routines.all') }}" class="btn btn-icon btn-sm btn-outline-secondary flex-shrink-0" title="All routines" aria-label="Back to all routines">
+        <span class="tf-icons bx bx-arrow-back"></span>
+      </a>
+      <div>
+        <h4 class="mb-1">{{ $routine->name }}</h4>
+        @if($routine->is_active)
+          <span class="badge bg-label-success">Active</span>
+        @else
+          <span class="badge bg-label-secondary">Inactive</span>
+        @endif
+        <small class="ms-1 d-none d-sm-inline"><a href="{{ route('routines.all') }}" class="text-muted">All routines</a></small>
+      </div>
+    </div>
+  </div>
+
   <div class="row">
     {{-- Routine details --}}
     <div class="col-lg-4">
       <div class="card mb-4">
         <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start gap-2">
-            <div>
-              <h5 class="card-title mb-1">{{ $routine->name }}</h5>
-              @if($routine->is_active)
-                <span class="badge bg-label-success mb-3">Active</span>
-              @else
-                <span class="badge bg-label-secondary mb-3">Inactive</span>
-              @endif
-            </div>
-            <a href="{{ route('routines.all') }}" class="btn btn-sm btn-outline-secondary">All routines</a>
-          </div>
           @unless($canEdit)
             <div class="alert alert-secondary py-2 small">This routine is inactive. Reactivate it to change it.</div>
           @endunless
@@ -33,10 +40,10 @@
             </small>
           </div>
           <div class="d-flex flex-wrap gap-2 mt-3">
-            <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editRoutineModal"
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editRoutineModal"
                     wire:click="openDetailsModal">Edit details</button>
             @if($routine->is_active)
-              <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="setActive(false)"
+              <button type="button" class="btn btn-sm btn-outline-danger" wire:click="setActive(false)"
                       wire:confirm="Deactivate {{ $routine->name }}? It is kept, but can't be changed until reactivated.">
                 Deactivate
               </button>
@@ -48,82 +55,42 @@
       </div>
     </div>
 
-    {{-- Exercises --}}
+    {{-- Exercises: one card per exercise, one line per set (same layout as the workout log page). --}}
     <div class="col-lg-8">
       <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">Exercises</h5>
+          <h5 class="mb-0">Exercises <span class="badge bg-label-primary ms-1">{{ $rows->count() }}</span></h5>
           @if($canEdit)
-            <button type="button" class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#routineExerciseModal"
+            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#routineExerciseModal"
                     wire:click="openExerciseModal">
               <span class="tf-icons bx bx-plus"></span> Add Exercise
             </button>
           @endif
         </div>
-        <div class="card-body">
-          @error('routine') <div class="alert alert-danger py-2">{{ $message }}</div> @enderror
-          <div class="table-responsive">
-            <table class="table table-sm">
-              <thead>
-              <tr>
-                <th style="width: 2rem">#</th>
-                <th>Exercise</th>
-                <th>Targets</th>
-                <th>Rest</th>
-                @if($canEdit)
-                  <th class="text-end">Action Buttons</th>
-                @endif
-              </tr>
-              </thead>
-              <tbody class="table-border-bottom-0">
-              @forelse($rows as $row)
-                <tr wire:key="routine-exercise-{{ $row->id }}">
-                  <td>{{ $loop->iteration }}</td>
-                  <td>
-                    @if($canViewExercises)
-                      <a href="{{ route('exercises.show', ['exercise' => $row->exercise_id]) }}" class="fw-semibold">{{ $row->exercise->name }}</a>
-                    @else
-                      <span class="fw-semibold">{{ $row->exercise->name }}</span>
-                    @endif
-                    @unless($row->exercise->is_active)
-                      <span class="badge bg-label-secondary">Inactive exercise</span>
-                    @endunless
-                    <small class="text-muted d-block">{{ $row->exercise->category?->name }}</small>
-                    @if($row->notes)
-                      <small class="d-block text-body" style="white-space: pre-line">{{ $row->notes }}</small>
-                    @endif
-                  </td>
-                  <td>{{ $row->targetSummary() }}</td>
-                  <td class="text-nowrap">{{ $row->rest_seconds === null ? 'â€”' : Duration::format($row->rest_seconds) }}</td>
-                  @if($canEdit)
-                    <td class="text-end text-nowrap">
-                      <button type="button" class="btn btn-icon btn-sm btn-outline-secondary" title="Move up" aria-label="Move up"
-                              wire:click="moveExercise({{ $row->id }}, -1)" @disabled($loop->first)>
-                        <span class="tf-icons bx bx-chevron-up"></span>
-                      </button>
-                      <button type="button" class="btn btn-icon btn-sm btn-outline-secondary" title="Move down" aria-label="Move down"
-                              wire:click="moveExercise({{ $row->id }}, 1)" @disabled($loop->last)>
-                        <span class="tf-icons bx bx-chevron-down"></span>
-                      </button>
-                      <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#routineExerciseModal"
-                              wire:click="openExerciseModal({{ $row->id }})">Edit</button>
-                      <button type="button" class="btn btn-sm btn-outline-danger" wire:click="removeExercise({{ $row->id }})"
-                              wire:confirm="Remove {{ $row->exercise->name }} from this routine?">Remove</button>
-                    </td>
-                  @endif
-                </tr>
-              @empty
-                <tr>
-                  <td colspan="{{ $canEdit ? 5 : 4 }}" class="text-center text-muted py-4">
-                    No exercises yet.{{ $canEdit ? ' Use Add Exercise to build the routine.' : '' }}
-                  </td>
-                </tr>
-              @endforelse
-              </tbody>
-            </table>
-          </div>
-        </div>
+        @error('routine') <div class="alert alert-danger py-2 mx-4">{{ $message }}</div> @enderror
+        @if($rows->isEmpty())
+          <div class="card-body text-center text-muted py-4">No exercises yet.{{ $canEdit ? ' Use Add Exercise to build the routine.' : '' }}</div>
+        @endif
       </div>
+
+      @foreach($rows as $row)
+        <div class="card mb-4" wire:key="routine-exercise-{{ $row->id }}">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <div style="min-width: 0">
+              <h6 class="mb-0">{{ $loop->iteration }}. @include('livewire.routine.partials.exercise-name')</h6>
+              <small class="text-muted">{{ collect([$row->exercise->category?->name, $row->rest_seconds === null ? null : 'Rest '.Duration::format($row->rest_seconds)])->filter()->implode(' · ') }}</small>
+            </div>
+            @if($canEdit)
+              <div class="d-flex gap-2 flex-shrink-0">@include('livewire.routine.partials.exercise-actions')</div>
+            @endif
+          </div>
+
+          @include('livewire.partials.set-targets')
+          @if($row->notes)
+            <div class="card-body pt-2"><small class="text-muted" style="white-space: pre-line">{{ $row->notes }}</small></div>
+          @endif
+        </div>
+      @endforeach
     </div>
   </div>
 

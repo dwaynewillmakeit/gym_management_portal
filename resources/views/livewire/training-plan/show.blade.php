@@ -109,19 +109,32 @@
             </div>
           </div>
           <div class="card-body pt-3" x-show="open" wire:ignore.self @unless($loop->first) style="display: none" @endunless>
-            {{-- Phones: compact list (C96); tablet and desktop: the table below. --}}
-            <ul class="list-group list-group-flush d-md-none">
-              @forelse($workout->exercises as $row)
-                <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2" wire:key="plan-exercise-m-{{ $row->id }}">
+            {{-- One block per exercise, one line per set (same layout as the workout log and routine pages). --}}
+            @forelse($workout->exercises as $row)
+              <div class="border rounded mb-3" wire:key="plan-exercise-{{ $row->id }}">
+                <div class="d-flex justify-content-between align-items-start gap-2 px-3 pt-3 pb-2">
                   <div style="min-width: 0">
-                    <span class="fw-semibold d-block">{{ $loop->iteration }}. {{ $row->exercise->name }}
-                      @unless($row->exercise->is_active)<span class="badge bg-label-secondary">Inactive</span>@endunless
-                    </span>
-                    <small class="text-muted d-block">{{ $row->targetSummary() }}{{ $row->rest_seconds === null ? '' : ' · rest '.Duration::format($row->rest_seconds) }}</small>
-                    @if($row->notes)<small class="d-block text-body" style="white-space: pre-line">{{ $row->notes }}</small>@endif
+                    <h6 class="mb-0">{{ $loop->iteration }}. @include('livewire.routine.partials.exercise-name')</h6>
+                    <small class="text-muted">{{ collect([$row->exercise->category?->name, $row->rest_seconds === null ? null : 'Rest '.Duration::format($row->rest_seconds)])->filter()->implode(' · ') }}</small>
                   </div>
                   @if($canEdit)
-                    <div class="dropdown flex-shrink-0">
+                    {{-- Tablet and desktop: buttons; phones: the "⋮" menu (C96). --}}
+                    <div class="d-none d-md-flex gap-2 flex-shrink-0">
+                      <button type="button" class="btn btn-icon btn-sm btn-outline-secondary" title="Move up" aria-label="Move {{ $row->exercise->name }} up"
+                              wire:click="moveExercise({{ $workout->id }}, {{ $row->id }}, -1)" @disabled($loop->first)>
+                        <span class="tf-icons bx bx-chevron-up"></span>
+                      </button>
+                      <button type="button" class="btn btn-icon btn-sm btn-outline-secondary" title="Move down" aria-label="Move {{ $row->exercise->name }} down"
+                              wire:click="moveExercise({{ $workout->id }}, {{ $row->id }}, 1)" @disabled($loop->last)>
+                        <span class="tf-icons bx bx-chevron-down"></span>
+                      </button>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#planExerciseModal"
+                              wire:click="openExerciseModal({{ $workout->id }}, {{ $row->id }})">Edit</button>
+                      <button type="button" class="btn btn-icon btn-sm btn-outline-danger" title="Remove" aria-label="Remove {{ $row->exercise->name }}"
+                              wire:click="removeExercise({{ $workout->id }}, {{ $row->id }})"
+                              wire:confirm="Remove {{ $row->exercise->name }} from {{ $workout->name }}?"><span class="tf-icons bx bx-trash"></span></button>
+                    </div>
+                    <div class="dropdown flex-shrink-0 d-md-none">
                       <button type="button" class="btn btn-icon btn-sm btn-text-secondary" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for {{ $row->exercise->name }}">
                         <i class="bx bx-dots-vertical-rounded"></i>
                       </button>
@@ -136,69 +149,15 @@
                       </ul>
                     </div>
                   @endif
-                </li>
-              @empty
-                <li class="list-group-item px-0 text-muted">No exercises in this workout yet.</li>
-              @endforelse
-            </ul>
-            <div class="table-responsive d-none d-md-block">
-              <table class="table table-sm mb-0">
-                <thead>
-                <tr>
-                  <th style="width: 2rem">#</th>
-                  <th>Exercise</th>
-                  <th>Targets</th>
-                  <th>Rest</th>
-                  @if($canEdit)
-                    <th class="text-end">Actions</th>
-                  @endif
-                </tr>
-                </thead>
-                <tbody class="table-border-bottom-0">
-                @forelse($workout->exercises as $row)
-                  <tr wire:key="plan-exercise-{{ $row->id }}">
-                    <td>{{ $loop->iteration }}</td>
-                    <td>
-                      @if($canViewExercises)
-                        <a href="{{ route('exercises.show', ['exercise' => $row->exercise_id]) }}" class="fw-semibold">{{ $row->exercise->name }}</a>
-                      @else
-                        <span class="fw-semibold">{{ $row->exercise->name }}</span>
-                      @endif
-                      @unless($row->exercise->is_active)
-                        <span class="badge bg-label-secondary">Inactive exercise</span>
-                      @endunless
-                      @if($row->notes)
-                        <small class="d-block text-body" style="white-space: pre-line">{{ $row->notes }}</small>
-                      @endif
-                    </td>
-                    <td>{{ $row->targetSummary() }}</td>
-                    <td class="text-nowrap">{{ $row->rest_seconds === null ? '—' : Duration::format($row->rest_seconds) }}</td>
-                    @if($canEdit)
-                      <td class="text-end text-nowrap">
-                        <button type="button" class="btn btn-icon btn-sm btn-outline-secondary" title="Move up" aria-label="Move up"
-                                wire:click="moveExercise({{ $workout->id }}, {{ $row->id }}, -1)" @disabled($loop->first)>
-                          <span class="tf-icons bx bx-chevron-up"></span>
-                        </button>
-                        <button type="button" class="btn btn-icon btn-sm btn-outline-secondary" title="Move down" aria-label="Move down"
-                                wire:click="moveExercise({{ $workout->id }}, {{ $row->id }}, 1)" @disabled($loop->last)>
-                          <span class="tf-icons bx bx-chevron-down"></span>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#planExerciseModal"
-                                wire:click="openExerciseModal({{ $workout->id }}, {{ $row->id }})">Edit</button>
-                        <button type="button" class="btn btn-icon btn-sm btn-outline-danger" title="Remove" aria-label="Remove {{ $row->exercise->name }}"
-                                wire:click="removeExercise({{ $workout->id }}, {{ $row->id }})"
-                                wire:confirm="Remove {{ $row->exercise->name }} from {{ $workout->name }}?"><span class="tf-icons bx bx-trash"></span></button>
-                      </td>
-                    @endif
-                  </tr>
-                @empty
-                  <tr>
-                    <td colspan="{{ $canEdit ? 5 : 4 }}" class="text-center text-muted py-3">No exercises in this workout yet.</td>
-                  </tr>
-                @endforelse
-                </tbody>
-              </table>
-            </div>
+                </div>
+                @include('livewire.partials.set-targets')
+                @if($row->notes)
+                  <div class="px-3 pb-3 pt-2"><small class="text-muted" style="white-space: pre-line">{{ $row->notes }}</small></div>
+                @endif
+              </div>
+            @empty
+              <p class="text-muted mb-0">No exercises in this workout yet.</p>
+            @endforelse
           </div>
         </div>
       @empty

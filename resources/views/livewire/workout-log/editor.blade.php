@@ -5,22 +5,30 @@
     @php
       $cancelUrl = $log ? route('workout-logs.show', ['log' => $log->id]) : route('clients.show', ['client' => $client->id]);
     @endphp
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-      <div>
+    {{-- Header card with a back link (Stitch part 8). --}}
+    <div class="card mb-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="d-flex align-items-start gap-3" style="min-width: 0">
+        <a href="{{ $cancelUrl }}" class="btn btn-icon btn-sm btn-outline-secondary flex-shrink-0" title="Back" aria-label="Back">
+          <span class="tf-icons bx bx-arrow-back"></span>
+        </a>
+        <div style="min-width: 0">
         <h4 class="mb-0">{{ $logId ? 'Edit Workout Log' : 'Log Workout' }}</h4>
         <small class="text-muted">
           <a href="{{ route('clients.show', ['client' => $client->id]) }}">{{ $client->name }}</a>
           @if($workout) · {{ $workout->plan?->name }} › {{ $workout->name }} @endif
           @if($session) · Session {{ $session->session_date->format('D, M d, Y') }} {{ $session->timeRange() }}{{ $session->trainer?->user ? ' with '.$session->trainer->user->name : '' }} @endif
         </small>
+        </div>
       </div>
       <div class="d-flex gap-2">
-        <a href="{{ $cancelUrl }}" class="btn btn-outline-secondary">Cancel</a>
-        <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="save">
+        <a href="{{ $cancelUrl }}" class="btn btn-sm btn-outline-secondary d-none d-sm-inline-block">Cancel</a>
+        <button type="submit" class="btn btn-sm btn-primary" wire:loading.attr="disabled" wire:target="save">
           <span class="spinner-border spinner-border-sm me-1" wire:loading wire:target="save"></span>
           <i class="bx bx-check me-1" wire:loading.remove wire:target="save"></i> Save Log
         </button>
       </div>
+    </div>
     </div>
 
     @error('session') <div class="alert alert-danger py-2">{{ $message }}</div> @enderror

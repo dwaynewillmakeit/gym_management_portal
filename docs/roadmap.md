@@ -130,6 +130,10 @@ combined release. [Spec](features/admin-screens-redesign.md).
 2026-12-05, commit "Membership screens redesign"): Stitch export part 7, layout only, no data, rule or permission
 changes; part of the same combined release. [Spec](features/membership-screens-redesign.md).
 
+**After MVP 17 — Workout log, trainer, exercise, routine and group progress detail redesign**
+(Complete 2026-12-05, commit "Training detail screens redesign"): Stitch export part 8, layout only, no data, rule or
+permission changes; part of the same combined release. [Spec](features/training-detail-screens-redesign.md).
+
 ## Combined release strategy
 
 - All MVPs are development milestones on `feature/gym-app-improvements`. Nothing is deployed
