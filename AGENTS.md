@@ -129,6 +129,10 @@ the supported dev environment.
   pages); Membership Overview header with pills and Renew; training group partials (`capacity`,
   `row-actions`) and a group Log button gated by `createForGroup`; trainer dashboard
   "My assigned clients" (`Dashboard::ASSIGNED_PREVIEW`).
+  Part 5 (`docs/features/reports-catalogue-redesign.md`): report pages share the header card
+  (`livewire/reports/partials/header`, report pills per Gate ability) and figure cards
+  (`reports/partials/kpi`); wide report tables get a `d-md-none` list twin; Exercise Catalogue
+  row actions in `exercise/partials/row-actions`.
 - **Searchable dropdowns**: `<x-searchable-select>` (`resources/views/components/`) for lists with
   many entries; no select package. Any element whose visibility or classes Alpine changes needs
   `wire:ignore.self` (see `docs/ui-guidelines.md`, JavaScript and Livewire).

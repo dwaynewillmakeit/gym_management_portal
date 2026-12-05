@@ -7,9 +7,10 @@ _Last updated: 2026-12-04_
 - **MVP:** 17 — Release readiness: repository side complete, commits `e0b094d` and `ab7a02f` (starter exercises); **server steps
   next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
   ([spec](features/release-readiness.md))
-- **Last completed:** Memberships, Expenses, Training Groups and trainer dashboard redesign
-  (Stitch part 4), commit "Operations screens redesign" ([spec](features/operations-screens-redesign.md)). Before
-  that: dashboard and Financial Summary redesign (Stitch part 3), commit
+- **Last completed:** Reports and Exercise Catalogue redesign (Stitch part 5), commit "Reports and catalogue redesign"
+  ([spec](features/reports-catalogue-redesign.md)). Before that: Memberships, Expenses, Training
+  Groups and trainer dashboard redesign (Stitch part 4), commit "Operations screens redesign"
+  ([spec](features/operations-screens-redesign.md)), dashboard and Financial Summary redesign (Stitch part 3), commit
   "Dashboard and finance redesign" ([spec](features/dashboard-finance-redesign.md)), training screens
   redesign (Stitch part 2), commit "Training screens redesign"
   ([spec](features/training-screens-redesign.md)), client screens redesign
@@ -244,6 +245,12 @@ _Last updated: 2026-12-04_
   phones, "Show all" after 10; trainer dashboard "My assigned clients" with Log buttons. Defaults
   R62. 462 tests pass; desktop and phone checked in the browser. Details in the
   [spec](features/operations-screens-redesign.md).
+- **Reports and Exercise Catalogue redesign** (2026-12-04, commit "Reports and catalogue redesign"). Stitch export part 5
+  adapted to Sneat, no data, permission or CSV changes (C101): report header card with report
+  pills, figure cards with icons, share bars on the Financial Report breakdowns, phone lists for
+  the monthly, plan and trainer tables, short amounts on phones; Exercise Catalogue header with
+  count, phone cards. Defaults R63. 466 tests pass; desktop and phone checked in the browser.
+  Details in the [spec](features/reports-catalogue-redesign.md).
 
 ## Verification (MVP 17, repository side)
 
@@ -355,6 +362,9 @@ MVP 02–16 verification is recorded in their specs
 34. Product owner to confirm the operations screens defaults R62 (overview header line instead of
     the Upcoming / sales cards, member list limit, assigned clients instead of a "Log workout"
     quick action). The Finance Categories page has no section pills yet (not in the export).
+35. Product owner to confirm the reports / catalogue defaults R63 (net-first membership revenue
+    cards, no "Report ready" banner, report pills only with two or more reports). Report printing
+    was not rechecked after the redesign.
 
 ## Blockers
 
@@ -366,7 +376,7 @@ MVP 02–16 verification is recorded in their specs
 
 0. Adapt any further Stitch exports the same way (specs `client-screens-redesign.md`,
    `training-screens-redesign.md`, `dashboard-finance-redesign.md`,
-   `operations-screens-redesign.md`).
+   `operations-screens-redesign.md`, `reports-catalogue-redesign.md`).
 1. Owner: follow [deployment.md](deployment.md) section 3. Start with 3.1 (PHP 8.2+, staging
    site, production data copy, asset build), then the staging rehearsal in 3.2 with
    `php artisan release:check` and both backfill dry runs reviewed with staff. Fix anything the

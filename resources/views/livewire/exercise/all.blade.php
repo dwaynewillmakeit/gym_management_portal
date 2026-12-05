@@ -1,25 +1,34 @@
 @php use App\Enums\ExerciseListType; use App\Models\Exercise; @endphp
 <div>
+  {{-- Exercise catalogue (Stitch part 5): header with count, search with icon, cards on phones. --}}
   <div class="card">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <h5 class="mb-0">Exercise Catalogue</h5>
-      <div class="d-flex flex-wrap gap-2">
+    <div class="card-header border-bottom">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+          <h5 class="mb-1">Exercise Catalogue</h5>
+          <p class="text-muted small mb-0">
+            {{ $exercises->total() }} {{ $exercises->total() === 1 ? 'exercise' : 'exercises' }} · {{ ['active' => 'Active library', 'inactive' => 'Inactive exercises', 'all' => 'Whole library'][$statusFilter] ?? 'Active library' }}{{ $filtered && $statusFilter === 'active' ? ', filtered' : '' }}
+          </p>
+        </div>
         @if($canManage)
-          <a href="{{ route('exercises.lists') }}" class="btn btn-sm btn-outline-secondary">
-            <span class="tf-icons bx bx-list-ul"></span> Categories &amp; equipment
-          </a>
-          <button type="button" class="btn btn-sm btn-secondary" data-bs-toggle="modal"
-                  data-bs-target="#addEditExerciseModal" wire:click="openAddEditModal">
-            <span class="tf-icons bx bx-plus"></span> Add Exercise
-          </button>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('exercises.lists') }}" class="btn btn-sm btn-outline-secondary d-none d-sm-inline-block">
+              <span class="tf-icons bx bx-slider-alt me-1"></span>Categories &amp; equipment
+            </a>
+            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                    data-bs-target="#addEditExerciseModal" wire:click="openAddEditModal">
+              <span class="tf-icons bx bx-plus"></span> Add Exercise
+            </button>
+          </div>
         @endif
       </div>
-    </div>
-    <div class="card-body">
-      <div class="row g-2 mb-3">
+      <div class="row g-2">
         <div class="col-md-4">
-          <input type="text" class="form-control" placeholder="Search exercises" aria-label="Search exercises"
-                 wire:model.live.debounce.500ms="search">
+          <div class="input-group input-group-merge">
+            <span class="input-group-text"><i class="bx bx-search"></i></span>
+            <input type="text" class="form-control" placeholder="Search exercises" aria-label="Search exercises"
+                   wire:model.live.debounce.500ms="search">
+          </div>
         </div>
         @foreach([['categoryFilter', ExerciseListType::Category, 'All categories'], ['muscleFilter', ExerciseListType::MuscleGroup, 'All muscle groups'], ['equipmentFilter', ExerciseListType::Equipment, 'All equipment']] as [$prop, $type, $allLabel])
           <div class="col-md-2 col-6">
@@ -40,76 +49,87 @@
         </div>
       </div>
       @if($filtered)
-        <div class="mb-3">
+        <div class="mt-2">
           <button type="button" class="btn btn-sm btn-text-secondary p-0" wire:click="clearFilters">Clear filters</button>
         </div>
       @endif
-
-      <div class="table-responsive text-nowrap">
-        <table class="table table-hover table-sm">
-          <thead>
-          <tr>
-            <th>Exercise</th>
-            <th>Category</th>
-            <th>Muscle group</th>
-            <th>Equipment</th>
-            <th>Records</th>
-            <th>Status</th>
-            <th>Action Buttons</th>
-          </tr>
-          </thead>
-          <tbody class="table-border-bottom-0">
-          @forelse($exercises as $exercise)
-            <tr wire:key="exercise-{{ $exercise->id }}">
-              <td><a href="{{ route('exercises.show', ['exercise' => $exercise->id]) }}">{{ $exercise->name }}</a></td>
-              <td>{{ $exercise->category->name }}</td>
-              <td>{{ $exercise->muscleGroup?->name ?? '—' }}</td>
-              <td>{{ $exercise->equipment?->name ?? '—' }}</td>
-              <td>
-                @foreach($exercise->measureLabels() as $label)
-                  <span class="badge bg-label-primary">{{ $label }}</span>
-                @endforeach
-              </td>
-              <td>
-                @if($exercise->is_active)
-                  <span class="badge bg-label-success">Active</span>
-                @else
-                  <span class="badge bg-label-secondary">Inactive</span>
-                @endif
-              </td>
-              <td>
-                <a href="{{ route('exercises.show', ['exercise' => $exercise->id]) }}" class="btn btn-icon btn-sm btn-primary" title="View exercise">
-                  <span class="tf-icons bx bx-clipboard"></span>
-                </a>
-                @if($canManage)
-                  <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal"
-                          data-bs-target="#addEditExerciseModal" wire:click="openAddEditModal({{ $exercise->id }})">
-                    Edit
-                  </button>
-                  @if($exercise->is_active)
-                    <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="setActive({{ $exercise->id }}, false)"
-                            wire:confirm="Deactivate {{ $exercise->name }}? It stays in the catalogue but can no longer be added to new routines.">
-                      Deactivate
-                    </button>
-                  @else
-                    <button type="button" class="btn btn-sm btn-outline-success" wire:click="setActive({{ $exercise->id }}, true)">
-                      Activate
-                    </button>
-                  @endif
-                @endif
-              </td>
-            </tr>
-          @empty
-            <tr>
-              <td colspan="7" class="text-center text-muted py-4">
-                {{ $filtered ? 'No exercises match your filters.' : 'No exercises yet.' }}
-              </td>
-            </tr>
-          @endforelse
-          </tbody>
-        </table>
-      </div>
     </div>
+
+    @php $emptyText = $filtered ? 'No exercises match your filters.' : 'No exercises yet.'; @endphp
+
+    {{-- Desktop / tablet: table --}}
+    <div class="table-responsive text-nowrap d-none d-md-block">
+      <table class="table table-hover mb-0">
+        <thead>
+        <tr>
+          <th>Exercise</th>
+          <th>Category</th>
+          <th>Muscle group</th>
+          <th>Equipment</th>
+          <th>Records</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+        </thead>
+        <tbody class="table-border-bottom-0">
+        @forelse($exercises as $exercise)
+          <tr wire:key="exercise-{{ $exercise->id }}">
+            <td><a href="{{ route('exercises.show', ['exercise' => $exercise->id]) }}" class="fw-semibold">{{ $exercise->name }}</a></td>
+            <td><span class="badge bg-label-primary">{{ $exercise->category->name }}</span></td>
+            <td>{{ $exercise->muscleGroup?->name ?? '—' }}</td>
+            <td>{{ $exercise->equipment?->name ?? '—' }}</td>
+            <td>
+              @foreach($exercise->measureLabels() as $label)
+                <span class="badge bg-label-secondary">{{ $label }}</span>
+              @endforeach
+            </td>
+            <td>
+              <span class="badge {{ $exercise->is_active ? 'bg-label-success' : 'bg-label-secondary' }}">{{ $exercise->is_active ? 'Active' : 'Inactive' }}</span>
+            </td>
+            <td class="text-end">
+              @include('livewire.exercise.partials.row-actions')
+            </td>
+          </tr>
+        @empty
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">{{ $emptyText }}</td>
+          </tr>
+        @endforelse
+        </tbody>
+      </table>
+    </div>
+
+    {{-- Phones: one card per exercise --}}
+    <ul class="list-group list-group-flush d-md-none">
+      @forelse($exercises as $exercise)
+        <li class="list-group-item" wire:key="exercise-card-{{ $exercise->id }}">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <a href="{{ route('exercises.show', ['exercise' => $exercise->id]) }}" class="fw-semibold">{{ $exercise->name }}</a>
+              <small class="text-muted d-block">
+                {{ collect([$exercise->category->name, $exercise->muscleGroup?->name, $exercise->equipment?->name])->filter()->join(' · ') }}
+              </small>
+            </div>
+            @unless($exercise->is_active)
+              <span class="badge bg-label-secondary">Inactive</span>
+            @endunless
+          </div>
+          <div class="d-flex flex-wrap gap-1 my-2">
+            @foreach($exercise->measureLabels() as $label)
+              <span class="badge bg-label-secondary">{{ $label }}</span>
+            @endforeach
+          </div>
+          @if($canManage)
+            <div class="d-flex flex-wrap gap-2">
+              @include('livewire.exercise.partials.row-actions')
+            </div>
+          @endif
+        </li>
+      @empty
+        <li class="list-group-item text-center text-muted py-4">{{ $emptyText }}</li>
+      @endforelse
+    </ul>
+
     {{ $exercises->links() }}
   </div>
 

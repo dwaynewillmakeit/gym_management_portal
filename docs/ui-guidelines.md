@@ -243,6 +243,12 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
 - Filters on phones (Expenses, C100): a full-width outline "Filters" button (`d-md-none`) showing
   the current range toggles a Bootstrap `collapse d-md-flex` filter row; the row needs
   `wire:ignore.self` so it stays open while Livewire re-renders.
+- Figure cards (reports, C101): `reports/partials/kpi` — uppercase muted label, `avatar-sm`
+  icon in `bg-label-*` (hidden on phones), `h4` value, muted hint; optional short phone value.
+  Report pages start with `reports/partials/header` (pills only when two or more reports are
+  allowed).
+- Breakdown lists: name with share %, amount right, 6 px `progress` bar underneath (Financial
+  Report categories, plans and payment methods; Membership Overview plans).
 - Capacity: count / capacity with a 6 px `progress` bar (warning colour when full), partial
   `training-group/partials/capacity`.
 

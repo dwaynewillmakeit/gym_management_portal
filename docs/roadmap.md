@@ -118,6 +118,10 @@ combined release. [Spec](features/dashboard-finance-redesign.md).
 2026-12-04, commit "Operations screens redesign"): Stitch export part 4, layout only, no data or permission changes;
 part of the same combined release. [Spec](features/operations-screens-redesign.md).
 
+**After MVP 17 — Reports and Exercise Catalogue redesign** (Complete 2026-12-04, commit
+"Reports and catalogue redesign"): Stitch export part 5, layout only, no data, permission or CSV changes; part of the
+same combined release. [Spec](features/reports-catalogue-redesign.md).
+
 ## Combined release strategy
 
 - All MVPs are development milestones on `feature/gym-app-improvements`. Nothing is deployed
