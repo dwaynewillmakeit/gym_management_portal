@@ -29,7 +29,7 @@
               $columns = array_filter([
                 'reps' => $selected->tracks_reps ? ['Reps', 'number', '1', 'e.g. 10'] : null,
                 'weight' => $selected->tracks_weight ? ['Weight (lb)', 'number', '0.01', 'e.g. 95'] : null,
-                'duration' => $selected->tracks_duration ? ['Duration', 'text', null, 's or m:ss'] : null,
+                'duration' => $selected->tracks_duration ? ['Duration (min : sec)', null, null, null] : null, // two boxes (C107)
                 'distance' => $selected->tracks_distance ? ['Distance (m)', 'number', '1', 'e.g. 400'] : null,
               ]);
             @endphp
@@ -50,10 +50,14 @@
                     <td class="align-middle">{{ $i + 1 }}</td>
                     @foreach($columns as $key => [$label, $type, $step, $placeholder])
                       <td>
-                        <input type="{{ $type }}" class="form-control form-control-sm" wire:model="form.sets.{{ $i }}.{{ $key }}"
-                               @if($step) step="{{ $step }}" min="0" @endif placeholder="{{ $placeholder }}"
-                               aria-label="Set {{ $i + 1 }} {{ strtolower($label) }}">
-                        @error("form.sets.$i.$key") <span class="text-danger small">{{ $message }}</span> @enderror
+                        @if($key === 'duration')
+                          @include('livewire.partials.duration-input', ['model' => "form.sets.$i", 'setLabel' => 'Set '.($i + 1)])
+                        @else
+                          <input type="{{ $type }}" class="form-control form-control-sm" wire:model="form.sets.{{ $i }}.{{ $key }}"
+                                 @if($step) step="{{ $step }}" min="0" @endif placeholder="{{ $placeholder }}"
+                                 aria-label="Set {{ $i + 1 }} {{ strtolower($label) }}">
+                          @error("form.sets.$i.$key") <span class="text-danger small">{{ $message }}</span> @enderror
+                        @endif
                       </td>
                     @endforeach
                     <td class="align-middle">

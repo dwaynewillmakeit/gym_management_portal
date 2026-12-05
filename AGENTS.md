@@ -100,7 +100,9 @@ the supported dev environment.
   `AuthServiceProvider`),
   `Memberships\MembershipPeriod` (the only place membership end dates are calculated),
   `MembershipStatusResolver` (derived status; keep in step with the `Membership` / `Client` scopes),
-  `Duration` (durations stored as seconds; parses `90`, `1:30`, `1:02:03`; reuse for logging),
+  `Duration` (durations stored as seconds; set durations are entered in minutes + seconds boxes,
+  `toInputs()` / `fromInputs()` with `livewire/partials/duration-input` and set keys
+  `duration_min` / `duration_sec`, C107; `parse()` still reads `90`, `1:30`, `1:02:03`),
   `Scheduling\SessionOverlaps` (the only place session clashes for trainer / client / group are
   found), `Progress\{Period, AssessmentProgress, ExerciseProgress}` (the only place progress
   figures are calculated: periods, first vs latest measurement, best set, volume, targets met).

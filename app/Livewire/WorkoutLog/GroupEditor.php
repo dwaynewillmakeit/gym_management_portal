@@ -340,6 +340,7 @@ class GroupEditor extends Component
     foreach ($presentIds as $id) {
       foreach ($this->rows as $i => $row) {
         $errors += SetEntries::emptySetErrors($exercises->get($row['exercise_id']), $this->entries[$id][$i]['sets'] ?? [], "entries.$id.$i");
+        $errors += SetEntries::durationErrors($exercises->get($row['exercise_id']), $this->entries[$id][$i]['sets'] ?? [], "entries.$id.$i");
       }
     }
 

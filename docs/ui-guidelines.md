@@ -82,6 +82,9 @@ Content sits in `div.container-xxl.flex-grow-1.container-p-y`. Layouts expose
 - Markup: `div.mb-3` → `label.form-label` + `input.form-control` / `select.form-select` /
   `div.form-check` (+ `form-check-inline`) for radios and checkboxes. Grid with `row` / `col`
   (`col-md-6` in modals).
+- Durations: two `type="number" inputmode="numeric"` boxes (minutes : seconds) in an
+  `input-group-sm`, via `livewire/partials/duration-input` (C107); a target shows as the
+  placeholders. Never a free-text "m:ss" box.
 - Submit with `<form wire:submit="save">` or a `btn btn-primary` calling the action.
 - On success: `session()->flash('success', '...')` and `redirect()->route(...)`. The flash renders as
   a dismissible `alert alert-success` at the top of `layouts/app`.

@@ -7,8 +7,9 @@ _Last updated: 2026-12-04_
 - **MVP:** 17 — Release readiness: repository side complete, commits `e0b094d` and `ab7a02f` (starter exercises); **server steps
   next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
   ([spec](features/release-readiness.md))
-- **Last completed:** Client progress redesign (Stitch part 9), commit "Client progress redesign"
-  ([spec](features/client-progress-redesign.md)). Before that: workout log, trainer, exercise, routine and group progress detail redesign
+- **Last completed:** Set durations entered in minutes + seconds boxes (C107), commit "Enter set durations in minutes and seconds".
+  Before that: client progress redesign (Stitch part 9), commit "Client progress redesign"
+  ([spec](features/client-progress-redesign.md)), and workout log, trainer, exercise, routine and group progress detail redesign
   (Stitch part 8), commit "Training detail screens redesign" ([spec](features/training-detail-screens-redesign.md)), and
   memberships list, detail, plans, purchase and renew redesign (Stitch part 7),
   commit "Membership screens redesign" ([spec](features/membership-screens-redesign.md)), and group Log
@@ -296,6 +297,15 @@ _Last updated: 2026-12-04_
   workouts), phone lists for measurements and workouts (the tables still print). Defaults R67.
   482 tests pass; desktop and phone checked in the browser. Details in the
   [spec](features/client-progress-redesign.md).
+- **Minutes and seconds boxes for set durations** (2026-12-05, commit "Enter set durations in minutes and seconds"). Owner request
+  (C107): Log Workout, the group workout editor and the routine / plan set targets take a set
+  duration in two number boxes (minutes : seconds, number pad on phones) instead of one "s or
+  m:ss" text box; plan targets fill the boxes or show as placeholders. Shared partial
+  `livewire/partials/duration-input`, `Duration::toInputs()` / `fromInputs()`, set keys
+  `duration_min` / `duration_sec` with rules in `SetEntries::durationRules()` /
+  `durationErrors()` (0:00 and over 6 hours refused). Storage unchanged (seconds). 484 tests pass
+  (`DurationEntryTest` +2, duration cases in the routine and log tests updated); routine modal and
+  log editor checked on a phone in the browser.
 
 ## Verification (MVP 17, repository side)
 

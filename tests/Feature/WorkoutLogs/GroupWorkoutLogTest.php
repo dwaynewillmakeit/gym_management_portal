@@ -90,7 +90,7 @@ class GroupWorkoutLogTest extends TestCase
             ->assertSet('memberIds', [$a, $b, $c])
             ->assertSet('name', 'Circuit')
             ->assertSet('activeMemberId', $a)
-            ->assertSet("entries.$a.0.sets.0", ['reps' => '12', 'weight' => '20', 'duration' => '', 'distance' => ''])
+            ->assertSet("entries.$a.0.sets.0", ['reps' => '12', 'weight' => '20', 'duration_min' => '', 'duration_sec' => '', 'distance' => ''])
             ->set("present.$b", false) // absent: no log
             ->set("entries.$a.0.sets.1.reps", '8')
             ->set("memberNotes.$a", 'Strong today')
@@ -160,14 +160,14 @@ class GroupWorkoutLogTest extends TestCase
             ->call('removeSet', $a, 0, 0)
             ->set("entries.$a.0.sets.0.reps", '15')
             ->call('copyToAll', 0)
-            ->assertSet("entries.$b.0.sets", [['reps' => '15', 'weight' => '25', 'duration' => '', 'distance' => '']])
+            ->assertSet("entries.$b.0.sets", [['reps' => '15', 'weight' => '25', 'duration_min' => '', 'duration_sec' => '', 'distance' => '']])
             ->assertSet("targets.$b.0.0.target_reps", 10)
             ->assertSet("entries.$c.0.sets.0.reps", '12') // absent members are left alone
             ->set('addExerciseId', (string) $plank->id)
             ->call('addExercise')
             ->assertCount("entries.$b", 2)
-            ->set("entries.$a.1.sets.0.duration", '1:00')
-            ->set("entries.$b.1.sets.0.duration", '45')
+            ->set("entries.$a.1.sets.0.duration_min", '1')
+            ->set("entries.$b.1.sets.0.duration_sec", '45')
             ->call('save')
             ->assertHasNoErrors();
 

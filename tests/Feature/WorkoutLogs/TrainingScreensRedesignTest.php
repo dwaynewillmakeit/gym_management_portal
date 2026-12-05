@@ -94,7 +94,7 @@ class TrainingScreensRedesignTest extends TestCase
             ->assertSet('planId', null)
             ->assertSet('rows.0.plan_exercise_id', null)
             ->assertSet('rows.0.targets.2.target_reps', 8)
-            ->assertSet('entries.0.sets.1', ['reps' => '10', 'weight' => '75', 'duration' => '', 'distance' => '', 'done' => false])
+            ->assertSet('entries.0.sets.1', ['reps' => '10', 'weight' => '75', 'duration_min' => '', 'duration_sec' => '', 'distance' => '', 'done' => false])
             ->call('save')->assertHasNoErrors();
 
         $log = WorkoutLog::sole();

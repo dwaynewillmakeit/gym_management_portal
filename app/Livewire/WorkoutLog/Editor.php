@@ -301,6 +301,7 @@ class Editor extends Component
     // Each set needs a value for at least one measure the exercise tracks.
     foreach ($this->rows as $i => $row) {
       $errors += SetEntries::emptySetErrors($exercises->get($row['exercise_id']), $this->entries[$i]['sets'] ?? [], "entries.$i");
+      $errors += SetEntries::durationErrors($exercises->get($row['exercise_id']), $this->entries[$i]['sets'] ?? [], "entries.$i");
     }
 
     if ($errors) {

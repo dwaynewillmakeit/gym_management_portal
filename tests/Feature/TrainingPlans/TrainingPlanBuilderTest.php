@@ -144,14 +144,14 @@ class TrainingPlanBuilderTest extends TestCase
         $routineRow = $routine->exercises()->sole();
         Livewire::actingAs($this->user)->test(RoutineShow::class, ['routine' => $routine])
             ->call('openExerciseModal', $routineRow->id)
-            ->set('form.sets', [['reps' => '5', 'weight' => '200', 'duration' => '', 'distance' => '']])
+            ->set('form.sets', [['reps' => '5', 'weight' => '200', 'duration_min' => '', 'duration_sec' => '', 'distance' => '']])
             ->call('saveExercise')->assertHasNoErrors();
         $this->assertSame('2 sets: 12 / 10 reps · 95 / 105 lb', $copy->fresh()->load('sets', 'exercise')->targetSummary());
 
         // …and editing the plan doesn't change the routine.
         $this->show($plan)
             ->call('openExerciseModal', $workout->id, $copy->id)
-            ->set('form.sets', [['reps' => '20', 'weight' => '', 'duration' => '', 'distance' => '']])
+            ->set('form.sets', [['reps' => '20', 'weight' => '', 'duration_min' => '', 'duration_sec' => '', 'distance' => '']])
             ->call('saveExercise')->assertHasNoErrors();
         $this->assertSame([20], $copy->fresh()->sets->pluck('target_reps')->all());
         $this->assertSame([5], $routineRow->fresh()->sets->pluck('target_reps')->all());
@@ -213,7 +213,7 @@ class TrainingPlanBuilderTest extends TestCase
         $this->show($plan)->call('openWorkoutModal')->set('workoutName', 'Day A')->call('saveWorkout');
         $workout = $plan->workouts()->sole();
         $squat = Exercise::factory()->create();
-        $row = [['reps' => '8', 'weight' => '135', 'duration' => '', 'distance' => '']];
+        $row = [['reps' => '8', 'weight' => '135', 'duration_min' => '', 'duration_sec' => '', 'distance' => '']];
 
         foreach ([$squat, $squat] as $exercise) {
             $this->show($plan)->call('openExerciseModal', $workout->id)
@@ -224,7 +224,7 @@ class TrainingPlanBuilderTest extends TestCase
 
         $this->show($plan)->call('openExerciseModal', $workout->id)
             ->set('form.exercise_id', (string) $squat->id)
-            ->set('form.sets', [['reps' => '0', 'weight' => '', 'duration' => '', 'distance' => '']])
+            ->set('form.sets', [['reps' => '0', 'weight' => '', 'duration_min' => '', 'duration_sec' => '', 'distance' => '']])
             ->call('saveExercise')->assertHasErrors('form.sets.0.reps');
 
         $this->show($plan)->call('moveExercise', $workout->id, $second->id, -1);

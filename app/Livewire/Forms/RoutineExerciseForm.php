@@ -5,6 +5,8 @@ namespace App\Livewire\Forms;
 use App\Models\Exercise;
 use App\Models\RoutineExercise;
 use App\Support\Duration;
+use App\Support\WorkoutLogs\SetEntries;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
 use Livewire\Form;
 
@@ -16,7 +18,7 @@ class RoutineExerciseForm extends Form
 {
   public const DURATION_MAX = 21600; // 6 hours
 
-  private const BLANK_SET = ['reps' => '', 'weight' => '', 'duration' => '', 'distance' => ''];
+  private const BLANK_SET = SetEntries::BLANK_SET;
 
   /** Exercise the routine row already uses (kept even if deactivated later). */
   protected ?int $keepExerciseId = null;
@@ -36,7 +38,8 @@ class RoutineExerciseForm extends Form
     $this->sets = $row->sets->map(fn ($set) => [
       'reps' => $set->target_reps === null ? '' : (string) $set->target_reps,
       'weight' => $set->target_weight === null ? '' : rtrim(rtrim((string) $set->target_weight, '0'), '.'),
-      'duration' => Duration::forInput($set->target_duration_seconds),
+      'duration_min' => Duration::toInputs($set->target_duration_seconds)['min'],
+      'duration_sec' => Duration::toInputs($set->target_duration_seconds)['sec'],
       'distance' => $set->target_distance_m === null ? '' : (string) $set->target_distance_m,
     ])->values()->all() ?: [self::BLANK_SET];
   }
@@ -71,14 +74,7 @@ class RoutineExerciseForm extends Form
       'sets' => ['required', 'array', 'min:1', 'max:' . RoutineExercise::MAX_SETS],
       'sets.*.reps' => ['nullable', 'integer', 'min:1', 'max:1000'],
       'sets.*.weight' => ['nullable', 'numeric', 'min:0', 'max:2000', 'decimal:0,2'],
-      'sets.*.duration' => ['nullable', 'string', function ($attribute, $value, $fail) {
-        $seconds = Duration::parse($value);
-        if ($seconds === null) {
-          $fail('Use seconds, m:ss or h:mm:ss.');
-        } elseif ($seconds < 1 || $seconds > self::DURATION_MAX) {
-          $fail('Between 1 second and 6 hours.');
-        }
-      }],
+    ] + SetEntries::durationRules('sets.*') + [
       'sets.*.distance' => ['nullable', 'integer', 'min:1', 'max:100000'],
     ];
   }
@@ -91,6 +87,8 @@ class RoutineExerciseForm extends Form
       'sets.*.reps.*' => 'Whole number, 1–1000.',
       'sets.*.weight.*' => '0–2000 lb, up to 2 decimals.',
       'sets.*.distance.*' => 'Whole metres, 1–100,000.',
+      'sets.*.duration_min.*' => 'Whole minutes, 0–' . Duration::MINUTES_MAX . '.',
+      'sets.*.duration_sec.*' => 'Seconds, 0–59.',
       'sets.max' => 'At most ' . RoutineExercise::MAX_SETS . ' sets.',
     ];
   }
@@ -106,6 +104,9 @@ class RoutineExerciseForm extends Form
 
     $exercise = Exercise::findOrFail((int) $data['exercise_id']);
     $notes = trim((string) $data['notes']);
+    if ($errors = SetEntries::durationErrors($exercise, $data['sets'], 'form')) {
+      throw ValidationException::withMessages($errors);
+    }
 
     $sets = [];
     foreach ($data['sets'] as $row) {
@@ -113,7 +114,7 @@ class RoutineExerciseForm extends Form
         'target_reps' => $exercise->tracks_reps ? $this->intOrNull($row['reps'] ?? null) : null,
         'target_weight' => $exercise->tracks_weight && ($row['weight'] ?? '') !== '' && $row['weight'] !== null
           ? number_format((float) $row['weight'], 2, '.', '') : null,
-        'target_duration_seconds' => $exercise->tracks_duration ? Duration::parse($row['duration'] ?? null) : null,
+        'target_duration_seconds' => $exercise->tracks_duration ? Duration::fromInputs($row['duration_min'] ?? null, $row['duration_sec'] ?? null) : null,
         'target_distance_m' => $exercise->tracks_distance ? $this->intOrNull($row['distance'] ?? null) : null,
       ];
     }

@@ -109,7 +109,7 @@
             $inputs = [
               'tracks_reps' => ['reps', 'number', '1'],
               'tracks_weight' => ['weight', 'number', '0.01'],
-              'tracks_duration' => ['duration', 'text', null],
+              'tracks_duration' => ['duration', null, null], // min / sec boxes (C107)
               'tracks_distance' => ['distance', 'number', '1'],
             ];
             $hasTargets = collect($row['targets'])->flatten()->filter(fn ($v) => $v !== null)->isNotEmpty();
@@ -161,12 +161,16 @@
                     @foreach($tracked as $flag => [$column, $targetColumn, $label])
                       @php [$key, $type, $step] = $inputs[$flag]; $targetValue = $target[$targetColumn] ?? null; @endphp
                       <td style="min-width: 5.5rem">
-                        <input type="{{ $type }}" class="form-control form-control-sm @error("entries.$i.sets.$j.$key") is-invalid @enderror"
-                               wire:model="entries.{{ $i }}.sets.{{ $j }}.{{ $key }}"
-                               @if($step) step="{{ $step }}" min="0" @endif
-                               placeholder="{{ $targetValue !== null ? WorkoutLogExercise::display($targetColumn, $targetValue) : ($key === 'duration' ? 's or m:ss' : '') }}"
-                               aria-label="Set {{ $j + 1 }} {{ strtolower($label) }}">
-                        @error("entries.$i.sets.$j.$key") <span class="text-danger small d-block">{{ $message }}</span> @enderror
+                        @if($flag === 'tracks_duration')
+                          @include('livewire.partials.duration-input', ['model' => "entries.$i.sets.$j", 'setLabel' => 'Set '.($j + 1), 'target' => $targetValue])
+                        @else
+                          <input type="{{ $type }}" class="form-control form-control-sm @error("entries.$i.sets.$j.$key") is-invalid @enderror"
+                                 wire:model="entries.{{ $i }}.sets.{{ $j }}.{{ $key }}"
+                                 @if($step) step="{{ $step }}" min="0" @endif
+                                 placeholder="{{ $targetValue !== null ? WorkoutLogExercise::display($targetColumn, $targetValue) : '' }}"
+                                 aria-label="Set {{ $j + 1 }} {{ strtolower($label) }}">
+                          @error("entries.$i.sets.$j.$key") <span class="text-danger small d-block">{{ $message }}</span> @enderror
+                        @endif
                       </td>
                     @endforeach
                     <td class="text-center align-middle">

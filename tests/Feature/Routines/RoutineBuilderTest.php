@@ -49,9 +49,9 @@ class RoutineBuilderTest extends TestCase
         $bench = Exercise::factory()->create(['name' => 'Bench press']); // reps + weight
 
         $this->addExercise($bench, [
-            ['reps' => '12', 'weight' => '95', 'duration' => '', 'distance' => ''],
-            ['reps' => '10', 'weight' => '105.5', 'duration' => '', 'distance' => ''],
-            ['reps' => '8', 'weight' => '', 'duration' => '', 'distance' => ''],
+            ['reps' => '12', 'weight' => '95', 'duration_min' => '', 'duration_sec' => '', 'distance' => ''],
+            ['reps' => '10', 'weight' => '105.5', 'duration_min' => '', 'duration_sec' => '', 'distance' => ''],
+            ['reps' => '8', 'weight' => '', 'duration_min' => '', 'duration_sec' => '', 'distance' => ''],
         ], ['rest_seconds' => '90', 'notes' => ' Pause at the bottom '])
             ->assertHasNoErrors()
             ->assertRedirect(route('routines.show', ['routine' => $this->routine->id]));
@@ -66,13 +66,13 @@ class RoutineBuilderTest extends TestCase
         $this->assertSame('3 sets: 12 / 10 / 8 reps · 95 / 105.5 / – lb', $row->targetSummary());
     }
 
-    public function test_untracked_measures_are_cleared_and_duration_formats_parse(): void
+    public function test_untracked_measures_are_cleared_and_duration_boxes_combine(): void
     {
         $plank = Exercise::factory()->create(['tracks_reps' => false, 'tracks_weight' => false, 'tracks_duration' => true]);
 
         $this->addExercise($plank, [
-            ['reps' => '10', 'weight' => '50', 'duration' => '1:30', 'distance' => '400'],
-            ['reps' => '', 'weight' => '', 'duration' => '45', 'distance' => ''],
+            ['reps' => '10', 'weight' => '50', 'duration_min' => '1', 'duration_sec' => '30', 'distance' => '400'],
+            ['reps' => '', 'weight' => '', 'duration_min' => '', 'duration_sec' => '45', 'distance' => ''],
         ])->assertHasNoErrors();
 
         $sets = $this->routine->exercises()->sole()->sets;
@@ -91,18 +91,23 @@ class RoutineBuilderTest extends TestCase
         $this->builder()->call('openExerciseModal')->call('saveExercise')
             ->assertHasErrors(['form.exercise_id' => 'required']);
 
-        $this->addExercise($inactive, [['reps' => '5', 'weight' => '', 'duration' => '', 'distance' => '']])
+        $this->addExercise($inactive, [['reps' => '5', 'weight' => '', 'duration_min' => '', 'duration_sec' => '', 'distance' => '']])
             ->assertHasErrors(['form.exercise_id' => 'exists']);
 
-        $this->addExercise($bench, [['reps' => '0', 'weight' => '2500', 'duration' => '', 'distance' => '']], ['rest_seconds' => '4000'])
+        $this->addExercise($bench, [['reps' => '0', 'weight' => '2500', 'duration_min' => '', 'duration_sec' => '', 'distance' => '']], ['rest_seconds' => '4000'])
             ->assertHasErrors(['form.sets.0.reps', 'form.sets.0.weight', 'form.rest_seconds']);
 
-        $this->addExercise($run, [['reps' => '', 'weight' => '', 'duration' => '1:75', 'distance' => '0']])
-            ->assertHasErrors(['form.sets.0.duration', 'form.sets.0.distance']);
+        $this->addExercise($run, [['reps' => '', 'weight' => '', 'duration_min' => '1', 'duration_sec' => '75', 'distance' => '0']])
+            ->assertHasErrors(['form.sets.0.duration_sec', 'form.sets.0.distance']);
+        // The boxes alone allow 0:00 and over 6 hours; the total is checked too (C107).
+        $this->addExercise($run, [['reps' => '', 'weight' => '', 'duration_min' => '0', 'duration_sec' => '0', 'distance' => '']])
+            ->assertHasErrors(['form.sets.0.duration_min']);
+        $this->addExercise($run, [['reps' => '', 'weight' => '', 'duration_min' => '360', 'duration_sec' => '1', 'distance' => '']])
+            ->assertHasErrors(['form.sets.0.duration_min']);
 
         $this->addExercise($bench, [])->assertHasErrors(['form.sets']);
 
-        $tooMany = array_fill(0, RoutineExercise::MAX_SETS + 1, ['reps' => '5', 'weight' => '', 'duration' => '', 'distance' => '']);
+        $tooMany = array_fill(0, RoutineExercise::MAX_SETS + 1, ['reps' => '5', 'weight' => '', 'duration_min' => '', 'duration_sec' => '', 'distance' => '']);
         $this->addExercise($bench, $tooMany)->assertHasErrors(['form.sets' => 'max']);
 
         $this->assertSame(0, $this->routine->exercises()->count());
@@ -129,8 +134,8 @@ class RoutineBuilderTest extends TestCase
     {
         $exercise = Exercise::factory()->create(['name' => 'Old favourite']);
         $this->addExercise($exercise, [
-            ['reps' => '10', 'weight' => '', 'duration' => '', 'distance' => ''],
-            ['reps' => '10', 'weight' => '', 'duration' => '', 'distance' => ''],
+            ['reps' => '10', 'weight' => '', 'duration_min' => '', 'duration_sec' => '', 'distance' => ''],
+            ['reps' => '10', 'weight' => '', 'duration_min' => '', 'duration_sec' => '', 'distance' => ''],
         ])->assertHasNoErrors();
         $row = $this->routine->exercises()->sole();
         $exercise->forceFill(['is_active' => false])->save();
@@ -140,7 +145,7 @@ class RoutineBuilderTest extends TestCase
             ->call('openExerciseModal', $row->id)
             ->assertSet('form.exercise_id', (string) $exercise->id)
             ->assertSee('Old favourite (inactive)')
-            ->set('form.sets', [['reps' => '15', 'weight' => '', 'duration' => '', 'distance' => '']])
+            ->set('form.sets', [['reps' => '15', 'weight' => '', 'duration_min' => '', 'duration_sec' => '', 'distance' => '']])
             ->call('saveExercise')
             ->assertHasNoErrors();
 
@@ -151,7 +156,7 @@ class RoutineBuilderTest extends TestCase
     {
         $a = Exercise::factory()->create(['name' => 'Squat']);
         $b = Exercise::factory()->create(['name' => 'Lunge']);
-        $set = [['reps' => '10', 'weight' => '', 'duration' => '', 'distance' => '']];
+        $set = [['reps' => '10', 'weight' => '', 'duration_min' => '', 'duration_sec' => '', 'distance' => '']];
         $this->addExercise($a, $set);
         $this->addExercise($b, $set);
         $this->addExercise($a, $set);
@@ -189,7 +194,7 @@ class RoutineBuilderTest extends TestCase
             ->assertHasErrors('routine');
         $this->assertNotSoftDeleted($row);
 
-        $this->addExercise($exercise, [['reps' => '5', 'weight' => '', 'duration' => '', 'distance' => '']])
+        $this->addExercise($exercise, [['reps' => '5', 'weight' => '', 'duration_min' => '', 'duration_sec' => '', 'distance' => '']])
             ->assertHasErrors('routine');
         $this->assertSame(1, $this->routine->exercises()->count());
 

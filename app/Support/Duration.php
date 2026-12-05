@@ -48,6 +48,34 @@ class Duration
             : sprintf('%d:%02d', $m, $s);
     }
 
+    /** Largest minutes value for the minutes box (6 hours). */
+    public const MINUTES_MAX = 360;
+
+    /**
+     * Set durations are entered in two number boxes, minutes and seconds (C107):
+     * 90 seconds becomes ['min' => '1', 'sec' => '30']; null gives two blanks.
+     */
+    public static function toInputs(?int $seconds): array
+    {
+        if ($seconds === null) {
+            return ['min' => '', 'sec' => ''];
+        }
+
+        return ['min' => (string) intdiv($seconds, 60), 'sec' => (string) ($seconds % 60)];
+    }
+
+    /** Seconds from the minutes and seconds boxes; null when both are blank. */
+    public static function fromInputs($minutes, $seconds): ?int
+    {
+        $minutes = trim((string) $minutes);
+        $seconds = trim((string) $seconds);
+        if ($minutes === '' && $seconds === '') {
+            return null;
+        }
+
+        return (int) $minutes * 60 + (int) $seconds;
+    }
+
     /** Value for an input box: "90" stays readable as "1:30". */
     public static function forInput(?int $seconds): string
     {

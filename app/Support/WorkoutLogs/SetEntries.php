@@ -8,19 +8,20 @@ use App\Support\Duration;
 
 /**
  * Set input rules and conversions shared by the individual and group workout
- * log editors (R43). Inputs are strings keyed reps / weight / duration /
- * distance; stored values use the workout_log_sets columns.
+ * log editors (R43). Inputs are strings keyed reps / weight / duration_min /
+ * duration_sec / distance (durations in two number boxes, C107); stored values use the
+ * workout_log_sets columns.
  */
 class SetEntries
 {
-    public const BLANK_SET = ['reps' => '', 'weight' => '', 'duration' => '', 'distance' => ''];
+    public const BLANK_SET = ['reps' => '', 'weight' => '', 'duration_min' => '', 'duration_sec' => '', 'distance' => ''];
 
-    /** Measure flag => input key. */
+    /** Measure flag => input keys. */
     public const INPUTS = [
-        'tracks_reps' => 'reps',
-        'tracks_weight' => 'weight',
-        'tracks_duration' => 'duration',
-        'tracks_distance' => 'distance',
+        'tracks_reps' => ['reps'],
+        'tracks_weight' => ['weight'],
+        'tracks_duration' => ['duration_min', 'duration_sec'],
+        'tracks_distance' => ['distance'],
     ];
 
     /** Rules for one exercise entry (notes + sets) at $base, e.g. "entries.0". */
@@ -31,14 +32,7 @@ class SetEntries
             "$base.sets" => ['required', 'array', 'min:1', 'max:' . $maxSets],
             "$base.sets.*.reps" => ['nullable', 'integer', 'min:0', 'max:1000'],
             "$base.sets.*.weight" => ['nullable', 'numeric', 'min:0', 'max:2000', 'decimal:0,2'],
-            "$base.sets.*.duration" => ['nullable', 'string', function ($attribute, $value, $fail) {
-                $seconds = Duration::parse($value);
-                if ($seconds === null) {
-                    $fail('Use seconds, m:ss or h:mm:ss.');
-                } elseif ($seconds < 1 || $seconds > RoutineExerciseForm::DURATION_MAX) {
-                    $fail('Between 1 second and 6 hours.');
-                }
-            }],
+        ] + self::durationRules("$base.sets.*") + [
             "$base.sets.*.distance" => ['nullable', 'integer', 'min:1', 'max:100000'],
             "$base.sets.*.done" => ['nullable', 'boolean'],
         ];
@@ -51,8 +45,36 @@ class SetEntries
             "$pattern.sets.*.reps.*" => 'Whole number, 0–1000.',
             "$pattern.sets.*.weight.*" => '0–2000 lb, up to 2 decimals.',
             "$pattern.sets.*.distance.*" => 'Whole metres, 1–100,000.',
+            "$pattern.sets.*.duration_min.*" => 'Whole minutes, 0–' . Duration::MINUTES_MAX . '.',
+            "$pattern.sets.*.duration_sec.*" => 'Seconds, 0–59.',
             "$pattern.sets.max" => 'At most ' . $maxSets . ' sets.',
         ];
+    }
+
+    /** Rules for the minutes / seconds boxes of sets matching $sets, e.g. "entries.0.sets.*" (C107). */
+    public static function durationRules(string $sets): array
+    {
+        return [
+            "$sets.duration_min" => ['nullable', 'integer', 'min:0', 'max:' . Duration::MINUTES_MAX],
+            "$sets.duration_sec" => ['nullable', 'integer', 'min:0', 'max:59'],
+        ];
+    }
+
+    /** "$base.sets.$j.duration_min" errors for a duration of 0 or over 6 hours (the boxes alone allow both). */
+    public static function durationErrors(?Exercise $exercise, array $sets, string $base): array
+    {
+        $errors = [];
+        if (! $exercise?->tracks_duration) {
+            return $errors;
+        }
+        foreach (array_values($sets) as $j => $set) {
+            $seconds = Duration::fromInputs($set['duration_min'] ?? null, $set['duration_sec'] ?? null);
+            if ($seconds !== null && ($seconds < 1 || $seconds > RoutineExerciseForm::DURATION_MAX)) {
+                $errors["$base.sets.$j.duration_min"] = ['Between 1 second and 6 hours.'];
+            }
+        }
+
+        return $errors;
     }
 
     /** "$base.sets.$j" errors for sets with no value in a measure the exercise tracks. */
@@ -60,7 +82,8 @@ class SetEntries
     {
         $errors = [];
         foreach (array_values($sets) as $j => $set) {
-            $filled = collect(self::INPUTS)->contains(fn ($input, $flag) => $exercise?->{$flag} && trim((string) ($set[$input] ?? '')) !== '');
+            $filled = collect(self::INPUTS)->contains(fn ($inputs, $flag) => $exercise?->{$flag}
+                && collect($inputs)->contains(fn ($input) => trim((string) ($set[$input] ?? '')) !== ''));
             if (! $filled) {
                 $errors["$base.sets.$j"] = ['Enter a value or remove the set.'];
             }
@@ -79,7 +102,7 @@ class SetEntries
                 'reps' => $exercise->tracks_reps ? self::intOrNull($set['reps'] ?? null) : null,
                 'weight' => $exercise->tracks_weight && trim((string) ($set['weight'] ?? '')) !== ''
                     ? number_format((float) $set['weight'], 2, '.', '') : null,
-                'duration_seconds' => $exercise->tracks_duration ? Duration::parse($set['duration'] ?? null) : null,
+                'duration_seconds' => $exercise->tracks_duration ? Duration::fromInputs($set['duration_min'] ?? null, $set['duration_sec'] ?? null) : null,
                 'distance_m' => $exercise->tracks_distance ? self::intOrNull($set['distance'] ?? null) : null,
                 // The Done tick (C93) exists only where the editor sends it; otherwise not recorded.
                 'is_completed' => isset($set['done']) ? (bool) $set['done'] : null,
@@ -103,7 +126,8 @@ class SetEntries
         return [
             'reps' => $reps === null ? '' : (string) $reps,
             'weight' => $weight === null ? '' : rtrim(rtrim((string) $weight, '0'), '.'),
-            'duration' => Duration::forInput($values[$prefix . 'duration_seconds'] ?? null),
+            'duration_min' => ($duration = Duration::toInputs($values[$prefix . 'duration_seconds'] ?? null))['min'],
+            'duration_sec' => $duration['sec'],
             'distance' => $distance === null ? '' : (string) $distance,
         ];
     }
