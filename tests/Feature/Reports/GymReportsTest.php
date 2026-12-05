@@ -197,7 +197,7 @@ class GymReportsTest extends TestCase
         $user = $this->userWithPermissions('view reports', 'view memberships');
         $this->actingAs($user)->get(route('reports.memberships'))->assertOk()->assertSee('Membership Report')->assertDontSee('1,234.00');
         $csv = $this->csv(Livewire::actingAs($user)->test(Memberships::class)->call('exportCsv'));
-        $this->assertStringContainsString('"Purchases sold",1', $csv);
+        $this->assertStringContainsString('"New memberships sold",1', $csv);
         $this->assertStringNotContainsString('1234.00', $csv);
 
         $user->givePermissionTo('view payment records');

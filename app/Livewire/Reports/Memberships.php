@@ -34,7 +34,7 @@ class Memberships extends Component
       ['Expiring soon', $r['status']['expiring']],
       ['Upcoming', $r['status']['upcoming']],
       ['Expired', $r['status']['expired']],
-      ['Purchases sold', $r['purchases']],
+      ['New memberships sold', $r['purchases']],
       ['Renewals sold', $r['renewals']],
       ['Cancellations', $r['cancellations']],
       ['Refunds', $r['refunds']],
@@ -47,7 +47,7 @@ class Memberships extends Component
     $rows[] = ["Renewed within {$r['graceDays']} days", $r['renewal']['renewed']];
     $rows[] = ['Renewal rate %', $r['renewal']['rate']];
     $rows[] = [];
-    $rows[] = ['Month', 'Purchases', 'Renewals', 'Cancellations'];
+    $rows[] = ['Month', 'New memberships', 'Renewals', 'Cancellations'];
     foreach ($r['monthly'] as $m) {
       $rows[] = [$m['month']->format('Y-m'), $m['purchases'], $m['renewals'], $m['cancellations']];
     }
@@ -71,7 +71,7 @@ class Memberships extends Component
       'canSeeMoney' => $this->canSeeMoney(),
       'chart' => count($report['monthly']) > 1 ? $this->barChart(
         [
-          ['name' => 'Purchases', 'data' => array_column($report['monthly'], 'purchases')],
+          ['name' => 'New memberships', 'data' => array_column($report['monthly'], 'purchases')],
           ['name' => 'Renewals', 'data' => array_column($report['monthly'], 'renewals')],
           ['name' => 'Cancellations', 'data' => array_column($report['monthly'], 'cancellations')],
         ],

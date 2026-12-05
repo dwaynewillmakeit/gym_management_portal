@@ -139,6 +139,9 @@ the supported dev environment.
   Part 6 (`docs/features/admin-screens-redesign.md`): admin pages share the pills partial
   (`livewire/admin/partials/section-pills`, permission-aware); Users status filter and counts in
   view data; Roles `withCount('users')`; audit changed fields in `admin/partials/audit-changes`.
+  Part 7 (`docs/features/membership-screens-redesign.md`): Overview, All Memberships and Plans
+  share `livewire/membership/partials/section-pills` (permission-aware); membership row actions,
+  date filters and plan status / actions are partials in `membership/partials/`.
 - **Searchable dropdowns**: `<x-searchable-select>` (`resources/views/components/`) for lists with
   many entries; no select package. Any element whose visibility or classes Alpine changes needs
   `wire:ignore.self` (see `docs/ui-guidelines.md`, JavaScript and Livewire).

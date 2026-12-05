@@ -80,7 +80,6 @@ class Overview extends Component
         ->selectRaw('plan_name, count(*) as total')
         ->groupBy('plan_name')->orderByDesc('total')->get(),
       'canPurchase' => auth()->user()->can('purchase', Membership::class),
-      'canViewPlans' => auth()->user()->can('viewAny', \App\Models\MembershipPlan::class),
     ])->extends('layouts.app');
   }
 

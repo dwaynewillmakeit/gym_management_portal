@@ -1,6 +1,17 @@
 @php use App\Support\Money; @endphp
 <div>
-  <h4 class="py-2 mb-3">{{ $renewal ? 'Renew Membership' : 'Purchase Membership' }}</h4>
+  {{-- Page title with a back link (Stitch part 7): renewals go back to the client, purchases to the membership list. --}}
+  @php
+    $backUrl = $renewal && $client
+      ? route('clients.show', ['client' => $client->id])
+      : (auth()->user()->can('viewAny', \App\Models\Membership::class) ? route('memberships.all') : route('dashboard'));
+  @endphp
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{{ $backUrl }}" class="btn btn-icon btn-sm btn-outline-secondary" title="Back" aria-label="Back">
+      <span class="tf-icons bx bx-arrow-back"></span>
+    </a>
+    <h4 class="mb-0">{{ $renewal ? 'Renew Membership' : 'Sell Membership' }}</h4>
+  </div>
 
   <form wire:submit="save">
     <div class="row">
@@ -38,7 +49,11 @@
 
               @if($renewal && $previous)
                 <hr>
-                <div class="row">
+                <small class="text-muted d-sm-none">
+                  Previous: {{ $previous->plan_name }} · {{ $previous->start_date->format('M d') }} – {{ $previous->end_date->format('M d, Y') }} · {{ Money::format($previous->agreed_price) }}
+                  <span class="badge {{ $previous->status()->badgeClass() }} ms-1">{{ $previous->status()->label() }}</span>
+                </small>
+                <div class="row d-none d-sm-flex">
                   <div class="col-sm-6 col-md-3 mb-2">
                     <small class="text-muted d-block">Previous plan</small>
                     <span>{{ $previous->plan_name }}</span>
@@ -68,8 +83,11 @@
               @endif
             @else
               <label for="client-search" class="form-label">Search for a client</label>
-              <input type="text" id="client-search" class="form-control" placeholder="Name, email or phone"
-                     wire:model.live.debounce.400ms="clientSearch" autocomplete="off">
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="bx bx-search"></i></span>
+                <input type="text" id="client-search" class="form-control" placeholder="Name, email or phone"
+                       wire:model.live.debounce.400ms="clientSearch" autocomplete="off">
+              </div>
               <div wire:loading wire:target="clientSearch" class="small text-muted mt-1">Searching...</div>
               @if($searchResults->isNotEmpty())
                 <div class="list-group mt-2">
@@ -237,7 +255,7 @@
               <span wire:loading wire:target="save" class="spinner-border spinner-border-sm me-1"></span>
               Confirm Membership &amp; Payment
             </button>
-            <small class="text-muted d-block mt-2">Receipts (PDF) will be added in a later release.</small>
+            <small class="text-muted d-block mt-2">The receipt PDF is on the membership page after you confirm.</small>
           </div>
         </div>
       </div>

@@ -11,7 +11,7 @@
             @endcan
           @else
             @can('purchase memberships')
-              <a href="{{ route('memberships.purchase', ['client' => $client->id]) }}" class="btn btn-sm btn-secondary">Purchase Membership</a>
+              <a href="{{ route('memberships.purchase', ['client' => $client->id]) }}" class="btn btn-sm btn-secondary">Sell Membership</a>
             @endcan
           @endif
         </div>

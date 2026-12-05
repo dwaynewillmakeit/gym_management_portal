@@ -183,7 +183,7 @@ class MembershipScreensTest extends TestCase
         $empty = Client::factory()->create();
         $this->actingAs($this->userWithPermissions('view clients', 'view memberships', 'purchase memberships'))
             ->get(route('clients.show', ['client' => $empty->id]))
-            ->assertOk()->assertSee('This client has no membership yet.')->assertSee('Purchase Membership');
+            ->assertOk()->assertSee('This client has no membership yet.')->assertSee('Sell Membership');
     }
 
     // ----- Overview -----

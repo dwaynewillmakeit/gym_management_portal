@@ -46,7 +46,7 @@ class Purchase extends Component
     if ($this->renewal) {
       $this->authorize('renew', [Membership::class, $client]);
       if (! $client->memberships()->exists()) {
-        session()->flash('success', 'This client has no previous membership. Use Purchase Membership instead.');
+        session()->flash('success', 'This client has no previous membership. Use Sell Membership instead.');
         $this->redirectRoute('memberships.purchase', ['client' => $client->id]);
 
         return;
@@ -155,7 +155,7 @@ class Purchase extends Component
       $this->renewal ? Membership::SOURCE_RENEWAL : Membership::SOURCE_PURCHASE,
     );
 
-    session()->flash('success', ($this->renewal ? 'Membership renewed' : 'Membership purchased') . ' and payment recorded.');
+    session()->flash('success', ($this->renewal ? 'Membership renewed' : 'Membership sold') . ' and payment recorded.');
 
     return redirect()->route('memberships.show', ['membership' => $membership->id]);
   }

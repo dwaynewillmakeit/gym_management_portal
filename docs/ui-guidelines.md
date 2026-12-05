@@ -235,7 +235,8 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
   bottom of the page header card, the current page `active`, each link only when the user may open
   that page; they scroll sideways on phones. Finance pages include
   `livewire/finance/partials/section-pills` (`active` = summary | income | expenses | categories);
-  the Membership Overview has its own Overview / All / Plans pills (C100); admin pages include
+  the membership pages include `livewire/membership/partials/section-pills` (`active` = overview |
+  all | plans, C100, C103); admin pages include
   `livewire/admin/partials/section-pills` (`active` = settings | audit | users | roles, C102). Shorten pill labels on
   phones when they don't fit ("All", "Plans").
 - Status filter as pills with counts (Training Groups, C100): `nav-pills` buttons calling

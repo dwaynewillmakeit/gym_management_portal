@@ -136,7 +136,7 @@ class ClientRecordTest extends TestCase
 
         $this->actingAs($user)->get(route('clients.show', ['client' => $client->id]))
             ->assertOk()->assertSee('Inactive since')->assertSee('Moved overseas')->assertSee('Reactivate')
-            ->assertDontSee('Renew Membership')->assertDontSee('Purchase Membership');
+            ->assertDontSee('Renew Membership')->assertDontSee('Sell Membership');
 
         Livewire::actingAs($user)->test(Show::class, ['client' => $client])->call('reactivate');
         $client->refresh();

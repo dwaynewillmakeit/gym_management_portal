@@ -1,95 +1,110 @@
+@php use App\Support\Money; use Illuminate\Support\Str; @endphp
 <div>
-  <div class="card">
-    <h5 class="card-header">Membership Plans</h5>
-    <div class="card-body">
-      <div class="row g-2 mb-3">
-        <div class="col-md-6">
-          <input type="text" class="form-control" placeholder="Search plans" aria-label="Search plans"
-                 wire:model.live.debounce.500ms="search">
+  {{-- Header card with the membership section pills (Stitch part 7). --}}
+  <div class="card mb-4">
+    <div class="card-body pb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <h4 class="mb-1">Membership Plans</h4>
+          <span class="text-muted">{{ $plans->total() }} {{ $plans->total() === 1 ? 'plan' : 'plans' }}<span class="d-none d-sm-inline"> · pricing, durations and expiry warnings</span></span>
         </div>
-        <div class="col-md-3">
+        @can('create', App\Models\MembershipPlan::class)
+          <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                  data-bs-target="#addEditPlanModal" wire:click="openAddEditPlanModal">
+            <span class="tf-icons bx bx-plus me-1"></span>Add Plan
+          </button>
+        @endcan
+      </div>
+      @include('livewire.membership.partials.section-pills', ['active' => 'plans'])
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header border-bottom">
+      <div class="row g-2">
+        <div class="col-7 col-md-6">
+          <div class="input-group input-group-merge">
+            <span class="input-group-text"><i class="bx bx-search"></i></span>
+            <input type="text" class="form-control" placeholder="Search plans" aria-label="Search plans"
+                   wire:model.live.debounce.500ms="search">
+          </div>
+        </div>
+        <div class="col-5 col-md-3">
           <select class="form-select" wire:model.live="statusFilter" aria-label="Filter by status">
             <option value="">All plans</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
           </select>
         </div>
-        <div class="col-md-3 text-md-end">
-          @can('create', App\Models\MembershipPlan::class)
-            <button type="button" class="btn btn-secondary" data-bs-toggle="modal"
-                    data-bs-target="#addEditPlanModal" wire:click="openAddEditPlanModal">
-              <span class="tf-icons bx bx-plus"></span> Add Plan
-            </button>
-          @endcan
-        </div>
-      </div>
-
-      <div class="table-responsive text-nowrap">
-        <table class="table table-hover table-sm">
-          <thead>
-          <tr>
-            <th>Name</th>
-            <th>Duration</th>
-            <th>Price (JMD)</th>
-            <th>Expiry warning</th>
-            <th>Memberships sold</th>
-            <th>Status</th>
-            <th>Action Buttons</th>
-          </tr>
-          </thead>
-          <tbody class="table-border-bottom-0">
-          @forelse($plans as $plan)
-            <tr wire:key="plan-{{ $plan->id }}">
-              <td>
-                {{ $plan->name }}
-                @if($plan->description)
-                  <small class="text-muted d-block text-wrap">{{ $plan->description }}</small>
-                @endif
-              </td>
-              <td>{{ $plan->durationLabel() }}</td>
-              <td>{{ \App\Support\Money::format($plan->price) }}</td>
-              <td>{{ $plan->expiry_warning_days }} {{ \Illuminate\Support\Str::plural('day', $plan->expiry_warning_days) }}</td>
-              <td>{{ $plan->memberships_count }}</td>
-              <td>
-                @if($plan->is_active)
-                  <span class="badge bg-label-success">Active</span>
-                @else
-                  <span class="badge bg-label-secondary">Inactive</span>
-                @endif
-              </td>
-              <td>
-                @can('update', $plan)
-                  <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal"
-                          data-bs-target="#addEditPlanModal" wire:click="openAddEditPlanModal({{ $plan->id }})">
-                    Edit
-                  </button>
-                  @if($plan->is_active)
-                    <button type="button" class="btn btn-sm btn-outline-secondary"
-                            wire:click="setActive({{ $plan->id }}, false)"
-                            wire:confirm="Deactivate {{ $plan->name }}? It can no longer be sold, but existing memberships on this plan stay valid.">
-                      Deactivate
-                    </button>
-                  @else
-                    <button type="button" class="btn btn-sm btn-outline-success"
-                            wire:click="setActive({{ $plan->id }}, true)">
-                      Activate
-                    </button>
-                  @endif
-                @endcan
-              </td>
-            </tr>
-          @empty
-            <tr>
-              <td colspan="7" class="text-center text-muted py-4">
-                {{ $search !== '' || $statusFilter !== '' ? 'No plans match your filters.' : 'No membership plans yet.' }}
-              </td>
-            </tr>
-          @endforelse
-          </tbody>
-        </table>
       </div>
     </div>
-    {{ $plans->links() }}
+
+    @php $emptyText = $search !== '' || $statusFilter !== '' ? 'No plans match your filters.' : 'No membership plans yet.'; @endphp
+
+    {{-- Desktop / tablet: table --}}
+    <div class="table-responsive text-nowrap d-none d-md-block">
+      <table class="table table-hover mb-0">
+        <thead>
+        <tr>
+          <th>Name</th>
+          <th>Duration</th>
+          <th class="text-end">Price (JMD)</th>
+          <th>Expiry warning</th>
+          <th class="text-end">Memberships sold</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+        </thead>
+        <tbody class="table-border-bottom-0">
+        @forelse($plans as $plan)
+          <tr wire:key="plan-{{ $plan->id }}">
+            <td>
+              <span class="fw-semibold">{{ $plan->name }}</span>
+              @if($plan->description)
+                <small class="text-muted d-block text-wrap">{{ $plan->description }}</small>
+              @endif
+            </td>
+            <td>{{ $plan->durationLabel() }}</td>
+            <td class="text-end">{{ Money::format($plan->price) }}</td>
+            <td>{{ $plan->expiry_warning_days }} {{ Str::plural('day', $plan->expiry_warning_days) }}</td>
+            <td class="text-end">{{ $plan->memberships_count }}</td>
+            <td>@include('livewire.membership.partials.plan-status')</td>
+            <td class="text-end">@include('livewire.membership.partials.plan-actions')</td>
+          </tr>
+        @empty
+          <tr><td colspan="7" class="text-center text-muted py-4">{{ $emptyText }}</td></tr>
+        @endforelse
+        </tbody>
+      </table>
+    </div>
+
+    {{-- Phones: one card per plan --}}
+    <ul class="list-group list-group-flush d-md-none">
+      @forelse($plans as $plan)
+        <li class="list-group-item" wire:key="plan-card-{{ $plan->id }}">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <span>
+              <span class="fw-semibold d-block">{{ $plan->name }}</span>
+              @if($plan->description)<small class="text-muted d-block">{{ $plan->description }}</small>@endif
+            </span>
+            @include('livewire.membership.partials.plan-status')
+          </div>
+          <div class="d-flex justify-content-between align-items-center gap-2 mt-2">
+            <span>
+              <span class="fw-semibold d-block">{{ Money::format($plan->price) }}</span>
+              <small class="text-muted">{{ $plan->durationLabel() }} · {{ $plan->memberships_count }} sold</small>
+            </span>
+            <span class="d-flex gap-2">@include('livewire.membership.partials.plan-actions')</span>
+          </div>
+        </li>
+      @empty
+        <li class="list-group-item text-center text-muted py-4">{{ $emptyText }}</li>
+      @endforelse
+    </ul>
+
+    @if($plans->hasPages())
+      <div class="card-footer">{{ $plans->links() }}</div>
+    @endif
   </div>
 
   {{--  Add Edit Plan Modal--}}

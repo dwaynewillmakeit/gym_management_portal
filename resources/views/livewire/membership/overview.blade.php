@@ -1,6 +1,6 @@
 @php use App\Models\Membership; @endphp
 <div>
-  {{-- Page header: title, month summary, Purchase button and the membership section pills (Stitch part 4). --}}
+  {{-- Page header: title, month summary, Sell button and the membership section pills (Stitch part 4). --}}
   <div class="card mb-4">
     <div class="card-body pb-3">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
@@ -10,23 +10,17 @@
             {{ $today->format('M d, Y') }}
             <span class="d-none d-sm-inline">
               · {{ $metrics['upcoming'] }} upcoming
-              · {{ $metrics['purchases'] }} {{ $metrics['purchases'] === 1 ? 'purchase' : 'purchases' }} &amp; {{ $metrics['renewals'] }} {{ $metrics['renewals'] === 1 ? 'renewal' : 'renewals' }} this month
+              · {{ $metrics['purchases'] }} new &amp; {{ $metrics['renewals'] }} {{ $metrics['renewals'] === 1 ? 'renewal' : 'renewals' }} this month
             </span>
           </span>
         </div>
         @if($canPurchase)
           <a href="{{ route('memberships.purchase') }}" class="btn btn-sm btn-primary">
-            <span class="tf-icons bx bx-plus me-1"></span><span class="d-none d-sm-inline">Purchase membership</span><span class="d-sm-none">Sell</span>
+            <span class="tf-icons bx bx-plus me-1"></span><span class="d-none d-sm-inline">Sell membership</span><span class="d-sm-none">Sell</span>
           </a>
         @endif
       </div>
-      <ul class="nav nav-pills flex-nowrap overflow-auto border-top pt-3 mt-3" aria-label="Membership sections">
-        <li class="nav-item"><a class="nav-link active text-nowrap" href="{{ route('memberships.overview') }}" aria-current="page">Overview</a></li>
-        <li class="nav-item"><a class="nav-link text-nowrap" href="{{ route('memberships.all') }}">All<span class="d-none d-sm-inline"> memberships</span></a></li>
-        @if($canViewPlans)
-          <li class="nav-item"><a class="nav-link text-nowrap" href="{{ route('memberships.plans') }}"><span class="d-none d-sm-inline">Membership plans</span><span class="d-sm-none">Plans</span></a></li>
-        @endif
-      </ul>
+      @include('livewire.membership.partials.section-pills', ['active' => 'overview'])
     </div>
   </div>
 
@@ -138,7 +132,7 @@
       </div>
     </div>
 
-    @foreach(['Recent purchases' => $recentPurchases, 'Recent renewals' => $recentRenewals] as $title => $list)
+    @foreach(['Recent new memberships' => $recentPurchases, 'Recent renewals' => $recentRenewals] as $title => $list)
       <div class="col-lg-6 mb-4">
         <div class="card h-100">
           <h5 class="card-header">{{ $title }}</h5>

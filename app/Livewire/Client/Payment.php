@@ -59,7 +59,7 @@ class Payment extends Component
     $this->resetValidation();
 
     if (! $paymentRecordId) {
-      abort(403, 'Record payments through Purchase or Renew Membership.');
+      abort(403, 'Record payments through Sell or Renew Membership.');
     }
 
     $paymentRecord = $this->findEditablePayment($paymentRecordId);
@@ -76,7 +76,7 @@ class Payment extends Component
   public function savePaymentRecord()
   {
     if (! $this->paymentRecordId) {
-      abort(403, 'Record payments through Purchase or Renew Membership.');
+      abort(403, 'Record payments through Sell or Renew Membership.');
     }
 
     $paymentRecord = $this->findEditablePayment($this->paymentRecordId);

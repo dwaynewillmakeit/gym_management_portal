@@ -19,7 +19,7 @@
   <h6 class="text-muted text-uppercase small fw-semibold mb-2">In the period</h6>
   <div class="row g-3 mb-4">
     @foreach([
-      ['Purchases', $report['purchases'], 'New memberships paid in the period', 'bx-shopping-bag', 'primary', ''],
+      ['New memberships', $report['purchases'], 'Memberships sold in the period, not renewals', 'bx-shopping-bag', 'primary', ''],
       ['Renewals', $report['renewals'], 'Renewals paid in the period', 'bx-refresh', 'primary', ''],
       ['Cancellations', $report['cancellations'], 'Memberships cancelled in the period', 'bx-x-circle', 'secondary', ''],
       ['Refunds', $report['refunds'], $canSeeMoney && $report['refunds'] ? Money::formatCents($report['refundCents']) . ' paid back in the period' : 'Refunds dated in the period', 'bx-undo', 'warning', ''],
@@ -39,7 +39,7 @@
       <div class="card h-100">
         <div class="card-header">
           <h5 class="mb-0">By month</h5>
-          <small class="text-muted">Purchases, renewals and cancellations</small>
+          <small class="text-muted">New memberships, renewals and cancellations</small>
         </div>
         @if($chart)
           <div class="card-body pb-0">
@@ -48,7 +48,7 @@
         @endif
         <div class="table-responsive text-nowrap d-none d-md-block">
           <table class="table table-sm">
-            <thead><tr><th>Month</th><th class="text-end">Purchases</th><th class="text-end">Renewals</th><th class="text-end">Cancellations</th></tr></thead>
+            <thead><tr><th>Month</th><th class="text-end">New</th><th class="text-end">Renewals</th><th class="text-end">Cancellations</th></tr></thead>
             <tbody>
             @foreach($report['monthly'] as $m)
               <tr wire:key="mm-{{ $m['month']->format('Y-m') }}">
