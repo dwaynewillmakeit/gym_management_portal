@@ -1,6 +1,6 @@
-{{-- Training group list actions. Expects $group, $canLog (per group id) and $canManage. --}}
-@if($canLog[$group->id] ?? false)
-  <a href="{{ route('workout-logs.group-create', ['group' => $group->id]) }}" class="btn btn-sm btn-outline-primary" title="Log group workout">
+{{-- Training group list actions. Expects $group, $logUrls (per group id; today's session or the current plan) and $canManage. --}}
+@if($logUrls[$group->id] ?? null)
+  <a href="{{ $logUrls[$group->id] }}" class="btn btn-sm btn-outline-primary" title="Log group workout">
     <span class="tf-icons bx bx-dumbbell me-1"></span>Log
   </a>
 @endif

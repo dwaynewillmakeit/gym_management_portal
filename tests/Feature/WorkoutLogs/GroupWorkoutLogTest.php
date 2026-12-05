@@ -6,6 +6,7 @@ use App\Actions\WorkoutLogs\SaveWorkoutLog;
 use App\Enums\ClientStatus;
 use App\Livewire\TrainingPlan\Show as PlanShow;
 use App\Livewire\TrainingSession\PlanSessions;
+use App\Livewire\WorkoutLog\ClientLogs;
 use App\Livewire\WorkoutLog\GroupEditor;
 use App\Livewire\WorkoutLog\Show;
 use App\Models\Client;
@@ -115,6 +116,38 @@ class GroupWorkoutLogTest extends TestCase
         $this->assertSame([[12, 12], [8, 10]], $annSets->map(fn ($s) => [$s->reps, $s->target_reps])->all());
         $catSets = $logs[1]->exercises()->sole()->sets;
         $this->assertSame([['20.00', '20.00'], ['25.00', '25.00'], ['30.00', null]], $catSets->map(fn ($s) => [$s->weight, $s->target_weight])->all());
+    }
+
+    public function test_group_logs_are_marked_and_link_back_to_the_group(): void
+    {
+        $groupUrl = route('training-groups.show', ['group' => $this->group->id]);
+        $badgeLink = '<a href="' . $groupUrl . '" class="badge bg-label-info ms-1"';
+        $badgeText = '<span class="badge bg-label-info ms-1" title="Group: Bootcamp">Group</span>';
+        $log = WorkoutLog::factory()->create(['client_id' => $this->ann->id, 'name' => 'Circuit', 'training_plan_id' => $this->plan->id]);
+        $own = TrainingPlan::factory()->create(['client_id' => $this->ben->id]);
+        WorkoutLog::factory()->create(['client_id' => $this->ben->id, 'name' => 'Solo day', 'training_plan_id' => $own->id]);
+        WorkoutLog::factory()->create(['client_id' => $this->ben->id, 'name' => 'Free day']);
+        $admin = $this->adminUser();
+
+        Livewire::actingAs($admin)->test(ClientLogs::class, ['client' => $this->ann])
+            ->assertSee('Circuit')->assertSeeHtml($badgeLink);
+        Livewire::actingAs($admin)->test(ClientLogs::class, ['client' => $this->ben])
+            ->assertSee('Solo day')->assertSee('Free day')->assertDontSee('title="Group:', false);
+
+        // Overview "Recent Workout Logs" plus the Workouts tab.
+        $html = $this->actingAs($admin)->get(route('clients.show', ['client' => $this->ann->id]))->assertOk()->getContent();
+        $this->assertSame(2, substr_count($html, $badgeLink));
+
+        // The log page names the group and links to it.
+        $this->actingAs($admin)->get(route('workout-logs.show', ['log' => $log->id]))->assertOk()
+            ->assertSee('href="' . $groupUrl . '">Bootcamp</a>', false);
+
+        // Staff who can't open training groups see the name without a link.
+        $viewer = $this->userWithPermissions('view clients', 'view workout logs');
+        Livewire::actingAs($viewer)->test(ClientLogs::class, ['client' => $this->ann])
+            ->assertSeeHtml($badgeText)->assertDontSee($groupUrl, false);
+        $this->actingAs($viewer)->get(route('workout-logs.show', ['log' => $log->id]))->assertOk()
+            ->assertSee('Bootcamp')->assertDontSee($groupUrl, false);
     }
 
     public function test_copy_to_all_and_shared_exercises(): void

@@ -6,6 +6,9 @@
         <h5 class="mb-1">{{ $log->name }} <span class="badge bg-label-primary ms-1">{{ $log->performed_on->format('D, M d, Y') }}</span></h5>
         <small class="text-muted">
           <a href="{{ route('clients.show', ['client' => $log->client_id]) }}">{{ $log->client?->name }}</a>
+          @if($group = $log->plan?->group)
+            · Group @can('view', $group)<a href="{{ route('training-groups.show', ['group' => $group->id]) }}">{{ $group->name }}</a>@else{{ $group->name }}@endcan
+          @endif
           @if($log->workout)
             · @if($log->plan && ! $log->plan->trashed() && auth()->user()->can('view', $log->plan))<a href="{{ route('training-plans.show', ['plan' => $log->training_plan_id]) }}">{{ $log->plan->name }}</a>@else{{ $log->plan?->name }}@endif
             › {{ $log->workout->name }}

@@ -73,8 +73,11 @@ class All extends Component
         'active' => (int) ($statusCounts[1] ?? 0),
         'inactive' => (int) ($statusCounts[0] ?? 0),
       ],
-      // Group workout logging, checked per group with the route's policy.
-      'canLog' => $groups->getCollection()->mapWithKeys(fn ($g) => [$g->id => $user->can('createForGroup', [\App\Models\WorkoutLog::class, $g])]),
+      // Group workout logging, checked per group with the route's policy; the
+      // button leads to today's session or the current plan (null = no button).
+      'logUrls' => $groups->getCollection()->mapWithKeys(fn ($g) => [
+        $g->id => $user->can('createForGroup', [\App\Models\WorkoutLog::class, $g]) ? $g->logUrl() : null,
+      ]),
       'canManage' => $user->can('create', TrainingGroup::class),
     ])->extends('layouts.app');
   }

@@ -25,7 +25,7 @@ class Show extends Component
   public function render()
   {
     $this->log->load([
-      'client:id,name', 'plan:id,name', 'workout:id,name', 'session.trainer.user:id,name',
+      'client:id,name', 'plan:id,name,training_group_id', 'plan.group:id,name', 'workout:id,name', 'session.trainer.user:id,name',
       'creator:id,name', 'updater:id,name', 'exercises.exercise.category:id,name', 'exercises.sets',
     ]);
 

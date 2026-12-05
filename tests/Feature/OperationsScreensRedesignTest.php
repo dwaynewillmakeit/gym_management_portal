@@ -15,6 +15,9 @@ use App\Models\TrainerProfile;
 use App\Models\TrainingGroup;
 use App\Models\TrainingGroupMember;
 use App\Models\TrainingGroupTrainer;
+use App\Models\TrainingPlan;
+use App\Models\TrainingSession;
+use App\Support\BusinessDate;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -113,7 +116,9 @@ class OperationsScreensRedesignTest extends TestCase
         $active = TrainingGroup::factory()->create(['name' => 'Bootcamp', 'capacity' => 4]);
         TrainingGroup::factory()->create(['name' => 'Old Club', 'is_active' => false]);
         TrainingGroupMember::factory()->count(4)->create(['training_group_id' => $active->id]);
-        $logUrl = route('workout-logs.group-create', ['group' => $active->id]);
+        // A group log starts from a session or plan workout: with a current plan the button opens the plan page.
+        $plan = TrainingPlan::factory()->forGroup($active)->create(['starts_on' => BusinessDate::today()->subWeek()]);
+        $logUrl = route('training-plans.show', ['plan' => $plan->id]);
 
         Livewire::actingAs($this->userWithPermissions('view training groups'))->test(GroupList::class)
             ->assertViewHas('statusCounts', ['active' => 1, 'inactive' => 1])
@@ -122,9 +127,19 @@ class OperationsScreensRedesignTest extends TestCase
             ->set('statusFilter', 'inactive')
             ->assertSee('Old Club')->assertDontSee('Bootcamp');
 
-        Livewire::actingAs($this->userWithPermissions('view training groups', 'view workout logs', 'manage workout logs'))
-            ->test(GroupList::class)
-            ->assertSee($logUrl, false);
+        $logger = $this->userWithPermissions('view training groups', 'view workout logs', 'manage workout logs');
+        Livewire::actingAs($logger)->test(GroupList::class)
+            ->assertSee($logUrl, false)
+            ->assertDontSee('href="' . route('workout-logs.group-create', ['group' => $active->id]) . '"', false);
+
+        // A scheduled session today takes priority, and the link opens the group editor.
+        $session = TrainingSession::factory()->create([
+            'training_plan_id' => $plan->id,
+            'session_date' => BusinessDate::today(),
+        ]);
+        $sessionUrl = route('workout-logs.group-create', ['group' => $active->id, 'session' => $session->id]);
+        Livewire::actingAs($logger)->test(GroupList::class)->assertSee($sessionUrl, false);
+        $this->actingAs($logger)->get($sessionUrl)->assertOk()->assertSee('Log Group Workout');
 
         // Trainers who only see the groups they lead get no status pills.
         $trainer = $this->userWithPermissions('view assigned clients');
@@ -156,8 +171,14 @@ class OperationsScreensRedesignTest extends TestCase
             ->set('showAllMembers', true)
             ->assertSee($last)->assertDontSee('Show all');
 
-        Livewire::actingAs($this->userWithPermissions('view training groups', 'view workout logs', 'manage workout logs'))
-            ->test(GroupShow::class, ['group' => $group])
-            ->assertSee('Log group workout');
+        // No plan to log from: no button (it used to lead to a 404).
+        $logger = $this->userWithPermissions('view training groups', 'view workout logs', 'manage workout logs');
+        Livewire::actingAs($logger)->test(GroupShow::class, ['group' => $group])
+            ->assertDontSee('Log group workout');
+
+        $plan = TrainingPlan::factory()->forGroup($group)->create();
+        Livewire::actingAs($logger)->test(GroupShow::class, ['group' => $group])
+            ->assertSee('Log group workout')
+            ->assertSee(route('training-plans.show', ['plan' => $plan->id]), false);
     }
 }

@@ -25,8 +25,8 @@
               <span class="tf-icons bx bx-line-chart me-1"></span>Progress
             </a>
           @endcan
-          @if($canLog)
-            <a href="{{ route('workout-logs.group-create', ['group' => $group->id]) }}" class="btn btn-sm btn-primary">
+          @if($logUrl)
+            <a href="{{ $logUrl }}" class="btn btn-sm btn-primary">
               <span class="tf-icons bx bx-dumbbell me-1"></span>Log group workout
             </a>
           @endif

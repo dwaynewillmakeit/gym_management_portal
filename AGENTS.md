@@ -69,7 +69,9 @@ the supported dev environment.
   plan targets copied alongside; rows replaced on save, written only through
   `Actions\WorkoutLogs\SaveWorkoutLog`; group workouts save one ordinary log per member present via
   `SaveGroupWorkoutLogs`, a group session has many logs (`TrainingSession::logs()`) and stays
-  Completed until its last log is deleted; set input rules shared in
+  Completed until its last log is deleted; a log whose plan is a group plan gets the "Group" badge
+  on the client profile (`workout-log/partials/group-badge`, links to the group when allowed) and
+  a group link on the log page; set input rules shared in
   `Support\WorkoutLogs\SetEntries`); log access follows `ClientPolicy` (`WorkoutLogPolicy`), plus the legacy
   read-only `ProgressReport` (backfill source; the old client measurement columns are likewise no
   longer written). The `Concerns\HasAuditColumns` trait fills `created_by` / `updated_by` /
@@ -127,7 +129,8 @@ the supported dev environment.
   Part 4 (`docs/features/operations-screens-redesign.md`): finance section pills are one partial
   (`livewire/finance/partials/section-pills`, permission-aware, used by Summary and the entry
   pages); Membership Overview header with pills and Renew; training group partials (`capacity`,
-  `row-actions`) and a group Log button gated by `createForGroup`; trainer dashboard
+  `row-actions`) and a group Log button gated by `createForGroup` that links to
+  `TrainingGroup::logUrl()` (the group editor always needs `?session=` or `?workout=`); trainer dashboard
   "My assigned clients" (`Dashboard::ASSIGNED_PREVIEW`).
   Part 5 (`docs/features/reports-catalogue-redesign.md`): report pages share the header card
   (`livewire/reports/partials/header`, report pills per Gate ability) and figure cards

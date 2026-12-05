@@ -45,7 +45,7 @@ class ClientLogs extends Component
     return view('livewire.workout-log.client-logs', [
       'logs' => $this->client->workoutLogs()
         ->withCount('exercises')
-        ->with(['creator:id,name', 'session:id,status'])
+        ->with(['creator:id,name', 'session:id,status', 'plan:id,training_group_id', 'plan.group:id,name'])
         ->orderByDesc('performed_on')->orderByDesc('id')
         ->paginate(10, ['*'], 'logPage'),
       'canCreate' => $canCreate,

@@ -79,7 +79,7 @@ class Show extends Component
 
     return view('livewire.training-group.show', [
       'canManage' => $canManage,
-      'canLog' => auth()->user()->can('createForGroup', [WorkoutLog::class, $this->group]),
+      'logUrl' => auth()->user()->can('createForGroup', [WorkoutLog::class, $this->group]) ? $this->group->logUrl() : null,
       'memberLimit' => $this->showAllMembers ? null : self::MEMBER_PREVIEW,
       'canViewTrainers' => auth()->user()->can('viewAny', TrainerProfile::class),
       'currentTrainers' => $currentTrainers,

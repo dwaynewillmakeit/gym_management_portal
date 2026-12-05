@@ -34,7 +34,10 @@ Bootstrap 5 classes and Boxicons. All pages already existed; no data or calculat
 
 ## Business rules
 - No permission changes. Renew needs `renew` (`MembershipPolicy`); Log on groups needs
-  `createForGroup` (`WorkoutLogPolicy`, so only active groups); Log on clients needs
+  `createForGroup` (`WorkoutLogPolicy`, so only active groups) and leads to today's first
+  scheduled group session, else the group's current plan (pick a workout there), else no button,
+  because a group log starts from a session or plan workout (C58; `TrainingGroup::logUrl()`; fixed
+  2026-12-05, the button first opened the editor with neither and got a 404); Log on clients needs
   `createForClient` and an active client; pills and links follow the permission of the page they
   open; trainers with only `view assigned clients` still see just the active groups they lead,
   without status pills.

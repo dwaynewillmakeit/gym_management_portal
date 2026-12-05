@@ -83,7 +83,7 @@ class Show extends Component
         ? array_slice(AssessmentProgress::summary(AssessmentProgress::inPeriod($client, null)), 0, 4, true)
         : [],
       'recentLogs' => $can['logs']
-        ? $client->workoutLogs()->orderByDesc('performed_on')->orderByDesc('id')->take(3)->get()
+        ? $client->workoutLogs()->with(['plan:id,training_group_id', 'plan.group:id,name'])->orderByDesc('performed_on')->orderByDesc('id')->take(3)->get()
         : collect(),
       'latestNote' => $can['notes'] ? $client->notes()->with('creator:id,name')->latest()->latest('id')->first() : null,
       'initials' => Breadcrumbs::initials($client->name),

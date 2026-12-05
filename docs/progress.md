@@ -7,7 +7,8 @@ _Last updated: 2026-12-04_
 - **MVP:** 17 — Release readiness: repository side complete, commits `e0b094d` and `ab7a02f` (starter exercises); **server steps
   next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
   ([spec](features/release-readiness.md))
-- **Last completed:** Users, Roles, Audit Log and Settings redesign (Stitch part 6), commit "Admin screens redesign"
+- **Last completed:** group Log button fix plus a "Group" badge and group links on client workout
+  logs, commit "Fix group Log buttons and link group workout logs". Before that: Users, Roles, Audit Log and Settings redesign (Stitch part 6), commit "Admin screens redesign"
   ([spec](features/admin-screens-redesign.md)). Before that: Reports and Exercise Catalogue redesign (Stitch part 5), commit "Reports and catalogue redesign"
   ([spec](features/reports-catalogue-redesign.md)), Memberships, Expenses, Training
   Groups and trainer dashboard redesign (Stitch part 4), commit "Operations screens redesign"
@@ -258,6 +259,16 @@ _Last updated: 2026-12-04_
   status filter; roles with assigned-user counts and a wider permissions modal; audit cards on
   phones with folding filters and inline changes. Defaults R64. 470 tests pass; desktop and phone
   checked in the browser. Details in the [spec](features/admin-screens-redesign.md).
+- **Fix: group Log buttons** (2026-12-05, commit "Fix group Log buttons and link group workout logs"). The Log buttons on the Training
+  Groups list and group page (part 4) opened the group editor without a session or plan workout,
+  which returns 404. They now lead to today's first scheduled group session, else the group's
+  current plan, and are hidden when there is neither (`TrainingGroup::logUrl()`). 470 tests pass
+  (the two group Log tests now follow the link); checked in the browser.
+- **Group badge and link on client workout logs** (2026-12-05, commit "Fix group Log buttons and link group workout logs"). Logs saved from
+  a group workout (their plan is a group plan) show a "Group" badge in the client profile's
+  Workouts list and Overview "Recent Workout Logs" (`workout-log/partials/group-badge`), and the
+  log page names the group; both link to the group when the user may open it
+  (`TrainingGroupPolicy::view`), otherwise plain text. 471 tests pass (+1); checked in the browser.
 
 ## Verification (MVP 17, repository side)
 

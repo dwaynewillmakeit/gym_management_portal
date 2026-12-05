@@ -271,7 +271,10 @@
               <ul class="list-group list-group-flush">
                 @forelse($recentLogs as $log)
                   <li class="list-group-item d-flex justify-content-between align-items-center" wire:key="overview-log-{{ $log->id }}">
-                    <a href="{{ route('workout-logs.show', ['log' => $log->id]) }}" class="text-truncate me-2">{{ $log->name }}</a>
+                    <span class="text-truncate me-2">
+                      <a href="{{ route('workout-logs.show', ['log' => $log->id]) }}">{{ $log->name }}</a>
+                      @include('livewire.workout-log.partials.group-badge')
+                    </span>
                     <small class="text-muted text-nowrap">{{ $log->performed_on->format('M d, Y') }}</small>
                   </li>
                 @empty

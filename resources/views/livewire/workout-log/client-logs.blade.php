@@ -35,6 +35,7 @@
           <td>{{ $log->performed_on->format('M d, Y') }}</td>
           <td>
             <a href="{{ route('workout-logs.show', ['log' => $log->id]) }}">{{ $log->name }}</a>
+            @include('livewire.workout-log.partials.group-badge')
             @if($log->training_session_id)<span class="badge bg-label-success ms-1">Session</span>@endif
           </td>
           <td>{{ $log->exercises_count }}</td>

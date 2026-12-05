@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasAuditColumns;
+use App\Support\BusinessDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -60,6 +61,36 @@ class TrainingGroup extends Model
     public function isLedBy(User $user): bool
     {
         return static::whereKey($this->id)->ledBy($user)->exists();
+    }
+
+    /**
+     * Where the group "Log" buttons lead. A group log starts from a session or
+     * a plan workout (C58), so: today's first scheduled session of one of the
+     * group's plans, else the group's current plan (each workout there has a
+     * Log button), else null (no button).
+     */
+    public function logUrl(): ?string
+    {
+        $today = BusinessDate::today()->format('Y-m-d');
+
+        $session = TrainingSession::query()
+            ->where('status', TrainingSession::STATUS_SCHEDULED)
+            ->where('session_date', $today)
+            ->whereHas('plan', fn ($p) => $p->where('training_group_id', $this->id))
+            ->orderBy('start_time')->orderBy('id')
+            ->first();
+        if ($session) {
+            return route('workout-logs.group-create', ['group' => $this->id, 'session' => $session->id]);
+        }
+
+        $plan = TrainingPlan::query()
+            ->where('training_group_id', $this->id)
+            ->where('starts_on', '<=', $today)
+            ->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $today))
+            ->orderByDesc('starts_on')->orderByDesc('id')
+            ->first();
+
+        return $plan ? route('training-plans.show', ['plan' => $plan->id]) : null;
     }
 
     public function isFull(?int $currentMembers = null): bool
