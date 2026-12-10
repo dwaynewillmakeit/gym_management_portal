@@ -34,7 +34,7 @@ class ChangePassword extends Component
 
     $this->reset(['current_password', 'password', 'password_confirmation']);
 
-    session()->flash('success', 'Password changed');
+    session()->flash('success', 'Your password has been updated.');
 
     return redirect()->route('change-password');
   }

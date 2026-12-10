@@ -246,14 +246,21 @@ Boxicons only: `bx bx-<name>` (menu icons `menu-icon tf-icons bx bx-*`, buttons 
   `livewire/finance/partials/section-pills` (`active` = summary | income | expenses | categories);
   the membership pages include `livewire/membership/partials/section-pills` (`active` = overview |
   all | plans, C100, C103); admin pages include
-  `livewire/admin/partials/section-pills` (`active` = settings | audit | users | roles, C102). Shorten pill labels on
+  `livewire/admin/partials/section-pills` (`active` = settings | audit | users | roles, C102); trainer pages include
+  `livewire/trainer/partials/section-pills` (`active` = dashboard | clients | schedule, C108; shown
+  only to staff limited to their own clients). Shorten pill labels on
   phones when they don't fit ("All", "Plans").
 - Status filter as pills with counts (Training Groups, C100): `nav-pills` buttons calling
   `$set('statusFilter', ...)`, each with a `badge rounded-pill` count; `px-2 px-sm-3` so three fit
   on a phone.
 - Filters on phones (Expenses, C100): a full-width outline "Filters" button (`d-md-none`) showing
   the current range toggles a Bootstrap `collapse d-md-flex` filter row; the row needs
-  `wire:ignore.self` so it stays open while Livewire re-renders.
+  `wire:ignore.self` so it stays open while Livewire re-renders. The Schedule (C108) uses a small
+  button with the number of active filters: "Filters (1)".
+- Password fields with show / hide (Change Password, C108): Alpine `show` per field, `input` with
+  `wire:ignore.self` and `:type`, toggle button as `input-group-text` with `wire:ignore`.
+- Don't put an inline `@php(...)` above a `@php ... @endphp` block in the same view: Blade treats
+  everything between them as PHP.
 - Figure cards (reports, C101): `reports/partials/kpi` — uppercase muted label, `avatar-sm`
   icon in `bg-label-*` (hidden on phones), `h4` value, muted hint; optional short phone value.
   Report pages start with `reports/partials/header` (pills only when two or more reports are

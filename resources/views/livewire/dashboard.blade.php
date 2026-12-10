@@ -1,38 +1,41 @@
 @php use App\Support\Money; @endphp
 <div>
   <div class="card mb-4">
-    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
-      <div>
-        <h4 class="mb-1">Hi {{ auth()->user()->name }}</h4>
-        <span class="text-muted">
-          <span class="d-none d-sm-inline">{{ $today->format('l, M d, Y') }}</span><span class="d-sm-none">{{ $today->format('D, M d, Y') }}</span>
-          @if($cards['schedule'])
-            · {{ $cards['schedule']['count'] }} {{ $cards['schedule']['count'] === 1 ? 'session' : 'sessions' }} scheduled today
-          @endif
-        </span>
-      </div>
-      @if($quickActions->isNotEmpty())
-        {{-- Three buttons on wider screens, two on phones; the rest under More (R61). --}}
-        <div class="d-flex flex-wrap gap-2" aria-label="Quick actions">
-          @foreach($quickActions->take(3) as [$label, $icon, $url])
-            <a href="{{ $url }}" class="btn btn-sm {{ $loop->first ? 'btn-primary' : 'btn-outline-secondary' }} {{ $loop->iteration === 3 ? 'd-none d-sm-inline-block' : '' }}">
-              <span class="tf-icons bx {{ $icon }} me-1"></span>{{ $label }}
-            </a>
-          @endforeach
-          @if($quickActions->count() > 2)
-            <div class="dropdown {{ $quickActions->count() === 3 ? 'd-sm-none' : '' }}">
-              <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="More quick actions">More</button>
-              <ul class="dropdown-menu dropdown-menu-end">
-                @foreach($quickActions->slice(2) as [$label, $icon, $url])
-                  <li class="{{ $loop->first ? 'd-sm-none' : '' }}">
-                    <a class="dropdown-item" href="{{ $url }}"><span class="bx {{ $icon }} me-2"></span>{{ $label }}</a>
-                  </li>
-                @endforeach
-              </ul>
-            </div>
-          @endif
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <h4 class="mb-1">Hi {{ auth()->user()->name }}</h4>
+          <span class="text-muted">
+            <span class="d-none d-sm-inline">{{ $today->format('l, M d, Y') }}</span><span class="d-sm-none">{{ $today->format('D, M d, Y') }}</span>
+            @if($cards['schedule'])
+              · {{ $cards['schedule']['count'] }} {{ $cards['schedule']['count'] === 1 ? 'session' : 'sessions' }} scheduled today
+            @endif
+          </span>
         </div>
-      @endif
+        @if($quickActions->isNotEmpty())
+          {{-- Three buttons on wider screens, two on phones; the rest under More (R61). --}}
+          <div class="d-flex flex-wrap gap-2" aria-label="Quick actions">
+            @foreach($quickActions->take(3) as [$label, $icon, $url])
+              <a href="{{ $url }}" class="btn btn-sm {{ $loop->first ? 'btn-primary' : 'btn-outline-secondary' }} {{ $loop->iteration === 3 ? 'd-none d-sm-inline-block' : '' }}">
+                <span class="tf-icons bx {{ $icon }} me-1"></span>{{ $label }}
+              </a>
+            @endforeach
+            @if($quickActions->count() > 2)
+              <div class="dropdown {{ $quickActions->count() === 3 ? 'd-sm-none' : '' }}">
+                <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="More quick actions">More</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  @foreach($quickActions->slice(2) as [$label, $icon, $url])
+                    <li class="{{ $loop->first ? 'd-sm-none' : '' }}">
+                      <a class="dropdown-item" href="{{ $url }}"><span class="bx {{ $icon }} me-2"></span>{{ $label }}</a>
+                    </li>
+                  @endforeach
+                </ul>
+              </div>
+            @endif
+          </div>
+        @endif
+        </div>
+      @include('livewire.trainer.partials.section-pills', ['active' => 'dashboard'])
     </div>
   </div>
 

@@ -152,6 +152,10 @@ the supported dev environment.
   Part 9 (`docs/features/client-progress-redesign.md`): client progress uses the back-arrow
   header, phone tiles and phone lists (`d-md-none d-print-none`; tables `d-print-block`);
   progress change badges stay neutral (R67); targets met is `progress/partials/targets-met`.
+  Part 10 (`docs/features/trainer-screens-redesign.md`): dashboard, Clients list and Schedule share
+  `livewire/trainer/partials/section-pills` (only for staff with `view assigned clients` and not
+  `view clients`); their phone client card is `client/partials/assigned-card` (emergency contact);
+  the phone schedule also lists the next day with sessions (`Schedule\Week` `nextDays`).
 - **Searchable dropdowns**: `<x-searchable-select>` (`resources/views/components/`) for lists with
   many entries; no select package. Any element whose visibility or classes Alpine changes needs
   `wire:ignore.self` (see `docs/ui-guidelines.md`, JavaScript and Livewire).

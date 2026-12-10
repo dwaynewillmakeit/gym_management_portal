@@ -138,6 +138,10 @@ permission changes; part of the same combined release. [Spec](features/training-
 export part 9, layout only, no data, rule or permission changes; part of the same combined
 release. [Spec](features/client-progress-redesign.md).
 
+**After MVP 17 — Trainer clients, schedule and change password redesign** (Complete 2026-12-10, commit "Trainer screens and change password redesign"):
+Stitch export part 10, layout only, no schema, rule or permission changes; part of the same
+combined release. [Spec](features/trainer-screens-redesign.md).
+
 ## Combined release strategy
 
 - All MVPs are development milestones on `feature/gym-app-improvements`. Nothing is deployed

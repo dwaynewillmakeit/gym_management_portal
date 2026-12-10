@@ -53,18 +53,32 @@ class Week extends Component
     $days = collect(range(0, 6))->map(fn ($i) => $monday->addDays($i));
     $today = BusinessDate::today();
     $thisWeek = $today->betweenIncluded($monday, $sunday);
+    $byDay = $sessions->groupBy(fn ($s) => $s->session_date->format('Y-m-d'));
+
+    // Phones also list the next day with sessions under the picked one (C108): day => next day.
+    $nextDays = [];
+    $next = null;
+    foreach ($days->reverse() as $day) {
+      $key = $day->format('Y-m-d');
+      if ($next !== null) {
+        $nextDays[$key] = $next;
+      }
+      $next = $byDay->has($key) ? $key : $next;
+    }
 
     return view('livewire.schedule.week', [
       'days' => $days,
-      'sessions' => $sessions->groupBy(fn ($s) => $s->session_date->format('Y-m-d')),
+      'sessions' => $byDay,
+      'nextDays' => $nextDays,
       'details' => $this->popupDetails($sessions),
       'monday' => $monday,
       'sunday' => $sunday,
       'today' => $today,
-      // Phones show one day at a time (C97): today in the current week, else Monday.
+      // Phones show one day at a time (C97, C108): today in the current week, else Monday.
       'defaultDay' => ($thisWeek ? $today : $monday)->format('Y-m-d'),
       'trainers' => TrainerProfile::query()->with('user:id,name')->get()->sortBy('user.name'),
       'total' => $sessions->count(),
+      'activeFilters' => (int) ($this->trainerFilter !== '') + (int) $this->showCancelled,
     ])->extends('layouts.app');
   }
 

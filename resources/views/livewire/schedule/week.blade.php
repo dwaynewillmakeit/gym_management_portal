@@ -1,12 +1,12 @@
-{{-- Week schedule (C53, R39), redesigned (C97): legend, session popup, one day at a time on phones. --}}
+{{-- Week schedule (C53, R39), redesigned (C97, C108): trainer pills, legend, session popup; phones show the picked day and the next day with sessions. --}}
 <div x-data="{ s: {} }">
   <div class="card mb-4">
-    <div class="card-header border-bottom">
+    <div class="card-body pb-3">
       <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
         <div>
-          <h5 class="mb-1">Weekly Schedule</h5>
+          <h4 class="mb-1">Schedule</h4>
           <small class="text-muted d-block">{{ $monday->format('M d') }} – {{ $sunday->format('M d, Y') }} · {{ $total }} {{ $total === 1 ? 'session' : 'sessions' }}</small>
-          <small class="text-muted">Sessions are scheduled from a client's or group's training plan.</small>
+          <small class="text-muted d-none d-sm-inline">Sessions are scheduled from a client's or group's training plan.</small>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
           <div class="btn-group" role="group" aria-label="Week navigation">
@@ -18,19 +18,33 @@
               <span class="tf-icons bx bx-chevron-right"></span>
             </button>
           </div>
-          <select class="form-select form-select-sm w-auto" wire:model.live="trainerFilter" aria-label="Filter by trainer">
-            <option value="">All trainers</option>
-            @foreach($trainers as $trainer)
-              <option value="{{ $trainer->id }}">{{ $trainer->user->name }}{{ $trainer->is_active ? '' : ' (inactive)' }}</option>
-            @endforeach
-          </select>
-          <div class="form-check form-switch mb-0">
-            <input class="form-check-input" type="checkbox" id="show-cancelled" wire:model.live="showCancelled">
-            <label class="form-check-label" for="show-cancelled">Show cancelled</label>
+          <button type="button" class="btn btn-sm btn-outline-secondary d-md-none" data-bs-toggle="collapse" data-bs-target="#schedule-filters"
+                  aria-expanded="false" aria-controls="schedule-filters" wire:ignore.self>
+            <span class="bx bx-filter-alt me-1"></span>Filters{{ $activeFilters ? ' (' . $activeFilters . ')' : '' }}
+          </button>
+          <div class="collapse d-md-block" id="schedule-filters" wire:ignore.self>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <select class="form-select form-select-sm w-auto" wire:model.live="trainerFilter" aria-label="Filter by trainer">
+                <option value="">All trainers</option>
+                @foreach($trainers as $trainer)
+                  <option value="{{ $trainer->id }}">{{ $trainer->user->name }}{{ $trainer->is_active ? '' : ' (inactive)' }}</option>
+                @endforeach
+              </select>
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="show-cancelled" wire:model.live="showCancelled">
+                <label class="form-check-label" for="show-cancelled">Show cancelled</label>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="d-flex flex-wrap gap-3 small text-muted mt-3" aria-label="Legend">
+      @include('livewire.trainer.partials.section-pills', ['active' => 'schedule'])
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header border-bottom py-3">
+      <div class="d-flex flex-wrap gap-3 small text-muted" aria-label="Legend">
         <span><span class="d-inline-block rounded bg-label-primary align-middle me-1" style="width: .75rem; height: .75rem"></span>Scheduled</span>
         <span><span class="d-inline-block rounded bg-label-success align-middle me-1" style="width: .75rem; height: .75rem"></span>Completed</span>
         @if($showCancelled)
@@ -53,7 +67,7 @@
           @php($key = $day->format('Y-m-d'))
           <div class="col-md-6 col-xl" wire:key="day-{{ $key }}">
             <div class="border rounded h-100 p-2 {{ $day->equalTo($today) ? 'border-primary' : '' }}">
-              <div class="d-flex justify-content-between align-items-baseline mb-2">
+              <div class="d-flex justify-content-between align-items-baseline border-bottom pb-1 mb-2">
                 <span class="fw-semibold {{ $day->equalTo($today) ? 'text-primary' : '' }}">{{ $day->format('D') }}{{ $day->equalTo($today) ? ' · Today' : '' }}</span>
                 <small class="text-muted">{{ $day->format('M d') }}</small>
               </div>
@@ -80,10 +94,16 @@
       </div>
     </div>
 
-    {{-- Phones: day strip + that day's list. The picked day is kept per week in Alpine. --}}
+    {{-- Phones: day strip, that day's list, then the next day with sessions. The picked day is kept per week in Alpine.
+         The day keys include the next-day map, so a filter that changes it rebuilds the blocks (dataset is not reactive). --}}
+    @php($mapKey = md5(json_encode($nextDays)))
     <div class="card-body pt-3 d-md-none"
-         x-data="{ picked: {}, current() { return this.picked[this.$root.dataset.week] ?? this.$root.dataset.default } }"
-         data-week="{{ $monday->format('Y-m-d') }}" data-default="{{ $defaultDay }}">
+         x-data="{
+           picked: {},
+           current() { return this.picked[this.$root.dataset.week] ?? this.$root.dataset.default },
+           shown(day) { return day === this.current() || day === JSON.parse(this.$root.dataset.next)[this.current()] },
+         }"
+         data-next="{{ json_encode((object) $nextDays) }}" data-week="{{ $monday->format('Y-m-d') }}" data-default="{{ $defaultDay }}">
       <div class="d-flex gap-1 overflow-auto pb-2 mb-3" role="tablist" aria-label="Day">
         @foreach($days as $day)
           @php($key = $day->format('Y-m-d'))
@@ -100,8 +120,13 @@
 
       @foreach($days as $day)
         @php($key = $day->format('Y-m-d'))
-        <div wire:key="agenda-{{ $key }}" wire:ignore.self x-show="current() === '{{ $key }}'" @if($key !== $defaultDay) style="display: none" @endif>
-          <h6 class="mb-3">{{ $day->format('D, M d') }} @if($day->equalTo($today))<span class="badge bg-label-primary ms-1">Today</span>@endif</h6>
+        @php($dayCount = $sessions->get($key, collect())->count())
+        <div class="mb-3" wire:key="agenda-{{ $key }}-{{ $mapKey }}" wire:ignore.self x-show="shown('{{ $key }}')"
+             @if($key !== $defaultDay && $key !== ($nextDays[$defaultDay] ?? null)) style="display: none" @endif>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="mb-0" wire:ignore.self :class="current() === '{{ $key }}' ? 'text-primary' : 'text-muted'">{{ $day->format('l · M d') }} @if($day->equalTo($today))<span class="badge bg-label-primary ms-1">Today</span>@endif</h6>
+            @if($dayCount)<small class="text-muted">{{ $dayCount }} {{ $dayCount === 1 ? 'session' : 'sessions' }}</small>@endif
+          </div>
           @forelse($sessions->get($key, collect()) as $session)
             @php($d = $details[$session->id])
             <div class="d-flex align-items-center gap-2 rounded p-2 mb-2 {{ $cardClass($session) }}" wire:key="agenda-session-{{ $session->id }}">
@@ -114,6 +139,8 @@
               </button>
               @if($d['logUrl'] && $d['logLabel'] !== 'View log')
                 <a href="{{ $d['logUrl'] }}" class="btn btn-sm btn-primary flex-shrink-0">Log</a>
+              @elseif($d['status'] === 'Scheduled' && $session->session_date->gt($today))
+                <span class="badge bg-primary flex-shrink-0">Upcoming</span>
               @endif
             </div>
           @empty

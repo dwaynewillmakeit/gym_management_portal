@@ -7,8 +7,10 @@ _Last updated: 2026-12-04_
 - **MVP:** 17 — Release readiness: repository side complete, commits `e0b094d` and `ab7a02f` (starter exercises); **server steps
   next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
   ([spec](features/release-readiness.md))
-- **Last completed:** Set durations entered in minutes + seconds boxes (C107), commit "Enter set durations in minutes and seconds".
-  Before that: client progress redesign (Stitch part 9), commit "Client progress redesign"
+- **Last completed:** Trainer clients, schedule and change password redesign (Stitch part 10), commit "Trainer screens and change password redesign"
+  ([spec](features/trainer-screens-redesign.md)).
+  Before that: set durations entered in minutes + seconds boxes (C107), commit "Enter set durations in minutes and seconds",
+  client progress redesign (Stitch part 9), commit "Client progress redesign"
   ([spec](features/client-progress-redesign.md)), and workout log, trainer, exercise, routine and group progress detail redesign
   (Stitch part 8), commit "Training detail screens redesign" ([spec](features/training-detail-screens-redesign.md)), and
   memberships list, detail, plans, purchase and renew redesign (Stitch part 7),
@@ -306,6 +308,12 @@ _Last updated: 2026-12-04_
   `durationErrors()` (0:00 and over 6 hours refused). Storage unchanged (seconds). 484 tests pass
   (`DurationEntryTest` +2, duration cases in the routine and log tests updated); routine modal and
   log editor checked on a phone in the browser.
+- **Trainer clients, schedule and change password redesign** (2026-12-10, commit "Trainer screens and change password redesign"). Stitch export part 10
+  adapted to Sneat, no schema, rule or permission changes (C108): Dashboard / My Clients / Schedule
+  pills for staff limited to their own clients, My Clients phone cards with the emergency contact,
+  phone schedule with the next day that has sessions and folding filters, change password card
+  with show / hide buttons. Defaults R68. 490 tests pass; desktop and phone checked in the browser
+  as a trainer. Details in the [spec](features/trainer-screens-redesign.md).
 
 ## Verification (MVP 17, repository side)
 
@@ -428,6 +436,8 @@ MVP 02–16 verification is recorded in their specs
     one Add per exercise list, group progress phone cards not printed).
 39. Product owner to confirm the client progress defaults R67 (neutral change badges, targets met
     green only when all met, charts kept on phones).
+40. Product owner to confirm the trainer screens defaults R68 (schedule layout for all staff,
+    trainer names, filter and legend kept, emergency contact only in the limited client list).
 
 ## Blockers
 
@@ -440,7 +450,8 @@ MVP 02–16 verification is recorded in their specs
 0. Adapt any further Stitch exports the same way (specs `client-screens-redesign.md`,
    `training-screens-redesign.md`, `dashboard-finance-redesign.md`,
    `operations-screens-redesign.md`, `reports-catalogue-redesign.md`, `admin-screens-redesign.md`,
-   `membership-screens-redesign.md`, `training-detail-screens-redesign.md`, `client-progress-redesign.md`).
+   `membership-screens-redesign.md`, `training-detail-screens-redesign.md`, `client-progress-redesign.md`,
+   `trainer-screens-redesign.md`).
 1. Owner: follow [deployment.md](deployment.md) section 3. Start with 3.1 (PHP 8.2+, staging
    site, production data copy, asset build), then the staging rehearsal in 3.2 with
    `php artisan release:check` and both backfill dry runs reviewed with staff. Fix anything the

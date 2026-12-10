@@ -5,10 +5,15 @@
       <div class="card-header border-bottom">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
           <div>
-            <h5 class="mb-1">Clients</h5>
+            <h5 class="mb-1">
+              {{ $onlyAssigned ? 'My Clients' : 'Clients' }}
+              @if($onlyAssigned)
+                <span class="badge bg-label-primary ms-1">{{ $clients->total() }}{{ in_array($clientStatus, ['active', 'inactive'], true) ? ' '.$clientStatus : '' }}</span>
+              @endif
+            </h5>
             <p class="text-muted small mb-0">
               @if($onlyAssigned)
-                Showing the clients currently assigned to you or in the groups you lead.
+                <span class="d-none d-md-inline">Showing the clients currently assigned to you or in the groups you lead.</span><span class="d-md-none">Assigned &amp; group clients</span>
               @else
                 Search members, check membership status, or jump straight to logging a workout.
               @endif
@@ -20,12 +25,15 @@
             </a>
           @endif
         </div>
+        @if($onlyAssigned)
+          <div class="mb-3">@include('livewire.trainer.partials.section-pills', ['active' => 'clients'])</div>
+        @endif
 
         <div class="row g-2">
           <div class="{{ $canSeeMemberships && $canSeeTrainers && ! $onlyAssigned ? 'col-md-5' : 'col-md-6' }}">
             <div class="input-group input-group-merge">
               <span class="input-group-text"><i class="bx bx-search"></i></span>
-              <input type="text" class="form-control" placeholder="Search by name" aria-label="Search clients"
+              <input type="text" class="form-control" placeholder="{{ $onlyAssigned ? 'Search assigned clients…' : 'Search by name' }}" aria-label="Search clients"
                      wire:model.live.debounce.500ms="clientName">
             </div>
           </div>
@@ -145,10 +153,14 @@
         </table>
       </div>
 
-      {{-- Phones: cards --}}
+      {{-- Phones: cards; staff limited to their own clients get the emergency contact and icon buttons (C108) --}}
       <div class="list-group list-group-flush d-md-none">
         @forelse($clients as $client)
           @php $info = $canSeeMemberships ? $membershipInfo[$client->id] : null; $action = $rowAction($client); @endphp
+          @if($onlyAssigned)
+            @include('livewire.client.partials.assigned-card')
+            @continue
+          @endif
           <div class="list-group-item py-3" wire:key="client-card-{{ $client->id }}">
             <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
               <a href="{{ route('clients.show', ['client' => $client->id]) }}" class="fw-semibold">{{ $client->name }}</a>
