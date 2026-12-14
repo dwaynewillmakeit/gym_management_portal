@@ -114,6 +114,16 @@
 5. **Upload theme assets** (section 5).
 6. Run `php artisan release:check` and fix every FAIL.
 7. **Remove `ADMIN_PASSWORD`** from `.env` once you have logged in and changed the password.
+8. **Staging only, optional: sample data** for trying the screens (24 clients with assessment
+   history, memberships active / expiring / expired / renewed, two trainers, a group, routines,
+   plans, sessions with workout logs, three months of other income and expenses):
+   ```bash
+   php artisan db:seed --class=DemoDataSeeder --force
+   ```
+   It prints the two demo trainer logins once, refuses to run when `APP_ENV=production`, and adds
+   nothing if the demo trainers already exist. Use an empty database for it, not one holding a
+   production copy (section 3.2): start a new database, or drop the tables with
+   `php artisan migrate:fresh --force` then `php artisan db:seed --force` **on staging only**.
 
 ---
 

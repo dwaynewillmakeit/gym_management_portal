@@ -227,7 +227,10 @@ Also:
   that cannot be converted, and be tested against realistic legacy rows.
 - New business tables: foreign keys, indexes on searched/filtered columns, audit columns via
   `HasAuditColumns`, soft deletes where records may be removed.
-- Seeders must stay safe on production: `firstOrCreate`, no fake data outside `local`.
+- Seeders must stay safe on production: `firstOrCreate`, no fake data outside `local`. The one
+  exception is `DemoDataSeeder` (staging sample data): never called by `DatabaseSeeder`, refuses
+  `production`, uses no Faker (not installed with `--no-dev`) and writes through the actions.
+  Keep it working when those actions change (`DemoDataSeederTest`).
 
 ## UI/UX and template preservation
 
@@ -300,6 +303,7 @@ npm run prod         # production asset build
 php artisan serve
 php artisan migrate
 php artisan db:seed  # permissions, Admin role, admin user (ADMIN_* env); fake users only in local
+php artisan db:seed --class=DemoDataSeeder   # staging / local sample data, refused in production
 php artisan test                         # full suite, in-memory SQLite (phpunit.xml forces it)
 php artisan test --filter=ClientAuthorizationTest
 php artisan release:check                # read-only release preflight (OK / WARN / FAIL), MVP 17

@@ -23,6 +23,14 @@ _Last updated: 2026-12-14_
   the smoke test (section 4.2). The other app on that site pins PHP below 8.3 (Firebase /
   nette packages), so the site stays on 8.2 until it is updated; PHP 8.2 security support ends
   2026-12-31.
+- **Staging sample data (2026-12-14):** `Database\Seeders\DemoDataSeeder` (run with
+  `--class`, [deployment.md](deployment.md) section 2 step 8): 24 clients, memberships in every
+  state through `PurchaseMembership`, monthly assessments, notes, two trainers (logins printed
+  once), a bootcamp group, two routines, three plans with weekly sessions (past ones logged,
+  group logs per member present), three months of other income / expenses. Refused in
+  production, runs once, no Faker. `DemoDataSeederTest` (6 tests, including a 31 March run and
+  page loads as admin and trainer). Suite 498 passed. Next (owner): push, `deploy.sh` on staging
+  with `BRANCH=`, then run the seeder there.
 - **Last completed:** Trainer clients, schedule and change password redesign (Stitch part 10), commit "Trainer screens and change password redesign"
   ([spec](features/trainer-screens-redesign.md)).
   Before that: set durations entered in minutes + seconds boxes (C107), commit "Enter set durations in minutes and seconds",
