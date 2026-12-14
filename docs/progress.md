@@ -1,6 +1,6 @@
 # Implementation Progress
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-14_
 
 ## Current focus
 
@@ -13,7 +13,16 @@ _Last updated: 2026-12-13_
 - **Hosting readiness check (2026-12-13):** `public/mix-manifest.json` (git-ignored, read by
   `mix()` in the layout) was missing from the asset upload steps; it is now in
   `ReleaseChecks::ASSETS` and [deployment.md](deployment.md) sections 1, 3.1 and 5. Suite 492 passed.
-  Before a staging upload, push `feature/gym-app-improvements` (not yet on GitHub).
+- **Staging site (2026-12-14):** set up by the owner on a Hostinger subdomain (folder inside
+  another site's `public_html`, PHP 8.2, own database, `APP_ENV=staging`) from the pushed
+  `feature/gym-app-improvements`, fresh data (no production copy). `release:check`: all OK.
+  Server pitfalls met on the way (shared per-site PHP version, `proc_open` disabled for Composer,
+  `DB_HOST=localhost`, `$` in `.env` values, hPanel extracting zips into a subfolder) are now in
+  [deployment.md](deployment.md) sections 1, 2, 4 and 5. Next (owner): log in, change the admin
+  password and clear `ADMIN_PASSWORD`, check the private URLs return 403/404 (section 7), and run
+  the smoke test (section 4.2). The other app on that site pins PHP below 8.3 (Firebase /
+  nette packages), so the site stays on 8.2 until it is updated; PHP 8.2 security support ends
+  2026-12-31.
 - **Last completed:** Trainer clients, schedule and change password redesign (Stitch part 10), commit "Trainer screens and change password redesign"
   ([spec](features/trainer-screens-redesign.md)).
   Before that: set durations entered in minutes + seconds boxes (C107), commit "Enter set durations in minutes and seconds",

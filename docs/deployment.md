@@ -32,10 +32,10 @@
 | Check | How |
 |---|---|
 | SSH is enabled | hPanel → Advanced → SSH Access |
-| PHP version (web) | hPanel → Advanced → PHP Configuration. Must be **8.2 or newer** (Laravel 12). Switch it **before** deploying this release |
-| PHP version (CLI) | `php -v` over SSH. Must match the web version. If not, use the full path Hostinger shows (for example `/opt/alt/php82/usr/bin/php`) as `PHP=` for `deploy.sh` and in place of `php` below |
-| PHP extensions | `php artisan release:check` lists any that are missing (dompdf needs `dom` and `mbstring`; `gd` for images) |
-| Composer available | `composer -V` (Hostinger also has `composer2`) |
+| PHP version (web) | hPanel → Advanced → PHP Configuration. Must be **8.2 or newer** (Laravel 12). Switch it **before** deploying this release. The setting is per **website**: a subdomain folder inside another site's `public_html` shares that site's version, so first check every other app on it with `/opt/alt/php82/usr/bin/php $(which composer) check-platform-reqs --no-dev` in its folder |
+| PHP version (CLI) | `php -v` over SSH. On Hostinger the plain `php` follows the hPanel version (log in again after switching). If not, use the full path (for example `/opt/alt/php82/usr/bin/php`) as `PHP=` for `deploy.sh` and in place of `php` below. Calling a `/opt/alt/...` binary directly skips the extensions ticked in hPanel (it may report `sodium` missing even when the site has it) |
+| PHP extensions | Ticked per PHP version in hPanel → PHP Configuration → PHP extensions; re-check them after switching version. `php artisan release:check` lists any that are missing (dompdf needs `dom` and `mbstring`; `gd` for images; `pdo_mysql` is listed as `nd_pdo_mysql`) |
+| Composer available | `composer -V`; check that its "PHP version" line is 8.2+ (Hostinger also has `composer2`). If Composer stops with "proc_open is not available", run it as `php -d disable_functions= $(which composer) ...` and pass the same as `COMPOSER=` to `deploy.sh` |
 | Project is a git clone | `git -C ~/domains/<your-domain>/public_html remote -v` |
 
 ---
@@ -50,18 +50,32 @@
    git clone <repo-url> public_html
    cd public_html
    ```
-   If the repository is private, add a read-only SSH deploy key for the server.
-3. **Create `.env`** from `.env.example` and fill in (never commit it):
+   If the repository is private, add a read-only SSH deploy key for the server (GitHub repo →
+   Settings → Deploy keys, write access off) and test it with `ssh -T git@github.com`. A key that
+   already exists in `~/.ssh` can be reused unless GitHub says it is already in use; never
+   overwrite it. The branch must be pushed first, or the clone fails with "Remote branch ... not
+   found".
+
+   **Staging subdomain:** hPanel usually creates its folder inside the main site, for example
+   `~/domains/<main-domain>/public_html/<subdomain-folder>`. Clone into that folder instead
+   (`cd` into it, remove Hostinger's `default.php`, then `git clone -b <branch> <repo-url> .`), and
+   never run the `rm -rf public_html/*` above from the main site's folder. The main site's
+   `.htaccess` also applies to the subfolder.
+3. **Create `.env`** from `.env.example` and fill in (never commit it). The hPanel File Manager
+   editor is fine for this (turn on hidden files to see `.env`), but reopen the file before each
+   edit: saving an older copy puts back an empty `APP_KEY=`. After every edit run
+   `php artisan config:clear` (and `config:cache` again once set up).
    ```dotenv
    APP_NAME="Cutz & Curvz Fitness"
-   APP_ENV=production            # staging on the staging subdomain
+   APP_ENV=production            # staging on the staging subdomain; never "local" on a server
    APP_DEBUG=false
    APP_URL=https://<your-domain>
    LOG_CHANNEL=daily
    LOG_LEVEL=warning
+   DB_HOST=localhost             # not srv….hstgr.io: database users only accept local connections
    DB_DATABASE=...
    DB_USERNAME=...
-   DB_PASSWORD=...
+   DB_PASSWORD='...'             # single quotes: an unquoted $ or # silently changes the value
    ADMIN_NAME="Your Name"
    ADMIN_EMAIL=you@example.com
    ADMIN_PASSWORD=          # leave empty to get a random one printed once
@@ -89,7 +103,14 @@
    php artisan db:seed --force      # permissions, Admin role, admin user. No fake data outside "local"
    chmod -R 775 storage bootstrap/cache
    chmod +x deploy.sh
+   php artisan config:cache && php artisan route:cache && php artisan view:cache
    ```
+   If `db:seed` stops in `UserFactory` with "Call to a member function name() on null", `.env`
+   still says `APP_ENV=local` (fake users need Faker, which `--no-dev` leaves out). Fix `APP_ENV`,
+   `config:clear` and seed again; it skips what already exists.
+   Database "Access denied": `using password: NO` means the password did not reach Laravel
+   (quoting, or a stale config cache); `using password: YES` with `Host: srv….hstgr.io` means
+   `DB_HOST` must be `localhost`.
 5. **Upload theme assets** (section 5).
 6. Run `php artisan release:check` and fix every FAIL.
 7. **Remove `ADMIN_PASSWORD`** from `.env` once you have logged in and changed the password.
@@ -179,6 +200,10 @@ Nothing here is run from a developer session without the owner's explicit go-ahe
    ./deploy.sh
    php artisan release:check
    ```
+   Where `proc_open` is disabled (section 1), and on a staging site that tracks the working branch:
+   ```bash
+   BRANCH=feature/gym-app-improvements COMPOSER="php -d disable_functions= $(which composer)" ./deploy.sh
+   ```
    `deploy.sh` puts the site into maintenance mode, fast-forwards to `origin/main`, runs
    `composer install --no-dev`, migrations and `PermissionSeeder` (safe to repeat), clears and
    rebuilds caches (this also refreshes the saved settings) and brings the site back up. If a
@@ -211,6 +236,19 @@ to `public_html/public/` (hPanel File Manager: zip, upload, extract; or SFTP). T
 scripts through `mix()`, so without the manifest every page fails with "Mix manifest not found".
 Upload it every time the assets are rebuilt (it holds their version ids). `release:check` fails if
 any of these are missing.
+
+Make the zip with `tar` (forward-slash paths that Linux unpacks correctly), then check its size
+before uploading (about 2.5 MB; a 0-byte zip shows as "damaged or incomplete" on the server):
+
+```powershell
+tar -a -C public -cf "$env:USERPROFILE\Desktop\assets-upload.zip" assets mix-manifest.json
+tar -tf "$env:USERPROFILE\Desktop\assets-upload.zip" | Measure-Object
+```
+
+hPanel's Extract may unpack into a new `public/assets-upload/` folder instead of `public/`. Either
+unzip over SSH (`cd public && unzip -o assets-upload.zip && rm assets-upload.zip`) or move the
+files up: `cp -r assets-upload/assets/. assets/ && cp assets-upload/mix-manifest.json . && rm -rf
+assets-upload assets-upload.zip`.
 
 ---
 
