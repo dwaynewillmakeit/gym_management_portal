@@ -17,6 +17,7 @@
 └── public/
     ├── .htaccess    ← Laravel's front-controller rules
     ├── index.php
+    ├── mix-manifest.json ← built locally and uploaded with the assets (NOT in git)
     └── assets/      ← Sneat theme assets; js/css/vendor are built locally and uploaded (NOT in git)
 ```
 
@@ -111,7 +112,8 @@ Nothing here is run from a developer session without the owner's explicit go-ahe
    private, and delete the copy when the rehearsal is done.
 4. **Merge and push** (owner authorises): merge `feature/gym-app-improvements` into `main` on the PC,
    run `php artisan test`, push `main`. `deploy.sh` deploys `origin/main`.
-5. **Build assets** on the PC (`npm ci`, `npm run prod`) and keep the three folders ready to upload.
+5. **Build assets** on the PC (`npm ci`, `npm run prod`) and keep the three folders and
+   `public/mix-manifest.json` ready to upload (section 5).
 
 ### 3.2 Rehearsal on staging (with the production copy)
 
@@ -204,8 +206,11 @@ npm ci
 npm run prod
 ```
 
-Then upload those three folders to `public_html/public/assets/` (hPanel File Manager: zip, upload,
-extract; or SFTP). `release:check` fails if they are missing.
+Then upload those three folders to `public_html/public/assets/`, **and** `public/mix-manifest.json`
+to `public_html/public/` (hPanel File Manager: zip, upload, extract; or SFTP). The layout loads
+scripts through `mix()`, so without the manifest every page fails with "Mix manifest not found".
+Upload it every time the assets are rebuilt (it holds their version ids). `release:check` fails if
+any of these are missing.
 
 ---
 

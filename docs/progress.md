@@ -1,6 +1,6 @@
 # Implementation Progress
 
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-13_
 
 ## Current focus
 
@@ -10,6 +10,10 @@ _Last updated: 2026-12-10_
 - **Staff user guide:** [PDF](user-guide/Cutz-and-Curvz-User-Guide.pdf) written 2026-12-10 from the current screens.
   Also fixed: the client profile Overview counted days left without today (one fewer than the
   Membership & Payments tab); both now use `Membership::remainingDays()`. Suite 491 passed.
+- **Hosting readiness check (2026-12-13):** `public/mix-manifest.json` (git-ignored, read by
+  `mix()` in the layout) was missing from the asset upload steps; it is now in
+  `ReleaseChecks::ASSETS` and [deployment.md](deployment.md) sections 1, 3.1 and 5. Suite 492 passed.
+  Before a staging upload, push `feature/gym-app-improvements` (not yet on GitHub).
 - **Last completed:** Trainer clients, schedule and change password redesign (Stitch part 10), commit "Trainer screens and change password redesign"
   ([spec](features/trainer-screens-redesign.md)).
   Before that: set durations entered in minutes + seconds boxes (C107), commit "Enter set durations in minutes and seconds",

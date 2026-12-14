@@ -78,4 +78,12 @@ class ReleaseCheckTest extends TestCase
         $this->assertNotContains('logo.JPG', scandir(public_path('assets/img/avatars')));
         $this->assertSame(ReleaseChecks::OK, $this->checkStatus('Logo'));
     }
+
+    public function test_the_mix_manifest_is_a_required_asset_while_the_layout_uses_mix(): void
+    {
+        $scripts = file_get_contents(resource_path('views/layouts/sections/scripts.blade.php'));
+
+        $this->assertStringContainsString('mix(', $scripts);
+        $this->assertContains('mix-manifest.json', ReleaseChecks::ASSETS);
+    }
 }

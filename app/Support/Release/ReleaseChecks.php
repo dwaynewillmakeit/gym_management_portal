@@ -24,8 +24,12 @@ class ReleaseChecks
 
     public const EXTENSIONS = ['ctype', 'dom', 'fileinfo', 'filter', 'mbstring', 'openssl', 'pdo', 'tokenizer', 'xml'];
 
-    /** Compiled theme files (git-ignored, built with `npm run prod` and uploaded). */
+    /**
+     * Compiled theme files (git-ignored, built with `npm run prod` and uploaded). The layout loads
+     * scripts through `mix()`, which fails every page when mix-manifest.json is missing.
+     */
     public const ASSETS = [
+        'mix-manifest.json',
         'assets/vendor/css/core.css',
         'assets/vendor/css/theme-default.css',
         'assets/vendor/js/helpers.js',
