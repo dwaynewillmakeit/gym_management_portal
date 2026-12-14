@@ -185,7 +185,7 @@
                 <h6 class="mb-1">{{ $current->plan_name }}</h6>
                 <p class="text-muted small mb-3">{{ $current->start_date->format('M d, Y') }} – {{ $current->end_date->format('M d, Y') }}</p>
                 @if($current->end_date->gte($today) && $current->start_date->lte($today))
-                  @php $daysLeft = (int) $today->diffInDays($current->end_date); @endphp
+                  @php $daysLeft = $current->remainingDays($today); @endphp
                   <p class="small mb-3"><strong>{{ $daysLeft }}</strong> {{ \Illuminate\Support\Str::plural('day', $daysLeft) }} left</p>
                 @endif
               @else

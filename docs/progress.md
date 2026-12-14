@@ -1,12 +1,15 @@
 # Implementation Progress
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-10_
 
 ## Current focus
 
 - **MVP:** 17 — Release readiness: repository side complete, commits `e0b094d` and `ab7a02f` (starter exercises); **server steps
   next (owner)**, following the runbook in [deployment.md](deployment.md) section 3
   ([spec](features/release-readiness.md))
+- **Staff user guide:** [PDF](user-guide/Cutz-and-Curvz-User-Guide.pdf) written 2026-12-10 from the current screens.
+  Also fixed: the client profile Overview counted days left without today (one fewer than the
+  Membership & Payments tab); both now use `Membership::remainingDays()`. Suite 491 passed.
 - **Last completed:** Trainer clients, schedule and change password redesign (Stitch part 10), commit "Trainer screens and change password redesign"
   ([spec](features/trainer-screens-redesign.md)).
   Before that: set durations entered in minutes + seconds boxes (C107), commit "Enter set durations in minutes and seconds",

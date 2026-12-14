@@ -6,6 +6,7 @@ use App\Livewire\Client\All;
 use App\Livewire\Client\Create;
 use App\Models\Client;
 use App\Models\ClientNote;
+use App\Models\Membership;
 use App\Support\Navigation\Breadcrumbs;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -184,5 +185,23 @@ class ClientScreensRedesignTest extends TestCase
             ->assertSee('Latest Note')
             ->assertSee('Prefers morning sessions')
             ->assertSee('No membership on record.');
+    }
+
+    public function test_overview_days_left_counts_today_like_the_membership_tab(): void
+    {
+        $client = Client::factory()->create();
+        $membership = Membership::factory()->period('2026-12-06', '2027-01-05')->create(['client_id' => $client->id]);
+        $this->assertSame(27, $membership->remainingDays(), 'Dec 10 to Jan 05, today included.');
+
+        $this->actingAs($this->userWithPermissions('view clients', 'view memberships'))
+            ->get(route('clients.show', ['client' => $client->id]))
+            ->assertOk()
+            ->assertSee('<strong>27</strong> days left', false)
+            ->assertDontSee('<strong>26</strong> days left', false);
+
+        Carbon::setTestNow('2027-01-05 15:00:00');
+        $this->actingAs($this->userWithPermissions('view clients', 'view memberships'))
+            ->get(route('clients.show', ['client' => $client->id]))
+            ->assertSee('<strong>1</strong> day left', false);
     }
 }
